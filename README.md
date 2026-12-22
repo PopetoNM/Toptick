@@ -1,13 +1,16 @@
 # Toptick for Mac
 
-**Mac testing is on hold.** Gatekeeper rejected builds 3.1.1 and 3.1.2. Both are internal builds. Please wait for a signed and notarized release announced in **#mac-testing**. Keep macOS security settings enabled.
+Toptick is a trading simulator for replaying historical markets, practicing entries and exits, and studying volume profiles and order flow. It runs on Apple silicon Macs with macOS 14 or newer.
 
-This private repository hosts the Mac walkthrough and [releases](https://github.com/PopetoNM/Toptick/releases). Sign in to the GitHub account that received access. GitHub shows a 404 for accounts without access.
+**[Mac releases](https://github.com/PopetoNM/Toptick/releases) · [3.1.2 release notes and files](https://github.com/PopetoNM/Toptick/releases/tag/v3.1.2)**  
+The Mac disk image is about 1.8 GB and includes the replay library. Anyone can download it without signing in to GitHub.
+
+> **Installation is on hold.** Gatekeeper rejected versions 3.1.1 and 3.1.2. They lack Apple Developer ID signing and notarization. Please wait for a signed and notarized release before installing. Keep macOS security settings enabled.
 
 ## Install or update after the announcement
 
 1. Open **Apple menu → About This Mac**. Look for an Apple M-series chip. Allow at least 5 GB of free space.
-2. Save your work and quit Toptick. In **Releases**, find the version announced in **#mac-testing**. Under **Assets**, download the matching **Toptick DMG** and **SHA256SUMS** into Downloads. Skip the source code archives.
+2. Save your work and quit Toptick. In **Releases**, find the version marked ready for testing. Under **Assets**, download the matching **Toptick DMG** and **SHA256SUMS** into Downloads. Skip the source code archives.
 3. In Terminal, run `cd ~/Downloads && shasum -a 256 -c SHA256SUMS`. Check that it prints the announced DMG filename and **OK**. Stop if the filename or checksum differs.
 4. Double-click the DMG. Drag **Toptick** onto **Applications**. If updating, choose **Replace**. If an earlier installation lives in your own Applications folder, replace that copy in place. Keep only one version open at a time.
 5. Eject the disk image in Finder. Open Toptick from **Applications**. In **Toptick → About Toptick**, check the version.
@@ -31,4 +34,4 @@ A fresh NQ download requests up to 28 recent days. Feed gaps and missing or zero
 
 ## Report a problem
 
-Use **#bug-reports** with the Mac and topic tags. Include the build, macOS version, instrument, replay date, timezone, timeframe, steps, expected result and what happened. Crop personal information from screenshots. Please keep tester links inside this server.
+In the Toptick Discord, use **#bug-reports** with the Mac and topic tags. Include the build, macOS version, instrument, replay date, timezone, timeframe, steps, expected result and what happened. Crop personal information from screenshots.
