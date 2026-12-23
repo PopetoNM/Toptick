@@ -4,12 +4,12 @@ Practice trades on historical charts. Your replays, drawings and journal stay on
 
 | Platform | Download | Installation guide |
 | --- | --- | --- |
-| Windows 10 or 11 · x64 | **[Windows Setup (.exe)](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-3.2.7-preview.2-Setup-x64.exe)** · [Portable ZIP (no installation)](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Portable-Windows-x64.zip) | [Windows instructions](Windows/README.md) |
+| Windows 10 or 11 · x64 | **[Windows Setup (.exe)](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Setup.exe)** · [Portable ZIP (no installation)](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Portable-Windows-x64.zip) | [Windows instructions](Windows/README.md) |
 | macOS 14+ · Apple silicon | **[Download Mac DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.5/Toptick-3.2.5.dmg)** | [Mac instructions](Mac/README.md) |
 
-**On Windows**, choose **Setup** for automatic app updates. Open the downloaded installer, choose **Install → Finish**, then open **Start → Toptick**.
+**On Windows**, close Toptick and open **Downloads → Toptick-Setup.exe**. Select **Install → Open Toptick**. Use **Start → Toptick** next time. The installed app checks for updates automatically.
 
-**If Setup fails**, use the **Portable ZIP** above. Right-click it, select **Extract All → Extract**, then double-click **Toptick.exe** in the extracted folder. Keep the files together. [Windows troubleshooting](Windows/README.md#if-setup-fails)
+Already have `Toptick-Portable-Windows-x64.zip`? Leave it next to the new installer to reuse the download. Opening `Toptick.exe` directly from the extracted portable folder still requires manual app updates. [Windows instructions](Windows/README.md)
 
 > GitHub’s green **Code → Download ZIP** button downloads `Toptick-main.zip`. It only contains repository files. Use the download links in the table above.
 
