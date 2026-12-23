@@ -1,0 +1,107 @@
+name: Windows portable update acceptance
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        type: choice
+        options: [candidate, public]
+        required: true
+permissions: {}
+jobs:
+  portable:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      URL: https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2
+      PHASE: ${{ inputs.phase }}
+      HASH: 5ab352fed97be45d57f86dc6f9127d8918744716b4bdbfd0e1cc257fe68087c5
+    steps:
+      - name: Fetch candidate and the separate older-version test harness
+        if: inputs.phase == 'candidate'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download test-portable-327-1 --repo PopetoNM/Toptick -p '*.exe'
+          if ($LASTEXITCODE) { throw 'Candidate unavailable' }
+          if ((Get-FileHash Acceptance.exe).Hash -ne '5bc304570fe82388672e4f92bc838b328c92be50fedf911f6bf362f1df2b7429') { throw 'Unexpected test harness' }
+          curl.exe -fsSL --retry 3 "$env:URL/Toptick-Portable-Windows-x64.zip" -o Toptick-Portable-Windows-x64.zip
+          if ($LASTEXITCODE) { throw 'ZIP unavailable' }
+      - name: Fetch public launcher without credentials
+        if: inputs.phase == 'public'
+        shell: pwsh
+        run: |
+          curl.exe -fsSL --retry 3 "$env:URL/Toptick-Portable.exe" -o Toptick-Portable.exe
+          if ($LASTEXITCODE) { throw 'Public download unavailable' }
+      - name: Open, verify the daily check, update on exit, restart and restore
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((Get-FileHash Toptick-Portable.exe).Hash -ne $env:HASH) { throw 'Unexpected launcher' }
+          $dir = "$env:USERPROFILE\Downloads\Тест папка"
+          New-Item $dir -ItemType Directory -Force | Out-Null
+          Move-Item .\*.exe $dir
+          $zip = 'Toptick-Portable-Windows-x64.zip'
+          if (Test-Path $zip) { Move-Item $zip $dir }
+          $root = "$dir\Toptick Portable Files"
+          $current = "$root\Current"
+          $checks = "$root\checks.json"
+          $sessions = "$env:APPDATA\Toptick\Replays\sessions.json"
+          $installed = "$env:LOCALAPPDATA\Programs\Toptick"
+          if ((Test-Path $installed) -or (Test-Path $sessions)) { throw 'Clean profile required' }
+          function Await-Test($name,[scriptblock]$test,$seconds=180) {
+            $end = (Get-Date).AddSeconds($seconds)
+            while ((Get-Date) -lt $end) {
+              if (& $test) { Write-Host "PASS $name"; return }
+              if ($wrapper.HasExited) { throw "Launcher stopped $($wrapper.ExitCode)" }
+              Start-Sleep -Milliseconds 750
+            }
+            if (Test-Path $checks) { Get-Content $checks }
+            if (Test-Path $root) { Get-ChildItem $root -Force | Select-Object Name,Length | Out-Host }
+            Get-Process -Name Toptick* -ErrorAction SilentlyContinue | Select-Object Name,MainWindowTitle | Out-Host
+            throw "Timed out $name"
+          }
+          function Launch($file) {
+            $script:wrapper = Start-Process (Join-Path $dir $file) -PassThru
+            Await-Test 'offline chart from portable folder' {
+              $script:app = Get-Process -Name Toptick -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like 'Toptick*Offline*' -and $_.Path -eq "$current\Toptick.exe" } | Select-Object -First 1
+              $app -and (Test-Path $sessions)
+            } 300
+          }
+          function Close-App {
+            $null = $app.Handle
+            if (!$app.CloseMainWindow() -or !$app.WaitForExit(60000) -or $app.ExitCode -ne 0) { throw 'Chart did not close normally' }
+            if (!$wrapper.WaitForExit(90000) -or $wrapper.ExitCode -ne 0) { throw 'Launcher did not close normally' }
+          }
+          Launch 'Toptick-Portable.exe'
+          Await-Test 'verified feed and daily check' {
+            if (!(Test-Path $checks)) { return $false }
+            $s = Get-Content $checks -Raw | ConvertFrom-Json
+            !$s.disabled -and $s.status -eq 'Up to date' -and $s.next -gt ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()+83000)
+          }
+          $id = (Get-Content $sessions -Raw | ConvertFrom-Json).last
+          if (!$id) { throw 'No saved replay' }
+          Close-App
+          if ($env:PHASE -eq 'candidate') {
+            # The harness only lowers the comparison version for this marked copy.
+            Remove-Item -LiteralPath "$dir\$zip"
+            Remove-Item -LiteralPath $checks
+            New-Item "$current\test-previous-version" -ItemType File | Out-Null
+            Launch 'Acceptance.exe'
+            Await-Test 'real signed background download and staging' {
+              (Test-Path "$root\Ready\portable-release.json") -and (Test-Path $checks) -and (Get-Content $checks -Raw | ConvertFrom-Json).status -like 'Ready on exit*'
+            } 300
+            if (!(Test-Path "$current\test-previous-version")) { throw 'Changed a running copy' }
+            Close-App
+            if ((Test-Path "$current\test-previous-version") -or !(Test-Path "$root\Previous\test-previous-version")) { throw 'No activation on exit' }
+            Write-Host 'PASS new app active after exit, rollback copy available'
+          }
+          Launch 'Toptick-Portable.exe'
+          Await-Test 'same version accepted after restart' { (Get-Content $checks -Raw | ConvertFrom-Json).status -eq 'Up to date' }
+          Close-App
+          if ((Get-Content $sessions -Raw | ConvertFrom-Json).last -ne $id) { throw 'Lost replay' }
+          if ((Test-Path $installed) -or (Test-Path "$root\Previous") -or (Test-Path "$root\Ready") -or (Test-Path "$root\*.part") -or (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Toptick')) { throw 'Unexpected installation or leftover' }
+          Write-Host 'PASS portable-only launch, saved replay and cleanup'
