@@ -114,8 +114,23 @@ jobs:
           }
           function Close-Replay {
             $proc.Refresh()
-            if (!$proc.CloseMainWindow() -or !$proc.WaitForExit(60000)) { throw 'Normal exit failed' }
+            Write-Host "Closing PID $($proc.Id) title $($proc.MainWindowTitle) HWND $($proc.MainWindowHandle)"
+            $null = $proc.Handle
+            $closed = $proc.CloseMainWindow()
+            if (!$closed -or !$proc.WaitForExit(60000)) { throw 'Normal exit failed' }
             if ($proc.ExitCode -ne 0) { throw "App exit $($proc.ExitCode)" }
+          }
+          function Find-ReplayWindow {
+            $script:proc = Get-Process -Name Toptick -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -and $_.Path -eq $app -and $_.MainWindowTitle -like '*Toptick*' } | Select-Object -First 1
+            if (!$proc -or !(Test-Path $sessions)) { return $false }
+            $null = $proc.Handle
+            Write-Host "Found PID $($proc.Id) title $($proc.MainWindowTitle)"
+            Start-Sleep -Seconds 5
+            $proc.Refresh()
+            Get-Process Toptick -ErrorAction SilentlyContinue | Select-Object Id,MainWindowHandle,MainWindowTitle | Out-Host
+            if ($proc.HasExited) { throw "Unexpected exit $($proc.ExitCode)" }
+            if (!$proc.MainWindowHandle) { return $false }
+            return $true
           }
           if ($env:PHASE -eq 'wizard') {
             # Exercise the actual NSIS Next/Install/Finish UI on a disposable desktop.
@@ -157,15 +172,16 @@ jobs:
             }
             if (!$wizard.WaitForExit(30000) -or $wizard.ExitCode -ne 0) { throw 'Wizard did not finish' }
             Wait-Until 'Open Toptick from Finish' {
-              $script:proc = Get-Process -Name Toptick -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -and $_.Path -eq $app } | Select-Object -First 1
-              $null -ne $proc -and (Test-Path $sessions)
+              Find-ReplayWindow
             }
             Close-Replay
             $link = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Toptick.lnk"
+            $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
+            Write-Host "Shortcut $($shortcut.TargetPath) in $($shortcut.WorkingDirectory)"
+            if ($shortcut.TargetPath -ne $app) { throw 'Unexpected Start menu target' }
             Start-Process $link
             Wait-Until 'Start menu shortcut' {
-              $script:proc = Get-Process -Name Toptick -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -and $_.Path -eq $app } | Select-Object -First 1
-              $null -ne $proc -and (Test-Path $sessions)
+              Find-ReplayWindow
             }
             Close-Replay
           } elseif ($env:PHASE -eq 'zip') {
