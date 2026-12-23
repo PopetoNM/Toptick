@@ -1,8 +1,22 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
 IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
 --><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
-  <channel><title>Toptick for Mac</title><description>Private Mac tester updates</description><language>en</language></channel>
+  <channel>
+    <title>Toptick for Mac</title>
+    <sparkle:bundleIdentifier>local.plamen.MicroReplay</sparkle:bundleIdentifier>
+    <item>
+      <title>Toptick 3.2.5</title>
+      <sparkle:version>25</sparkle:version>
+      <sparkle:shortVersionString>3.2.5</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <pubDate>Wed, 23 Dec 2026 10:51:06 GMT</pubDate>
+      <enclosure url="https://github.com/PopetoNM/Toptick/releases/download/v3.2.5/Toptick-3.2.5.dmg" length="1830900574" type="application/octet-stream" sparkle:edSignature="LJUC0MZwPQtvr1NlxF0+8VkIPtkSPEJsXOF35JSltFrhXaeW3Stw2RLovQDZNEqsE84sHa7B/QIxyNzYxMm1Dg=="></enclosure>
+      <sparkle:deltas>
+        <enclosure url="https://github.com/PopetoNM/Toptick/releases/download/v3.2.5/Toptick-24-25.delta" length="23242" type="application/octet-stream" sparkle:edSignature="equsVSstERMBNGa1lORUM76PqzB16RTN4gcpYx4em9G3yBkQ8kx0DOH0A3lw45akycPMjWVFS9tM2r/iIQv6AA==" sparkle:deltaFrom="24"></enclosure>
+      </sparkle:deltas>
+    </item>
+  </channel>
 </rss><!-- sparkle-signatures:
-edSignature: J1f058wkOtdYHwrM4ySu1o5uzbSPQOd5FQs18o9cuCYHT55Q8ST6DyCvyo7vIuWc5RiUSt4chvXbRS4zhiA1Bg==
-length: 513
+edSignature: bG60vuxcZGH9Jsc2lvaAXBB0RrkxaWpyD4hGs6zyyyEeN1mpAFghNWCN/lFpW6RVGWJ/n9eBK4d33zau0Y3TAw==
+length: 1450
 -->
