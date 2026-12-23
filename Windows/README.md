@@ -1,27 +1,44 @@
 # Toptick for Windows
 
-**[Download the Windows ZIP · 2.05 GB](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Windows-x64.zip)**
+**[Download Windows Setup (.exe)](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-3.2.7-preview.2-Setup-x64.exe)** · [Download Windows ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Windows-x64.zip)
 
-Windows 10 or 11 · x64 · 3.2.7-preview.2
+Windows 10 or 11 · x64 · 3.2.7-preview.2 · 2.05 GB per download
 
-1. On your PC, use the download link above. Allow 7 GB free for the ZIP, extracted setup and installed app.
-2. Open **File Explorer → Downloads**. Right-click **Toptick-Windows-x64.zip** and choose **Extract All → Extract**.
-3. Close Toptick if it's running. In the extracted folder, [verify the file](#check-the-download) and double-click **Toptick-Setup.exe**. Windows may show the name as **Toptick-Setup**.
+## Install directly
+
+1. On your PC, select **Download Windows Setup (.exe)** above. Allow 5 GB of free space.
+2. Open **File Explorer → Downloads**. Find `Toptick-3.2.7-preview.2-Setup-x64.exe`. Windows may hide the `.exe` extension. Look for **Application** in the **Type** column.
+3. [Check the file](#check-the-download), close Toptick if it is running, then double-click the installer.
 4. Choose **Install → Finish**. Open **Start → Toptick**.
 
-If you see **Toptick-main.zip**, you downloaded the repository files. Select **Download the Windows ZIP** at the top of this page. No GitHub account or Git installation is needed.
+## Already downloaded the ZIP?
 
-[Direct Setup without a ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-3.2.7-preview.2-Setup-x64.exe) · [Release notes](https://github.com/PopetoNM/Toptick/releases/tag/windows-v3.2.7-preview.2) · [First replay](../README.md#try-a-replay)
+1. Open **File Explorer → Downloads** and find `Toptick-Windows-x64.zip`. Allow 7 GB of free space.
+2. Right-click it and choose **Extract All → Extract**. Keep the default destination.
+3. Open **Downloads → Toptick-Windows-x64 → Toptick-Setup.exe**. It may appear as **Toptick-Setup** with type **Application**. Choose **Install → Finish**.
+4. Open **Start → Toptick**.
+
+**If you see `Toptick-main.zip` or a folder with `Mac`, `Windows` and `README.md`**, you have the repository files. There is no installer inside. Use [Windows Setup (.exe)](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-3.2.7-preview.2-Setup-x64.exe) above.
+
+If you saved the download somewhere else, press **Ctrl+J** in Chrome or Edge and choose **Show in folder** beside the download.
 
 ## Check the download
 
-SmartScreen may show an unknown publisher warning because this preview lacks an Authenticode certificate. Leave Windows protections enabled. Verify the [ZIP checksum](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Windows-x64.zip.sha256) before opening Setup. In PowerShell, run
+This preview lacks an Authenticode certificate, so SmartScreen may show an unknown publisher warning. Leave Windows protections enabled. In PowerShell, run the command for your download and compare the result with the linked checksum. Stop if it differs.
+
+**[Installer SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-3.2.7-preview.2-Setup-x64.exe.sha256)**
+
+```powershell
+Get-FileHash "$HOME\Downloads\Toptick-3.2.7-preview.2-Setup-x64.exe"
+```
+
+**[ZIP SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Windows-x64.zip.sha256)**
 
 ```powershell
 Get-FileHash "$HOME\Downloads\Toptick-Windows-x64.zip"
 ```
 
-Compare the result with the checksum linked above. Stop if it differs. Both downloads use the [same Windows installer](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-3.2.7-preview.2-Setup-x64.exe.sha256).
+[Release notes](https://github.com/PopetoNM/Toptick/releases/tag/windows-v3.2.7-preview.2) · [First replay](../README.md#try-a-replay)
 
 ## Updates and local data
 

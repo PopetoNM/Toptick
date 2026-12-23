@@ -4,10 +4,12 @@ Practice trades on historical charts. Your replays, drawings and journal stay on
 
 | Platform | Download | Installation guide |
 | --- | --- | --- |
-| Windows 10 or 11 · x64 | **[Download Windows ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Windows-x64.zip)** | [Windows setup](Windows/README.md) |
-| macOS 14+ · Apple silicon | **[Download Mac DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.5/Toptick-3.2.5.dmg)** | [Mac setup](Mac/README.md) |
+| Windows 10 or 11 · x64 | **[Windows Setup (.exe)](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-3.2.7-preview.2-Setup-x64.exe)** · [Download Windows ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Windows-x64.zip) | [Windows instructions](Windows/README.md) |
+| macOS 14+ · Apple silicon | **[Download Mac DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.5/Toptick-3.2.5.dmg)** | [Mac instructions](Mac/README.md) |
 
-> **Use the download links above.** GitHub’s green **Code → Download ZIP** button saves repository files and contains no installer.
+**On Windows**, choose one download. Open **Windows Setup (.exe)** directly from **Downloads**. If you have the ZIP, right-click it, select **Extract All → Extract**, then open **Toptick-Setup.exe** in the extracted folder.
+
+> GitHub’s green **Code → Download ZIP** button downloads `Toptick-main.zip`. It only contains repository files. The installers are in the table above.
 
 ## Try a replay
 
