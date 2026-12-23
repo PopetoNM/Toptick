@@ -47,7 +47,12 @@ jobs:
             Get-VerifiedInput "$root/$zip.sha256" "$zip.sha256"
             $hash = (Get-FileHash $zip).Hash.ToLowerInvariant()
             if ((Get-Content "$zip.sha256" -Raw).Trim() -ne "$hash  $zip") { throw 'Incorrect ZIP checksum' }
-            Expand-Archive -LiteralPath $zip -DestinationPath extracted
+            $destination = 'extracted'
+            if ($env:PHASE -eq 'portable') {
+              $destination = Join-Path $env:USERPROFILE 'Downloads\Тест папка\Toptick-Portable-Windows-x64'
+              "PORTABLE_DIR=$destination" >> $env:GITHUB_ENV
+            }
+            Expand-Archive -LiteralPath $zip -DestinationPath $destination
             if ($env:PHASE -eq 'zip') {
               $files = @(Get-ChildItem extracted -Force)
               if ($files.Count -ne 1 -or $files[0].Name -cne 'Toptick-Setup.exe') { throw 'Unexpected ZIP contents' }
@@ -211,16 +216,14 @@ jobs:
           }
           Close-Replay
           if ($env:PHASE -eq 'portable') {
+            $portable = $env:PORTABLE_DIR
             $installed = @(Get-ChildItem $base -Recurse -File -Force | Where-Object Name -ne 'Uninstall.exe')
-            if (@(Get-ChildItem extracted -Recurse -File -Force).Count -ne $installed.Count) { throw 'File count mismatch' }
+            if (@(Get-ChildItem $portable -Recurse -File -Force).Count -ne $installed.Count) { throw 'File count mismatch' }
             foreach ($file in $installed) {
               $relative = [IO.Path]::GetRelativePath($base,$file.FullName)
-              if ((Get-FileHash -LiteralPath "extracted\$relative").Hash -ne (Get-FileHash -LiteralPath $file.FullName).Hash) { throw "Mismatch $relative" }
+              if ((Get-FileHash -LiteralPath "$portable\$relative").Hash -ne (Get-FileHash -LiteralPath $file.FullName).Hash) { throw "Mismatch $relative" }
             }
             Write-Host "PASS all $($installed.Count) portable files match installed app"
-            $portable = Join-Path $env:USERPROFILE 'Downloads\Тест папка\Toptick-Portable-Windows-x64'
-            New-Item -ItemType Directory -Force (Split-Path $portable) | Out-Null
-            Move-Item extracted $portable
             $installedApp = $app
             $app = Join-Path $portable 'Toptick.exe'
             Start-Replay
