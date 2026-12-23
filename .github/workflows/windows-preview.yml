@@ -7,8 +7,8 @@ on:
         required: true
       phase:
         type: choice
-        description: Check a published installer or exercise the live updater
-        options: [installer, live]
+        description: Check Setup, exercise app updates or test both from the Windows ZIP
+        options: [installer, live, zip]
         required: true
 
 permissions:
@@ -41,7 +41,19 @@ jobs:
           } else {
             Get-VerifiedInput "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/main/Toptick-Windows.json" Toptick-Windows.json
           }
-          Get-VerifiedInput "$root/$setup" $setup
+          if ($env:PHASE -eq 'zip') {
+            $zip = 'Toptick-Windows-x64.zip'
+            Get-VerifiedInput "$root/$zip" $zip
+            Get-VerifiedInput "$root/$zip.sha256" "$zip.sha256"
+            $hash = (Get-FileHash $zip).Hash.ToLowerInvariant()
+            if ((Get-Content "$zip.sha256" -Raw).Trim() -ne "$hash  $zip") { throw 'Incorrect ZIP checksum' }
+            Expand-Archive -LiteralPath $zip -DestinationPath extracted
+            $files = @(Get-ChildItem extracted -Force)
+            if ($files.Count -ne 1 -or $files[0].Name -cne 'Toptick-Setup.exe') { throw 'Unexpected ZIP contents' }
+            Write-Host "Verified anonymous ZIP $hash and extracted Toptick-Setup.exe"
+          } else {
+            Get-VerifiedInput "$root/$setup" $setup
+          }
       - name: Verify the signature and all downloaded files
         shell: pwsh
         run: |
@@ -61,6 +73,7 @@ jobs:
           $files = Get-Content files.json -Raw | ConvertFrom-Json
           foreach ($kind in @(if ($env:PHASE -eq 'installer') {'Setup'; 'Update'} else {'Setup'})) {
             $name = "Toptick-$env:VERSION-$kind-x64.exe"
+            if ($env:PHASE -eq 'zip') { $name = '.\extracted\Toptick-Setup.exe' }
             $hash = (Get-FileHash $name).Hash
             if ($hash -ne $files.$kind.sha256) { throw "Wrong digest for $name" }
             Write-Host "Verified $name $hash"
@@ -104,11 +117,15 @@ jobs:
             if (!$proc.CloseMainWindow() -or !$proc.WaitForExit(60000)) { throw 'Normal exit failed' }
             if ($proc.ExitCode -ne 0) { throw "App exit $($proc.ExitCode)" }
           }
-          Run-Installer ".\Toptick-$env:VERSION-Setup-x64.exe"
+          if ($env:PHASE -eq 'zip') {
+            Run-Installer '.\extracted\Toptick-Setup.exe'
+          } else {
+            Run-Installer ".\Toptick-$env:VERSION-Setup-x64.exe"
+          }
           if (!(Test-Path $app) -or !(Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Toptick.lnk")) { throw 'Setup incomplete' }
           if ((Get-Content $manifest -Raw | ConvertFrom-Json).version -ne $env:VERSION) { throw 'Incorrect installation' }
           $original = (Get-FileHash $manifest).Hash
-          if ($env:PHASE -eq 'live') {
+          if ($env:PHASE -in 'live', 'zip') {
             # Exercise the production updater with a lower version label in the disposable installation.
             $info = Get-Content $manifest -Raw | ConvertFrom-Json
             $info.version = '0.0.0-preview.0'
@@ -117,7 +134,7 @@ jobs:
           Start-Replay
           $id = (Get-Content $sessions -Raw | ConvertFrom-Json).last
           if (!$id) { throw 'Empty replay' }
-          if ($env:PHASE -eq 'live') {
+          if ($env:PHASE -in 'live', 'zip') {
             Wait-Until 'automatic background download' {
               (Test-Path "$updates\Toptick-Update.exe") -and (Test-Path "$updates\checks.json")
             } 300
@@ -131,7 +148,7 @@ jobs:
             if ((Get-FileHash "$base\resources\catalog\$file").Hash -ne $files.$file.sha256) { throw "History changed $file" }
           }
           Start-Replay
-          if ($env:PHASE -eq 'live') {
+          if ($env:PHASE -in 'live', 'zip') {
             Wait-Until 'current version accepted, pending update cleared' {
               !(Test-Path "$updates\Toptick-Update.exe") -and (Get-Content "$updates\checks.json" -Raw | ConvertFrom-Json).version -eq $env:VERSION
             }
