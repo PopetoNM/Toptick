@@ -1,0 +1,57 @@
+name: Windows online installer
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Signed Windows preview version
+        required: true
+      zipHash:
+        description: Published portable ZIP SHA-256
+        required: true
+      test:
+        description: Build a candidate or retest an existing public installer
+        type: choice
+        options: [candidate, public]
+        required: true
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env:
+      VERSION: ${{ inputs.version }}
+      ZIPHASH: ${{ inputs.zipHash }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile Setup from the verified release
+        if: inputs.test == 'candidate'
+        shell: pwsh
+        run: ./.github/windows-setup/build.ps1 -Version $env:VERSION -ZipHash $env:ZIPHASH
+      - name: Verify the public Setup download
+        if: inputs.test == 'public'
+        shell: pwsh
+        run: |
+          if ($env:VERSION -cnotmatch '^\d+\.\d+\.\d+-preview\.\d+$') { throw "Invalid version" }
+          $root = "https://github.com/PopetoNM/Toptick/releases/download/windows-v$env:VERSION"
+          New-Item out -ItemType Directory | Out-Null
+          foreach ($name in 'Toptick-Setup.exe','Toptick-Setup.exe.sha256') {
+            curl.exe -fsSL --retry 3 "$root/$name" -o "out/$name"
+            if ($LASTEXITCODE) { throw "Could not download $name" }
+          }
+          $hash = (Get-FileHash out/Toptick-Setup.exe).Hash.ToLowerInvariant()
+          if ((Get-Content out/Toptick-Setup.exe.sha256 -Raw).Trim() -ne "$hash  Toptick-Setup.exe") { throw 'Wrong Setup digest' }
+          if ($hash -ne (Get-Content .github/windows-setup/published.sha256 -Raw).Trim()) { throw 'Unexpected public installer' }
+          Write-Host "Verified anonymous download of Setup $hash"
+      - name: Install, open, update on normal exit, restart and verify session recovery
+        shell: pwsh
+        run: ./.github/windows-setup/test.ps1 -Version $env:VERSION
+      - uses: actions/upload-artifact@v4
+        if: inputs.test == 'candidate'
+        with:
+          name: Toptick-Setup
+          path: out/
+          if-no-files-found: error
+          retention-days: 3
