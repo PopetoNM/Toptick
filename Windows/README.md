@@ -1,8 +1,20 @@
 # Toptick for Windows
 
-**[Download Toptick-Setup.exe](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Setup.exe)** · [Setup checksum](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Setup.exe.sha256)
+**[Download Toptick-Setup.exe](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Setup.exe)** · **[Download Toptick-Portable.exe](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Portable.exe)** · [Setup checksum](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Setup.exe.sha256)
 
 Windows 10 or 11 · x64 · 3.2.7-preview.2 · 5 GB free
+
+## Portable with automatic updates
+
+1. Close Toptick. Save **[Toptick-Portable.exe](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Portable.exe)** in a writable folder with 5 GB free. [Check the file](#check-the-download).
+2. If you have the original **Toptick-Portable-Windows-x64.zip**, leave it in the same folder. The launcher can reuse that ZIP offline. Otherwise it downloads the app from GitHub on first launch.
+3. Double-click **Toptick-Portable.exe**. Keep the **Toptick Portable Files** folder it creates beside it. Use this launcher each time you open Toptick.
+
+The launcher checks for signed app updates daily while running and catches up on launch. It reuses matching history, downloads changes in the background and activates them after a normal exit. The previous version stays available until the new version closes successfully. Weekly market updates have separate settings inside Toptick.
+
+Hold **Shift** while opening the launcher to see update status. Choose **Yes** to enable updates and check now, **No** to disable them or **Cancel** to keep your preference. Your replays and journal remain in your Windows profile.
+
+**Already using the ZIP from Discord?** The original extracted `Toptick.exe` still opens the old copy. Use the launcher above for automatic app updates. You can keep your old files until you have checked your session.
 
 ## Install with automatic updates
 
@@ -19,7 +31,7 @@ Close Toptick, check free space and retry. If installation finished but the shor
 
 If GitHub downloads are interrupted, save [the portable ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Portable-Windows-x64.zip) next to the installer and run the installer again. A [full offline installer](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-3.2.7-preview.2-Setup-x64.exe) is also available.
 
-To open Toptick without Setup, close any running copy and allow 5 GB of free space.
+## Original portable ZIP with manual updates
 
 1. [Download the portable ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Portable-Windows-x64.zip) and [check the download](#check-the-download).
 2. In **Downloads**, right-click `Toptick-Portable-Windows-x64.zip` and choose **Extract All → Extract**.
@@ -41,6 +53,12 @@ If you saved the download somewhere else, press **Ctrl+J** in Chrome or Edge and
 ## Check the download
 
 This preview lacks an Authenticode certificate, so SmartScreen may show an unknown publisher warning. Leave Windows protections enabled. In PowerShell, run the command for your download and compare the result with the linked checksum. Stop if it differs.
+
+**[Portable launcher SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Portable.exe.sha256)**
+
+```powershell
+Get-FileHash "$HOME\Downloads\Toptick-Portable.exe"
+```
 
 **[New Setup SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Setup.exe.sha256)**
 
@@ -72,10 +90,10 @@ Get-FileHash "$HOME\Downloads\Toptick-Portable-Windows-x64.zip"
 
 The installed app has **Toptick → Automatic App Updates** on by default. It checks daily while open and catches up on launch. A verified update downloads in the background. Quit normally after your session, give the installer time to finish, then reopen. Choose **Check for App Updates…** for an immediate check. The separate Update download is for Toptick itself.
 
-Portable app updates are manual. Both versions check weekly for delayed NQ minutes and completed USD news when enabled.
+The portable launcher and installed app both check weekly for delayed NQ minutes and completed USD news when enabled.
 
 For optional NQ ticks, open **Toptick → Market Data Updates… → Connect LSE**. Each tester needs their own [London Strategic Edge key](https://londonstrategicedge.com/data/). Tick downloads run weekly when connected and enabled. This derived feed supports individual prints and one-second replay. Direction is estimated. It has no exchange bid/ask or order book.
 
 Reinstalling or uninstalling keeps your data in `%APPDATA%\Toptick\Replays`. Disconnect LSE first to remove the saved key. If reporting an issue, include the Windows version, preview number and steps to reproduce it. Keep keys, account details and private notes out of reports.
 
-[Setup and update test](https://github.com/PopetoNM/Toptick/actions/runs/51366326973) · [Portable test](https://github.com/PopetoNM/Toptick/actions/runs/51362350289) · [Interactive Setup test](https://github.com/PopetoNM/Toptick/actions/runs/51361141768) · [Setup ZIP test](https://github.com/PopetoNM/Toptick/actions/runs/51353195478) · [Windows setup test](https://github.com/PopetoNM/Toptick/actions/runs/51347064322) · [Automatic update test](https://github.com/PopetoNM/Toptick/actions/runs/51347487448)
+[Portable update test](https://github.com/PopetoNM/Toptick/actions/runs/51374451259) · [Public launcher test](https://github.com/PopetoNM/Toptick/actions/runs/51374933127) · [Setup and update test](https://github.com/PopetoNM/Toptick/actions/runs/51366326973) · [Portable test](https://github.com/PopetoNM/Toptick/actions/runs/51362350289) · [Interactive Setup test](https://github.com/PopetoNM/Toptick/actions/runs/51361141768) · [Setup ZIP test](https://github.com/PopetoNM/Toptick/actions/runs/51353195478) · [Windows setup test](https://github.com/PopetoNM/Toptick/actions/runs/51347064322) · [Automatic update test](https://github.com/PopetoNM/Toptick/actions/runs/51347487448)
