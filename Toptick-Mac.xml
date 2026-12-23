@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+  <channel><title>Toptick for Mac</title><description>Private Mac tester updates</description><language>en</language></channel>
+</rss><!-- sparkle-signatures:
+edSignature: J1f058wkOtdYHwrM4ySu1o5uzbSPQOd5FQs18o9cuCYHT55Q8ST6DyCvyo7vIuWc5RiUSt4chvXbRS4zhiA1Bg==
+length: 513
+-->
