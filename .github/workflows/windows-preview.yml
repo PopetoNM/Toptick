@@ -7,8 +7,8 @@ on:
         required: true
       phase:
         type: choice
-        description: Check a draft or exercise the live updater
-        options: [draft, live]
+        description: Check a published installer or exercise the live updater
+        options: [installer, live]
         required: true
 
 permissions:
@@ -24,22 +24,24 @@ jobs:
     steps:
       - name: Fetch signed manifest and installer
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ inputs.phase == 'draft' && github.token || '' }}
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:VERSION -cnotmatch '^\d+\.\d+\.\d+-preview\.\d+$') { throw "Invalid version" }
           $tag = "windows-v$env:VERSION"
           $setup = "Toptick-$env:VERSION-Setup-x64.exe"
-          if ($env:PHASE -eq 'draft') {
-            gh release download $tag -R $env:GITHUB_REPOSITORY -p Toptick-Windows.json -p $setup -p "Toptick-$env:VERSION-Update-x64.exe"
-            if ($LASTEXITCODE) { throw 'Draft is not accessible' }
-          } else {
-            curl.exe -fsSL --retry 3 "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/main/Toptick-Windows.json" -o Toptick-Windows.json
-            if ($LASTEXITCODE) { throw 'Feed unavailable' }
-            curl.exe -fsSL --retry 3 "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/$setup" -o $setup
-            if ($LASTEXITCODE) { throw 'Installer unavailable' }
+          $root = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag"
+          function Get-VerifiedInput($url, $dest) {
+            curl.exe -fsSL --retry 3 $url -o $dest
+            if ($LASTEXITCODE) { throw "Unavailable $dest" }
           }
+          if ($env:PHASE -eq 'installer') {
+            Get-VerifiedInput "$root/Toptick-Windows.json" Toptick-Windows.json
+            $patch = "Toptick-$env:VERSION-Update-x64.exe"
+            Get-VerifiedInput "$root/$patch" $patch
+          } else {
+            Get-VerifiedInput "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/main/Toptick-Windows.json" Toptick-Windows.json
+          }
+          Get-VerifiedInput "$root/$setup" $setup
       - name: Verify the signature and all downloaded files
         shell: pwsh
         run: |
@@ -57,7 +59,7 @@ jobs:
           '@ | node -
           if ($LASTEXITCODE) { throw 'Invalid signed feed' }
           $files = Get-Content files.json -Raw | ConvertFrom-Json
-          foreach ($kind in @(if ($env:PHASE -eq 'draft') {'Setup'; 'Update'} else {'Setup'})) {
+          foreach ($kind in @(if ($env:PHASE -eq 'installer') {'Setup'; 'Update'} else {'Setup'})) {
             $name = "Toptick-$env:VERSION-$kind-x64.exe"
             $hash = (Get-FileHash $name).Hash
             if ($hash -ne $files.$kind.sha256) { throw "Wrong digest for $name" }
@@ -123,7 +125,7 @@ jobs:
             if ((Get-FileHash $manifest).Hash -eq $original) { throw 'Unexpected installation during playback' }
           }
           Close-Replay
-          if ($env:PHASE -eq 'draft') { Run-Installer ".\Toptick-$env:VERSION-Update-x64.exe" }
+          if ($env:PHASE -eq 'installer') { Run-Installer ".\Toptick-$env:VERSION-Update-x64.exe" }
           Wait-Until 'upgrade committed' { (Test-Path $manifest) -and (Get-FileHash $manifest).Hash -eq $original } 180
           foreach ($file in 'History.asar','Markets.asar') {
             if ((Get-FileHash "$base\resources\catalog\$file").Hash -ne $files.$file.sha256) { throw "History changed $file" }
