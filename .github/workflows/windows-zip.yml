@@ -2,6 +2,12 @@ name: Package Windows ZIP
 on:
   workflow_dispatch:
     inputs:
+      package:
+        type: choice
+        description: Setup ZIP or directly runnable Windows folder
+        options: [installer, portable]
+        default: installer
+        required: true
       version:
         description: Published Windows version, including preview number
         required: true
@@ -15,6 +21,7 @@ jobs:
       contents: write
     env:
       VERSION: ${{ inputs.version }}
+      ARCHIVE: ${{ inputs.package == 'portable' && 'Toptick-Portable-Windows-x64.zip' || 'Toptick-Windows-x64.zip' }}
     steps:
       - name: Fetch and verify the published Windows installer
         shell: pwsh
@@ -46,19 +53,62 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $zip = 'Toptick-Windows-x64.zip'
+          $zip = $env:ARCHIVE
           $exe = 'Toptick-Setup.exe'
-          (Get-Item $exe).LastWriteTimeUtc = [DateTime]::new(2000,1,1,0,0,0,[DateTimeKind]::Utc)
+          if ($zip -eq 'Toptick-Portable-Windows-x64.zip') {
+            # Extract the already verified payload. Include no uninstaller or runner files.
+            7z x $exe -ounpacked -y -bso0
+            if ($LASTEXITCODE) { throw 'Could not extract installer payload' }
+            $folder = (Resolve-Path '.\unpacked\Incoming').Path
+            if (!(Test-Path "$folder\Toptick.exe")) { throw 'App missing' }
+            $files = @(Get-ChildItem $folder -Recurse -File | Where-Object Name -ne 'Uninstall.exe')
+          } else {
+            $folder = $PWD.Path
+            $files = @(Get-Item $exe)
+          }
           $archive = [IO.Compression.ZipFile]::Open("$PWD\$zip", 'Create')
           try {
-            $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, "$PWD\$exe", $exe, [IO.Compression.CompressionLevel]::NoCompression)
+            foreach ($file in ($files | Sort-Object FullName)) {
+              $name = [IO.Path]::GetRelativePath($folder,$file.FullName).Replace('\','/')
+              $level = [IO.Compression.CompressionLevel]::Optimal
+              if ($file.Extension -eq '.asar' -or $name -eq $exe) { $level = [IO.Compression.CompressionLevel]::NoCompression }
+              $file.LastWriteTimeUtc = [DateTime]::new(2000,1,1,0,0,0,[DateTimeKind]::Utc)
+              $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, $name, $level)
+            }
           } finally { $archive.Dispose() }
           if ((Get-Item $zip).Length -ge 2GB) { throw 'ZIP too large for a release asset' }
           Expand-Archive -LiteralPath $zip -DestinationPath checked
-          if (@(Get-ChildItem checked -Force).Count -ne 1 -or (Get-FileHash "checked\$exe").Hash -ne (Get-FileHash $exe).Hash) { throw 'ZIP mismatch' }
+          if (@(Get-ChildItem checked -Force -File -Recurse).Count -ne $files.Count) { throw 'Unexpected ZIP contents' }
+          foreach ($file in $files) {
+            $relative = [IO.Path]::GetRelativePath($folder,$file.FullName)
+            if ((Get-FileHash -LiteralPath "checked\$relative").Hash -ne (Get-FileHash -LiteralPath $file.FullName).Hash) { throw "ZIP mismatch $relative" }
+          }
+          Write-Host "Verified $($files.Count) extracted files"
           $hash = (Get-FileHash $zip).Hash.ToLowerInvariant()
           "$hash  $zip" | Set-Content "$zip.sha256" -Encoding ascii
           Write-Host "Verified ZIP $hash"
+      - name: Launch the extracted portable application twice before uploading
+        if: inputs.package == 'portable'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sessions = "$env:APPDATA\Toptick\Replays\sessions.json"
+          if (Test-Path $sessions) { throw 'Clean profile required' }
+          foreach ($launch in 1,2) {
+            $app = Start-Process '.\checked\Toptick.exe' -WorkingDirectory "$PWD\checked" -PassThru
+            $until = (Get-Date).AddSeconds(90)
+            do {
+              Start-Sleep -Seconds 1
+              $app.Refresh()
+              if ($app.HasExited -or (Get-Date) -gt $until) { throw "Could not open Toptick ($($app.ExitCode))" }
+            } until ($app.MainWindowTitle -like 'Toptick*Offline*' -and (Test-Path $sessions))
+            $id = (Get-Content $sessions -Raw | ConvertFrom-Json).last
+            if (!$id -or ($launch -eq 2 -and $id -ne $first)) { throw 'Replay was not restored' }
+            $first = $id
+            Start-Sleep -Seconds 4
+            if (!$app.CloseMainWindow() -or !$app.WaitForExit(30000) -or $app.ExitCode -ne 0) { throw 'Close failed' }
+            Write-Host "PASS portable launch and replay $launch"
+          }
       - name: Attach the ZIP and checksum to the Windows release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -69,7 +119,7 @@ jobs:
           $tag = "windows-v$env:VERSION"
           $info = gh release view $tag --repo $env:GITHUB_REPOSITORY --json assets | ConvertFrom-Json
           if ($LASTEXITCODE) { throw 'Release unavailable' }
-          foreach ($name in 'Toptick-Windows-x64.zip', 'Toptick-Windows-x64.zip.sha256') {
+          foreach ($name in $env:ARCHIVE, "$env:ARCHIVE.sha256") {
             $expected = "sha256:" + (Get-FileHash $name).Hash.ToLowerInvariant()
             $asset = $info.assets | Where-Object name -eq $name
             if ($asset) {
