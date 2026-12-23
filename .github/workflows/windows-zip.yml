@@ -62,7 +62,21 @@ jobs:
       - name: Attach the ZIP and checksum to the Windows release
         env:
           GH_TOKEN: ${{ github.token }}
+          GODEBUG: http2client=0
         shell: pwsh
         run: |
-          gh release upload "windows-v$env:VERSION" --repo $env:GITHUB_REPOSITORY Toptick-Windows-x64.zip Toptick-Windows-x64.zip.sha256
-          if ($LASTEXITCODE) { throw 'Release upload failed' }
+          $ErrorActionPreference = 'Stop'
+          $tag = "windows-v$env:VERSION"
+          $info = gh release view $tag --repo $env:GITHUB_REPOSITORY --json assets | ConvertFrom-Json
+          if ($LASTEXITCODE) { throw 'Release unavailable' }
+          foreach ($name in 'Toptick-Windows-x64.zip', 'Toptick-Windows-x64.zip.sha256') {
+            $expected = "sha256:" + (Get-FileHash $name).Hash.ToLowerInvariant()
+            $asset = $info.assets | Where-Object name -eq $name
+            if ($asset) {
+              if ($asset.state -ne 'uploaded' -or $asset.digest -ne $expected) { throw "Existing asset conflicts with $name" }
+              Write-Host "Already uploaded and verified $name"
+              continue
+            }
+            gh release upload $tag --repo $env:GITHUB_REPOSITORY $name
+            if ($LASTEXITCODE) { throw "Release upload failed for $name" }
+          }
