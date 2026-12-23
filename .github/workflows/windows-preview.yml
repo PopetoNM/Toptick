@@ -7,8 +7,8 @@ on:
         required: true
       phase:
         type: choice
-        description: Check Setup, exercise app updates or test both from the Windows ZIP
-        options: [installer, live, zip]
+        description: Check silent Setup, live updates, the Windows ZIP or the interactive wizard
+        options: [installer, live, zip, wizard]
         required: true
 
 permissions:
@@ -117,7 +117,58 @@ jobs:
             if (!$proc.CloseMainWindow() -or !$proc.WaitForExit(60000)) { throw 'Normal exit failed' }
             if ($proc.ExitCode -ne 0) { throw "App exit $($proc.ExitCode)" }
           }
-          if ($env:PHASE -eq 'zip') {
+          if ($env:PHASE -eq 'wizard') {
+            # Exercise the actual NSIS Next/Install/Finish UI on a disposable desktop.
+            Add-Type -TypeDefinition @'
+          using System;
+          using System.Text;
+          using System.Runtime.InteropServices;
+          public static class SetupButton {
+            [DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr window, int id);
+            [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr button);
+            [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr button, uint message, int max, StringBuilder text);
+            [DllImport("user32.dll")] static extern bool PostMessage(IntPtr button, uint message, IntPtr a, IntPtr b);
+            public static string Click(IntPtr dialog, bool installed) {
+              var button = GetDlgItem(dialog,1);
+              if (button==IntPtr.Zero || !IsWindowEnabled(button)) return "";
+              var text = new StringBuilder(96);
+              SendMessage(button, 0xD, text.Capacity, text);
+              var label = text.ToString().Replace("&","").Trim(' ', '>');
+              if (installed ? label!="Finish" : label!="Next" && label!="Install") return "";
+              if (!PostMessage(button,0xF5,IntPtr.Zero,IntPtr.Zero)) throw new Exception("Could not select "+label);
+              return label;
+            }
+          }
+          '@
+            $download = Join-Path $env:USERPROFILE 'Downloads\Тест папка'
+            New-Item -ItemType Directory -Force $download | Out-Null
+            $file = "Toptick-$env:VERSION-Setup-x64.exe"
+            Move-Item $file $download
+            $wizard = Start-Process (Join-Path $download $file) -PassThru
+            foreach ($target in 'Install','Finish') {
+              Wait-Until "wizard $target" {
+                $wizard.Refresh()
+                if ($wizard.HasExited) { throw "Wizard stopped ($($wizard.ExitCode))" }
+                if (!$wizard.MainWindowHandle -or $wizard.MainWindowTitle -notlike 'Toptick Setup*') { return $false }
+                $label = [SetupButton]::Click($wizard.MainWindowHandle, $target -eq 'Finish')
+                if ($label) { Write-Host "Selected $label" }
+                $label -eq $target
+              } 150
+            }
+            if (!$wizard.WaitForExit(30000) -or $wizard.ExitCode -ne 0) { throw 'Wizard did not finish' }
+            Wait-Until 'Open Toptick from Finish' {
+              $script:proc = Get-Process -Name Toptick -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -and $_.Path -eq $app } | Select-Object -First 1
+              $null -ne $proc -and (Test-Path $sessions)
+            }
+            Close-Replay
+            $link = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Toptick.lnk"
+            Start-Process $link
+            Wait-Until 'Start menu shortcut' {
+              $script:proc = Get-Process -Name Toptick -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -and $_.Path -eq $app } | Select-Object -First 1
+              $null -ne $proc -and (Test-Path $sessions)
+            }
+            Close-Replay
+          } elseif ($env:PHASE -eq 'zip') {
             Run-Installer '.\extracted\Toptick-Setup.exe'
           } else {
             Run-Installer ".\Toptick-$env:VERSION-Setup-x64.exe"
