@@ -1,5 +1,4 @@
 using System;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -88,7 +87,7 @@ internal sealed class Setup : Form
                 });
                 Close();
             } catch (Exception ex) {
-                status.Text = "Installed. Start menu → Toptick could not open.\r\n" + ex.Message;
+                status.Text = "Installed. Try Start → Toptick. Windows reported\r\n" + ex.Message;
             }
             return;
         }

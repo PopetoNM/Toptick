@@ -124,11 +124,11 @@ if (Test-Path $zip) {
     Move-Item "$download\$zip" $partial
     $stream = [IO.File]::OpenWrite($partial)
     try { $stream.SetLength(16MB) } finally { $stream.Dispose() }
-} else {
-    # Simulate an interrupted installation in a new disposable profile.
-    New-Item (Split-Path $manifest) -ItemType Directory -Force | Out-Null
-    Set-Content $manifest 'incomplete'
 }
+# Simulate an interrupted installation in a new disposable profile.
+$testLock = $true
+New-Item (Split-Path $manifest) -ItemType Directory -Force | Out-Null
+Set-Content $manifest 'incomplete'
 Install-Test
 if ((Test-Path "$root\$Version.zip.part") -or (Test-Path "$root\Installing-*") -or (Test-Path "$root\BeforeSetup")) { throw 'Setup files left behind' }
 $id = (Get-Content $sessions -Raw | ConvertFrom-Json).last

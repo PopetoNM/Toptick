@@ -208,7 +208,8 @@ internal sealed class Installer
                         dirs.Add(path);
                     }
                 }
-                File.Delete(path);
+                // An interrupted install may be missing entire directories.
+                if (File.Exists(path)) File.Delete(path);
             }
             foreach (var path in dirs.OrderByDescending(d => d.Length))
                 if (!Directory.EnumerateFileSystemEntries(path).Any()) Directory.Delete(path);
@@ -252,7 +253,7 @@ internal sealed class Installer
             if (Directory.Exists(backup)) backup = backup + "-" + Guid.NewGuid().ToString("N");
             report("Checking for an existing download…", 0);
             string local = Path.Combine(Here, ZipName);
-            FileStream zip = null;
+            bool extracted = false;
             if (File.Exists(local) && new FileInfo(local).Length == Release.Bytes) {
                 step = "Verify local ZIP";
                 report("Checking the portable ZIP beside Setup…", 15);
@@ -260,29 +261,34 @@ internal sealed class Installer
                     if (Hash(input, null) == Release.Sha256) {
                         CheckSpace(Release.Unpacked);
                         Extract(input, stage);
+                        extracted = true;
                     }
                 }
             }
-            if (!Directory.Exists(stage)) {
+            if (!extracted) {
                 report("Connecting to GitHub…", 0);
                 Download();
                 step = "Verify download";
                 report("Checking the download…", 63);
-                using (zip = File.OpenRead(partial)) {
-                    if (Hash(zip, null) != Release.Sha256) {
-                        zip.Dispose();
-                        File.Delete(partial);
-                        throw new InvalidDataException("Download verification failed. Click Retry to download a fresh copy.");
-                    }
-                    Extract(zip, stage);
+                bool verified;
+                using (var zip = File.OpenRead(partial)) {
+                    verified = Hash(zip, null) == Release.Sha256;
+                    if (verified) Extract(zip, stage);
+                }
+                if (!verified) {
+                    File.Delete(partial);
+                    throw new InvalidDataException("Download verification failed. Click Retry to download a fresh copy.");
                 }
             }
             cancel.ThrowIfCancellationRequested();
             Commit(stage, backup);
             try { File.Delete(partial); } catch (IOException) {} catch (UnauthorizedAccessException) {}
-        } catch (WebException) {
+        } catch (WebException ex) {
             cancel.ThrowIfCancellationRequested();
-            throw new IOException("GitHub download interrupted. Check your internet connection and click Retry to resume.");
+            var response = ex.Response as HttpWebResponse;
+            var reason = response == null ? ex.Status.ToString() : "HTTP " + (int)response.StatusCode;
+            if (response != null) response.Dispose();
+            throw new IOException("GitHub download interrupted (" + reason + "). Check your connection and click Retry to resume.");
         } catch (Exception ex) {
             cancel.ThrowIfCancellationRequested();
             ex.Data["step"] = step;
