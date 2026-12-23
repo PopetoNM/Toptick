@@ -1,0 +1,68 @@
+name: Package Windows ZIP
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published Windows version, including preview number
+        required: true
+permissions: {}
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 18
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Fetch and verify the published Windows installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:VERSION -cnotmatch '^\d+\.\d+\.\d+-preview\.\d+$') { throw 'Invalid version' }
+          $root = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/windows-v$env:VERSION"
+          curl.exe -fsSL --retry 3 "$root/Toptick-Windows.json" -o Toptick-Windows.json
+          if ($LASTEXITCODE) { throw 'Manifest unavailable' }
+          @'
+          const {createPublicKey,verify} = require('node:crypto')
+          const fs = require('node:fs')
+          const {payload,signature} = JSON.parse(fs.readFileSync('Toptick-Windows.json'))
+          const bytes = Buffer.from(payload, 'base64')
+          const x = Buffer.from('HXMeR2w9GvySUeqWokXLykVVkMIylMm108rAuW1DLj8=', 'base64').toString('base64url')
+          const key = createPublicKey({ format: 'jwk', key: {kty:'OKP',crv:'Ed25519',x} })
+          if (!verify(null,bytes,key,Buffer.from(signature,'base64'))) throw Error('Invalid signature')
+          const manifest = JSON.parse(bytes)
+          if (manifest.channel !== 'Toptick.Windows.x64.v1' || manifest.version !== process.env.VERSION) throw Error('Wrong release')
+          fs.writeFileSync('expected.json',JSON.stringify(manifest.files.Setup))
+          '@ | node -
+          if ($LASTEXITCODE) { throw 'Invalid signed feed' }
+          curl.exe -fsSL --retry 3 "$root/Toptick-$env:VERSION-Setup-x64.exe" -o Toptick-Setup.exe
+          if ($LASTEXITCODE) { throw 'Installer unavailable' }
+          $expected = Get-Content expected.json -Raw | ConvertFrom-Json
+          if ((Get-Item Toptick-Setup.exe).Length -ne $expected.size -or (Get-FileHash Toptick-Setup.exe).Hash -ne $expected.sha256) { throw 'Unexpected installer' }
+          Write-Host "Verified Windows installer $($expected.sha256)"
+      - name: Create a Windows-only archive and test extraction
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = 'Toptick-Windows-x64.zip'
+          $exe = 'Toptick-Setup.exe'
+          $archive = [IO.Compression.ZipFile]::Open("$PWD\$zip", 'Create')
+          try {
+            $entry = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, "$PWD\$exe", $exe, [IO.Compression.CompressionLevel]::NoCompression)
+            $entry.LastWriteTime = [DateTimeOffset]::new(2000,1,1,0,0,0,[TimeSpan]::Zero)
+          } finally { $archive.Dispose() }
+          if ((Get-Item $zip).Length -ge 2GB) { throw 'ZIP too large for a release asset' }
+          Expand-Archive -LiteralPath $zip -DestinationPath checked
+          if (@(Get-ChildItem checked -Force).Count -ne 1 -or (Get-FileHash "checked\$exe").Hash -ne (Get-FileHash $exe).Hash) { throw 'ZIP mismatch' }
+          $hash = (Get-FileHash $zip).Hash.ToLowerInvariant()
+          "$hash  $zip" | Set-Content "$zip.sha256" -Encoding ascii
+          Write-Host "Verified ZIP $hash"
+      - name: Attach the ZIP and checksum to the Windows release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          gh release upload "windows-v$env:VERSION" --repo $env:GITHUB_REPOSITORY Toptick-Windows-x64.zip Toptick-Windows-x64.zip.sha256
+          if ($LASTEXITCODE) { throw 'Release upload failed' }
