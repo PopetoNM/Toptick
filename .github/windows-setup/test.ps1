@@ -95,8 +95,20 @@ function Install-Test {
         $cfg.automatic -and $cfg.version -eq $Version -and $cfg.next -gt ([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() + 80000000)
     }
     if ((Get-ItemProperty $registration).DisplayVersion -ne $Version -or (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath -ne $app) { throw 'Invalid Start or uninstall registration' }
+    if ($testLock) {
+        $setup = Start-Process $installer -PassThru
+        Click-Setup 'Install'
+        Await-Test 'running copy protected with a retry message' {
+            $setup.Refresh()
+            $text = [SetupUi]::Click($setup.MainWindowHandle, 'inspect-only')
+            $text -match 'Close Toptick' -and $text -match 'Retry'
+        } 25
+        if (!$setup.CloseMainWindow() -or !$setup.WaitForExit(15000)) { throw 'Could not close the second installer' }
+        if ($proc.HasExited -or !(Test-Path $app)) { throw 'Running app was replaced' }
+    }
     Close-Chart
 }
+$testLock = !(Test-Path $zip)
 if (Test-Path $zip) {
     Move-Item $zip $download
     Install-Test
@@ -112,9 +124,13 @@ if (Test-Path $zip) {
     Move-Item "$download\$zip" $partial
     $stream = [IO.File]::OpenWrite($partial)
     try { $stream.SetLength(16MB) } finally { $stream.Dispose() }
+} else {
+    # Simulate an interrupted installation in a new disposable profile.
+    New-Item (Split-Path $manifest) -ItemType Directory -Force | Out-Null
+    Set-Content $manifest 'incomplete'
 }
 Install-Test
-if ((Test-Path "$root\$Version.zip.part") -or (Test-Path "$root\Installing-*")) { throw 'Setup files left behind' }
+if ((Test-Path "$root\$Version.zip.part") -or (Test-Path "$root\Installing-*") -or (Test-Path "$root\BeforeSetup")) { throw 'Setup files left behind' }
 $id = (Get-Content $sessions -Raw | ConvertFrom-Json).last
 if (!$id -or ($saved -and $saved -ne $id)) { throw 'Reinstall did not restore replay' }
 $original = (Get-FileHash $manifest).Hash
