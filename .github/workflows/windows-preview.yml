@@ -7,8 +7,8 @@ on:
         required: true
       phase:
         type: choice
-        description: Check silent Setup, live updates, the Windows ZIP or the interactive wizard
-        options: [installer, live, zip, wizard]
+        description: Check Setup, updates, the Windows ZIP, the wizard or the portable app
+        options: [installer, live, zip, wizard, portable]
         required: true
 
 permissions:
@@ -41,19 +41,20 @@ jobs:
           } else {
             Get-VerifiedInput "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/main/Toptick-Windows.json" Toptick-Windows.json
           }
-          if ($env:PHASE -eq 'zip') {
-            $zip = 'Toptick-Windows-x64.zip'
+          if ($env:PHASE -in 'zip', 'portable') {
+            $zip = if ($env:PHASE -eq 'portable') { 'Toptick-Portable-Windows-x64.zip' } else { 'Toptick-Windows-x64.zip' }
             Get-VerifiedInput "$root/$zip" $zip
             Get-VerifiedInput "$root/$zip.sha256" "$zip.sha256"
             $hash = (Get-FileHash $zip).Hash.ToLowerInvariant()
             if ((Get-Content "$zip.sha256" -Raw).Trim() -ne "$hash  $zip") { throw 'Incorrect ZIP checksum' }
             Expand-Archive -LiteralPath $zip -DestinationPath extracted
-            $files = @(Get-ChildItem extracted -Force)
-            if ($files.Count -ne 1 -or $files[0].Name -cne 'Toptick-Setup.exe') { throw 'Unexpected ZIP contents' }
-            Write-Host "Verified anonymous ZIP $hash and extracted Toptick-Setup.exe"
-          } else {
-            Get-VerifiedInput "$root/$setup" $setup
+            if ($env:PHASE -eq 'zip') {
+              $files = @(Get-ChildItem extracted -Force)
+              if ($files.Count -ne 1 -or $files[0].Name -cne 'Toptick-Setup.exe') { throw 'Unexpected ZIP contents' }
+            }
+            Write-Host "Verified and extracted anonymous ZIP $hash"
           }
+          if ($env:PHASE -ne 'zip') { Get-VerifiedInput "$root/$setup" $setup }
       - name: Verify the signature and all downloaded files
         shell: pwsh
         run: |
@@ -209,6 +210,28 @@ jobs:
             if ((Get-FileHash $manifest).Hash -eq $original) { throw 'Unexpected installation during playback' }
           }
           Close-Replay
+          if ($env:PHASE -eq 'portable') {
+            $installed = @(Get-ChildItem $base -Recurse -File -Force | Where-Object Name -ne 'Uninstall.exe')
+            if (@(Get-ChildItem extracted -Recurse -File -Force).Count -ne $installed.Count) { throw 'File count mismatch' }
+            foreach ($file in $installed) {
+              $relative = [IO.Path]::GetRelativePath($base,$file.FullName)
+              if ((Get-FileHash -LiteralPath "extracted\$relative").Hash -ne (Get-FileHash -LiteralPath $file.FullName).Hash) { throw "Mismatch $relative" }
+            }
+            Write-Host "PASS all $($installed.Count) portable files match installed app"
+            $portable = Join-Path $env:USERPROFILE 'Downloads\Тест папка\Toptick-Portable-Windows-x64'
+            New-Item -ItemType Directory -Force (Split-Path $portable) | Out-Null
+            Move-Item extracted $portable
+            $installedApp = $app
+            $app = Join-Path $portable 'Toptick.exe'
+            Start-Replay
+            Wait-Until 'portable chart from Downloads' {
+              $proc.Refresh()
+              $proc.MainWindowTitle -like 'Toptick*Offline*'
+            }
+            if ((Get-Content $sessions -Raw | ConvertFrom-Json).last -ne $id) { throw 'Wrong session in portable app' }
+            Close-Replay
+            $app = $installedApp
+          }
           if ($env:PHASE -eq 'installer') { Run-Installer ".\Toptick-$env:VERSION-Update-x64.exe" }
           Wait-Until 'upgrade committed' { (Test-Path $manifest) -and (Get-FileHash $manifest).Hash -eq $original } 180
           foreach ($file in 'History.asar','Markets.asar') {
