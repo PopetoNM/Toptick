@@ -2,30 +2,38 @@
 
 Toptick is a trading simulator for replaying historical markets, practicing entries and exits, and studying volume profiles and order flow. It runs on Apple silicon Macs with macOS 14 or newer.
 
-**[Download Toptick 3.2.2 for Mac](https://github.com/PopetoNM/Toptick/releases/download/v3.2.2/Toptick-3.2.2.dmg) · [Checksum file](https://github.com/PopetoNM/Toptick/releases/download/v3.2.2/Toptick-3.2.2.dmg.sha256) · [Release notes](https://github.com/PopetoNM/Toptick/releases/tag/v3.2.2)**
+**[Download Toptick 3.2.4 for Mac](https://github.com/PopetoNM/Toptick/releases/download/v3.2.4/Toptick-3.2.4.dmg) · [Checksum file](https://github.com/PopetoNM/Toptick/releases/download/v3.2.4/Toptick-3.2.4.dmg.sha256) · [Release notes](https://github.com/PopetoNM/Toptick/releases/tag/v3.2.4)**
 
-**Mac test build 22 · about 1.8 GB.** This download is locally signed and has no Apple notarization. Gatekeeper rejects this local signature by default. Review the steps below before installing. The older 3.1.1 and 3.1.2 builds remain on hold.
+**Mac test build 24 · about 1.8 GB.** This download is locally signed and has no Apple notarization. Gatekeeper rejects this local signature by default. Review the steps below before installing. The older 3.1.1 and 3.1.2 builds remain on hold.
 
 ## Install the Mac test build
 
 1. Check **Apple menu → About This Mac** for an Apple M-series chip and macOS 14 or newer. Allow at least 5 GB of free space.
-2. Save the DMG and checksum file above in Downloads. In Terminal, verify the download before opening it with `cd ~/Downloads && shasum -a 256 -c Toptick-3.2.2.dmg.sha256`. Check for `Toptick-3.2.2.dmg: OK`. Stop if verification fails.
+2. Save the DMG and checksum file above in Downloads. In Terminal, verify the download before opening it with `cd ~/Downloads && shasum -a 256 -c Toptick-3.2.4.dmg.sha256`. Check for `Toptick-3.2.4.dmg: OK`. Stop if verification fails.
 3. Save your work and quit Toptick. Double-click the DMG. Drag **Toptick** onto **Applications**. If updating, replace the copy in the same Applications folder. Eject the image and launch the installed copy.
 4. This test build has a local signature and lacks Apple notarization. If macOS cannot verify the developer and you trust this copy, use **System Settings → Privacy & Security → Open Anyway** after the first launch attempt. Authenticate and confirm Toptick. A new build may require another approval. Leave Gatekeeper enabled. Stop on a damage, tampering or malware warning. [Apple’s instructions](https://support.apple.com/en-gb/102445)
 5. In **Toptick → About Toptick**, check the version. Keep only one copy running.
 
 DMG SHA-256
 
-`77281b75e55d590dc17f23670b2a8b29e52aa1f491c0772f07b4d8c12fe5971d`
+`8d42ecec213933596d8ae6fd1f555a3b01be845c891bac963e6f3a751c396a5b`
+
+## Review a trade
+
+1. Close a simulated position. When you’re flat, replay pauses and the journal opens. **Journal** on the right also lets you choose a session and browse trade cards in entry order. Partial exits have their own cards.
+2. Select **Open chart** and **Fit**. Compare the entry and exit with your drawings, timeframe and colours. Jump between **Entry** and **Exit** without moving the replay clock.
+3. Check any suggested liquidity target or confluence against your plan. For example, an exit near a marked equal high can suggest **EQH**. Remove an incorrect match and use **+ Add** for your own checklist items.
+4. Record your grade, execution score, reasoning and notes. Reopen the trade after a restart to check your changes. To keep replay moving when you close a position, switch off **Journal → Open after exit**.
 
 ## Make a trade video
 
-1. Open **Journal** on the right, select a closed trade and click **Create video**.
-2. Choose **1:1**, **9:16** or **16:9**. Pick a moving scene or choose a photo or video. Use **Shade** to keep prices legible.
-3. Pick **Orbit** or **Drift**, load your own audio with the upload button, or keep it silent. Set duration and volume, then press play.
-4. Choose **Export MP4** or **Save PNG**. Toptick saves locally. It leaves out journal notes and the original sound of background videos. Turning off net P&L hides the dollar figure. Prices, dates, size and symbol stay visible.
+1. Open **Journal**, select a trade and click **Create video**. Pick square, story or widescreen.
+2. Keep the plain background, drop in a photo or video, or open **Car edits**. Choose a brand and click a model for one shot or **Use all four** for a sequence.
+3. **Chart & colour** starts with the entry chart. Check the timeframe, try **White line** to trace closing prices and switch off **Show net P&L** to hide the cash result. The symbol, date, fill prices and size remain visible.
+4. Open **Music** to preview 30 original clips, load an audio file or leave the video silent. Choose **Beat cuts** with an included track to sync the transitions. A background video is muted unless you select **Use video soundtrack**.
+5. Choose 6, 9 or 12 seconds, adjust the start time and volume, then press play. **Export MP4** saves a 24 fps movie. **Save PNG** saves the last frame. Toptick processes the media on your Mac and leaves journal notes out of the export.
 
-The animation follows sampled candle closes between simulated fills. Same-bar trades and trades without enough history show the two fills only.
+The chart uses the recorded timeframe and colours when available. Change the interval in the editor without changing your replay. Entry and exit mark simulated fills. The chart stops at the exit. Trades without enough price history show the recorded fills only.
 
 ## Try a replay
 
@@ -38,8 +46,6 @@ The animation follows sampled candle closes between simulated fills. Same-bar tr
 - For ICT, draw a line while holding **Shift**, edit its text and test the left entry handle on a position drawing. For Order Flow, compare the developing VP and TPO in two chart panes. Try the lightning bolt for USD news. Actual values appear at release time.
 - On the trophy panel, Classic offers **Start prop challenge**. This creates a separate evaluation and leaves the original account intact.
 - In **Screens**, choose **Open synced window**. Try VP + TPO or VWAP + delta on the second display. Step the main chart and compare the timestamps.
-- Close a position. Replay should pause and the journal should open on that trade. Choose a grade, add confluences and a target, then record why you took it. Jump between **Entry** and **Exit**. Choose **Back to replay** and check the clock.
-- Open **Journal** from the right rail. Reopen the trade card and check your notes. Turn off **Open after exit** to keep replay moving while new cards are recorded.
 - Close and reopen Toptick. Verify the replay time, trades and drawings.
 
 ## Updates and data
@@ -51,3 +57,7 @@ A fresh NQ download requests up to 28 recent days. Feed gaps and missing or zero
 ## Report a problem
 
 In the Toptick Discord, use **#bug-reports** with the Mac and topic tags. Include the build, macOS version, instrument, replay date, timezone, timeframe, steps, expected result and what happened. Crop personal information from screenshots.
+
+## Credits
+
+The car edits use 40 photographs from Wikimedia Commons. [See each photographer, source and licence](https://github.com/PopetoNM/Toptick/releases/download/v3.2.4/Car-Credits.txt). Photos may be resized, cropped, shaded or animated. Keep the credits with any shared edits and apply the corresponding ShareAlike terms where required. The 30 included music clips are original Toptick instrumentals you can use in your videos.
