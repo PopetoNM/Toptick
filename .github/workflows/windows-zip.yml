@@ -48,10 +48,10 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $zip = 'Toptick-Windows-x64.zip'
           $exe = 'Toptick-Setup.exe'
+          (Get-Item $exe).LastWriteTimeUtc = [DateTime]::new(2000,1,1,0,0,0,[DateTimeKind]::Utc)
           $archive = [IO.Compression.ZipFile]::Open("$PWD\$zip", 'Create')
           try {
-            $entry = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, "$PWD\$exe", $exe, [IO.Compression.CompressionLevel]::NoCompression)
-            $entry.LastWriteTime = [DateTimeOffset]::new(2000,1,1,0,0,0,[TimeSpan]::Zero)
+            $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, "$PWD\$exe", $exe, [IO.Compression.CompressionLevel]::NoCompression)
           } finally { $archive.Dispose() }
           if ((Get-Item $zip).Length -ge 2GB) { throw 'ZIP too large for a release asset' }
           Expand-Archive -LiteralPath $zip -DestinationPath checked
