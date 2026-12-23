@@ -1,0 +1,143 @@
+name: Windows preview acceptance
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Windows version, including preview number
+        required: true
+      phase:
+        type: choice
+        description: Check a draft or exercise the live updater
+        options: [draft, live]
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 18
+    env:
+      VERSION: ${{ inputs.version }}
+      PHASE: ${{ inputs.phase }}
+    steps:
+      - name: Fetch signed manifest and installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ inputs.phase == 'draft' && github.token || '' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:VERSION -cnotmatch '^\d+\.\d+\.\d+-preview\.\d+$') { throw "Invalid version" }
+          $tag = "windows-v$env:VERSION"
+          $setup = "Toptick-$env:VERSION-Setup-x64.exe"
+          if ($env:PHASE -eq 'draft') {
+            gh release download $tag -R $env:GITHUB_REPOSITORY -p Toptick-Windows.json -p $setup -p "Toptick-$env:VERSION-Update-x64.exe"
+            if ($LASTEXITCODE) { throw 'Draft is not accessible' }
+          } else {
+            curl.exe -fsSL --retry 3 "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/main/Toptick-Windows.json" -o Toptick-Windows.json
+            if ($LASTEXITCODE) { throw 'Feed unavailable' }
+            curl.exe -fsSL --retry 3 "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/$setup" -o $setup
+            if ($LASTEXITCODE) { throw 'Installer unavailable' }
+          }
+      - name: Verify the signature and all downloaded files
+        shell: pwsh
+        run: |
+          @'
+          const {createPublicKey,verify} = require('node:crypto')
+          const fs = require('node:fs')
+          const {payload,signature} = JSON.parse(fs.readFileSync('Toptick-Windows.json'))
+          const bytes = Buffer.from(payload, 'base64')
+          const x = Buffer.from('HXMeR2w9GvySUeqWokXLykVVkMIylMm108rAuW1DLj8=', 'base64').toString('base64url')
+          const key = createPublicKey({ format: 'jwk', key: {kty:'OKP',crv:'Ed25519',x} })
+          if (!verify(null,bytes,key,Buffer.from(signature,'base64'))) throw Error('Invalid signature')
+          const manifest = JSON.parse(bytes)
+          if (manifest.channel !== 'Toptick.Windows.x64.v1' || manifest.version !== process.env.VERSION) throw Error('Wrong release')
+          fs.writeFileSync('files.json',JSON.stringify(manifest.files))
+          '@ | node -
+          if ($LASTEXITCODE) { throw 'Invalid signed feed' }
+          $files = Get-Content files.json -Raw | ConvertFrom-Json
+          foreach ($kind in @(if ($env:PHASE -eq 'draft') {'Setup'; 'Update'} else {'Setup'})) {
+            $name = "Toptick-$env:VERSION-$kind-x64.exe"
+            $hash = (Get-FileHash $name).Hash
+            if ($hash -ne $files.$kind.sha256) { throw "Wrong digest for $name" }
+            Write-Host "Verified $name $hash"
+          }
+      - name: Install, start, upgrade on exit, restart and uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = Get-Content files.json -Raw | ConvertFrom-Json
+          $base = "$env:LOCALAPPDATA\Programs\Toptick\Current"
+          $app = "$base\Toptick.exe"
+          $manifest = "$base\resources\app\package.json"
+          $replays = "$env:APPDATA\Toptick\Replays"
+          $updates = "$env:LOCALAPPDATA\Toptick\Updates"
+          $sessions = "$replays\sessions.json"
+          if ((Test-Path $base) -or (Test-Path $replays)) { throw 'Requires a clean runner' }
+          function Wait-Until($description, [scriptblock]$test, $seconds=90) {
+            $until = (Get-Date).AddSeconds($seconds)
+            while ((Get-Date) -lt $until) {
+              if (& $test) { Write-Host "PASS $description"; return }
+              Start-Sleep -Milliseconds 750
+            }
+            if (Test-Path "$updates\checks.json") { Get-Content "$updates\checks.json" }
+            if (Test-Path $updates) { Get-ChildItem $updates | Select-Object Name, Length | Out-Host }
+            throw "Timed out waiting for $description"
+          }
+          function Run-Installer($path) {
+            $p = Start-Process $path -ArgumentList '/S' -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw "Installer exit $($p.ExitCode)" }
+          }
+          function Start-Replay {
+            $script:proc = Start-Process $app -PassThru
+            Wait-Until 'main window and saved replay' {
+              $proc.Refresh()
+              if ($proc.HasExited) { throw "Unexpected exit $($proc.ExitCode)" }
+              ($proc.MainWindowHandle -ne 0) -and (Test-Path $sessions)
+            }
+          }
+          function Close-Replay {
+            $proc.Refresh()
+            if (!$proc.CloseMainWindow() -or !$proc.WaitForExit(60000)) { throw 'Normal exit failed' }
+            if ($proc.ExitCode -ne 0) { throw "App exit $($proc.ExitCode)" }
+          }
+          Run-Installer ".\Toptick-$env:VERSION-Setup-x64.exe"
+          if (!(Test-Path $app) -or !(Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Toptick.lnk")) { throw 'Setup incomplete' }
+          if ((Get-Content $manifest -Raw | ConvertFrom-Json).version -ne $env:VERSION) { throw 'Incorrect installation' }
+          $original = (Get-FileHash $manifest).Hash
+          if ($env:PHASE -eq 'live') {
+            # Exercise the production updater with a lower version label in the disposable installation.
+            $info = Get-Content $manifest -Raw | ConvertFrom-Json
+            $info.version = '0.0.0-preview.0'
+            $info | ConvertTo-Json | Set-Content $manifest -Encoding utf8NoBOM
+          }
+          Start-Replay
+          $id = (Get-Content $sessions -Raw | ConvertFrom-Json).last
+          if (!$id) { throw 'Empty replay' }
+          if ($env:PHASE -eq 'live') {
+            Wait-Until 'automatic background download' {
+              (Test-Path "$updates\Toptick-Update.exe") -and (Test-Path "$updates\checks.json")
+            } 300
+            if ((Get-FileHash "$updates\Toptick-Update.exe").Hash -ne $files.Update.sha256) { throw 'Wrong background download' }
+            if ((Get-FileHash $manifest).Hash -eq $original) { throw 'Unexpected installation during playback' }
+          }
+          Close-Replay
+          if ($env:PHASE -eq 'draft') { Run-Installer ".\Toptick-$env:VERSION-Update-x64.exe" }
+          Wait-Until 'upgrade committed' { (Test-Path $manifest) -and (Get-FileHash $manifest).Hash -eq $original } 180
+          foreach ($file in 'History.asar','Markets.asar') {
+            if ((Get-FileHash "$base\resources\catalog\$file").Hash -ne $files.$file.sha256) { throw "History changed $file" }
+          }
+          Start-Replay
+          if ($env:PHASE -eq 'live') {
+            Wait-Until 'current version accepted, pending update cleared' {
+              !(Test-Path "$updates\Toptick-Update.exe") -and (Get-Content "$updates\checks.json" -Raw | ConvertFrom-Json).version -eq $env:VERSION
+            }
+          }
+          Close-Replay
+          if ((Get-Content $sessions -Raw | ConvertFrom-Json).last -ne $id) { throw 'Replay did not persist' }
+          $before = (Get-FileHash $sessions).Hash
+          Run-Installer "$base\Uninstall.exe"
+          Wait-Until 'uninstalled' { !(Test-Path $app) }
+          if ((Get-FileHash $sessions).Hash -ne $before) { throw 'Uninstall changed session data' }
+          Write-Host 'PASS both archives and saved replay preserved'
