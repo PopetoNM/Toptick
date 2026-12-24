@@ -5,18 +5,18 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <title>Toptick for Mac</title>
     <sparkle:bundleIdentifier>local.plamen.MicroReplay</sparkle:bundleIdentifier>
     <item>
-      <title>Toptick 3.2.13</title>
-      <sparkle:version>33</sparkle:version>
-      <sparkle:shortVersionString>3.2.13</sparkle:shortVersionString>
+      <title>Toptick 3.2.14</title>
+      <sparkle:version>34</sparkle:version>
+      <sparkle:shortVersionString>3.2.14</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <pubDate>Thu, 24 Dec 2026 12:49:46 GMT</pubDate>
-      <enclosure url="https://github.com/PopetoNM/Toptick/releases/download/v3.2.13/Toptick-3.2.13.dmg" length="1830416229" type="application/octet-stream" sparkle:edSignature="qaDPpjtJksLuqi+oae0awEBsy1VmOzhDmNfHtB4w1Cx2TReXMgUvH7gXckBMutD51FOWtuw9351TVMNuZvd5DA=="></enclosure>
+      <pubDate>Thu, 24 Dec 2026 13:28:45 GMT</pubDate>
+      <enclosure url="https://github.com/PopetoNM/Toptick/releases/download/v3.2.14/Toptick-3.2.14.dmg" length="1830423397" type="application/octet-stream" sparkle:edSignature="NwtYXhiri8xJG200+Hx0u4WTcpDe04g15zWewGWr7GkK/y2TSI/sLkbrqMHSNFWi1p+/Yynj38kqWwYsebIsBA=="></enclosure>
       <sparkle:deltas>
-        <enclosure url="https://github.com/PopetoNM/Toptick/releases/download/v3.2.13/Toptick-32-33.delta" length="17578" type="application/octet-stream" sparkle:edSignature="JEQ1hcaQhK33J8MXSk0ITI2nYWWg2UrFYT0edukv/L5vbnxgzFL74Vo7jm2xldjCH147hvZB3Ktm15RlNk6eAA==" sparkle:deltaFrom="32"></enclosure>
+        <enclosure url="https://github.com/PopetoNM/Toptick/releases/download/v3.2.14/Toptick-33-34.delta" length="26966" type="application/octet-stream" sparkle:edSignature="S8l/9HoQL0f2w24v0EDtxRdE/0QVITeqUArHokAAUgdq3J7BYys0XqdBAoMu4iN4xOAQBy3kmS53SkU7a4AADg==" sparkle:deltaFrom="33"></enclosure>
       </sparkle:deltas>
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: cW74D9oR+pT0nsnokX/G+iw2qwxjBsYP5egBJCivk1GJv/hc+VgoSBYVxtBnphUZSI+ZaDLtxNAFBp4354L2Aw==
+edSignature: wHXmNqUPncwkiIioI42evK5SzW77FQGOJ+3H4fZUlY8NoKUkHLD+DUI6D6oWljMQLsNrNaT3L486MU14oP4jCw==
 length: 1455
 -->
