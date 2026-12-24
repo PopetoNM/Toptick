@@ -8,7 +8,7 @@ on:
       phase:
         type: choice
         description: Check Setup, updates, the Windows ZIP, the wizard or the portable app
-        options: [installer, live, zip, wizard, portable]
+        options: [installer, live, zip, wizard, portable, prior]
         required: true
 
 permissions:
@@ -59,7 +59,10 @@ jobs:
             }
             Write-Host "Verified and extracted anonymous ZIP $hash"
           }
-          if ($env:PHASE -ne 'zip') { Get-VerifiedInput "$root/$setup" $setup }
+          if ($env:PHASE -eq 'prior') {
+            Get-VerifiedInput "https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-3.2.7-preview.2-Setup-x64.exe" previous.exe
+            if ((Get-FileHash previous.exe).Hash -ne '2a13d60efb8e9f026293c95d7848745ec26efae41db2365050fa05a4c3432ef5') { throw 'Unexpected previous installer' }
+          } elseif ($env:PHASE -ne 'zip') { Get-VerifiedInput "$root/$setup" $setup }
       - name: Verify the signature and all downloaded files
         shell: pwsh
         run: |
@@ -77,6 +80,7 @@ jobs:
           '@ | node -
           if ($LASTEXITCODE) { throw 'Invalid signed feed' }
           $files = Get-Content files.json -Raw | ConvertFrom-Json
+          if ($env:PHASE -eq 'prior') { return }
           foreach ($kind in @(if ($env:PHASE -eq 'installer') {'Setup'; 'Update'} else {'Setup'})) {
             $name = "Toptick-$env:VERSION-$kind-x64.exe"
             if ($env:PHASE -eq 'zip') { $name = '.\extracted\Toptick-Setup.exe' }
@@ -190,13 +194,16 @@ jobs:
               Find-ReplayWindow
             }
             Close-Replay
+          } elseif ($env:PHASE -eq 'prior') {
+            Run-Installer '.\previous.exe'
           } elseif ($env:PHASE -eq 'zip') {
             Run-Installer '.\extracted\Toptick-Setup.exe'
           } else {
             Run-Installer ".\Toptick-$env:VERSION-Setup-x64.exe"
           }
           if (!(Test-Path $app) -or !(Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Toptick.lnk")) { throw 'Setup incomplete' }
-          if ((Get-Content $manifest -Raw | ConvertFrom-Json).version -ne $env:VERSION) { throw 'Incorrect installation' }
+          $initial = if ($env:PHASE -eq 'prior') { '3.2.7-preview.2' } else { $env:VERSION }
+          if ((Get-Content $manifest -Raw | ConvertFrom-Json).version -ne $initial) { throw 'Incorrect installation' }
           $original = (Get-FileHash $manifest).Hash
           if ($env:PHASE -in 'live', 'zip') {
             # Exercise the production updater with a lower version label in the disposable installation.
@@ -204,15 +211,16 @@ jobs:
             $info.version = '0.0.0-preview.0'
             $info | ConvertTo-Json | Set-Content $manifest -Encoding utf8NoBOM
           }
+          $beforeReplay = (Get-FileHash $manifest).Hash
           Start-Replay
           $id = (Get-Content $sessions -Raw | ConvertFrom-Json).last
           if (!$id) { throw 'Empty replay' }
-          if ($env:PHASE -in 'live', 'zip') {
+          if ($env:PHASE -in 'live', 'zip', 'prior') {
             Wait-Until 'automatic background download' {
               (Test-Path "$updates\Toptick-Update.exe") -and (Test-Path "$updates\checks.json")
             } 300
             if ((Get-FileHash "$updates\Toptick-Update.exe").Hash -ne $files.Update.sha256) { throw 'Wrong background download' }
-            if ((Get-FileHash $manifest).Hash -eq $original) { throw 'Unexpected installation during playback' }
+            if ((Get-FileHash $manifest).Hash -ne $beforeReplay) { throw 'Unexpected installation during playback' }
           }
           Close-Replay
           if ($env:PHASE -eq 'portable') {
@@ -236,12 +244,16 @@ jobs:
             $app = $installedApp
           }
           if ($env:PHASE -eq 'installer') { Run-Installer ".\Toptick-$env:VERSION-Update-x64.exe" }
-          Wait-Until 'upgrade committed' { (Test-Path $manifest) -and (Get-FileHash $manifest).Hash -eq $original } 180
+          Wait-Until 'upgrade committed' {
+            if (!(Test-Path $manifest)) { return $false }
+            if ($env:PHASE -eq 'prior') { return (Get-Content $manifest -Raw | ConvertFrom-Json).version -eq $env:VERSION }
+            (Get-FileHash $manifest).Hash -eq $original
+          } 180
           foreach ($file in 'History.asar','Markets.asar') {
             if ((Get-FileHash "$base\resources\catalog\$file").Hash -ne $files.$file.sha256) { throw "History changed $file" }
           }
           Start-Replay
-          if ($env:PHASE -in 'live', 'zip') {
+          if ($env:PHASE -in 'live', 'zip', 'prior') {
             Wait-Until 'current version accepted, pending update cleared' {
               !(Test-Path "$updates\Toptick-Update.exe") -and (Get-Content "$updates\checks.json" -Raw | ConvertFrom-Json).version -eq $env:VERSION
             }
