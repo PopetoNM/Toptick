@@ -15,9 +15,9 @@ jobs:
     permissions:
       contents: write
     env:
-      URL: https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.11-preview.1
+      URL: https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.12-preview.1
       PHASE: ${{ inputs.phase }}
-      HASH: 7c13cc944fe00032d0bff1222ffaa8a0c3b7da1c41fdb86628be478f52bd87ec
+      HASH: a175bc01037e65b1d29532ebc991cbec54c0e8d1c19cfd349dd283487f80876d
     steps:
       - name: Fetch candidate and the separate older-version test harness
         if: inputs.phase == 'candidate'
@@ -25,22 +25,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download test-portable-3211-1 --repo PopetoNM/Toptick -p '*.exe'
+          gh release download test-portable-3212-1 --repo PopetoNM/Toptick -p '*.exe'
           if ($LASTEXITCODE) { throw 'Candidate unavailable' }
-          if ((Get-FileHash Acceptance.exe).Hash -ne 'dd7693fa3367640f1b02db70724e73ec1a69e91d5909c586beffa264e26cd432') { throw 'Unexpected test harness' }
+          if ((Get-FileHash Acceptance.exe).Hash -ne '59b463ad6bac322e31391e76a4cb092ab51e4e7cb785acadf365f20aed915183') { throw 'Unexpected test harness' }
           curl.exe -fsSL --retry 3 "$env:URL/Toptick-Portable-Windows-x64.zip" -o Toptick-Portable-Windows-x64.zip
           if ($LASTEXITCODE) { throw 'ZIP unavailable' }
       - name: Get the previous public launcher with its matching ZIP
         if: inputs.phase == 'prior'
         shell: pwsh
         run: |
-          $old = 'https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.10-preview.1'
+          $old = 'https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.11-preview.1'
           foreach ($item in 'Toptick-Portable.exe', 'Toptick-Portable-Windows-x64.zip') {
             curl.exe -fsSL --retry 3 "$old/$item" -o $item
             if ($LASTEXITCODE) { throw "Previous release unavailable $item" }
           }
-          if ((Get-FileHash Toptick-Portable-Windows-x64.zip).Hash -ne 'e12fdb829616cf06a34587118fcfce4791c8229b7ef0db481e71e80d8bced57e') { throw 'Unexpected previous ZIP' }
-          'HASH=88dec2e2926279a950e9f23df036653b44cebd3e8231392cf7ed4ba1dc3d9842' >> $env:GITHUB_ENV
+          if ((Get-FileHash Toptick-Portable-Windows-x64.zip).Hash -ne '47ef89727ccef23d3184b8443e3b06ae48c6d8929c831d4b6b745ddcfbb10cdd') { throw 'Unexpected previous ZIP' }
+          'HASH=7c13cc944fe00032d0bff1222ffaa8a0c3b7da1c41fdb86628be478f52bd87ec' >> $env:GITHUB_ENV
       - name: Fetch public launcher without credentials
         if: inputs.phase == 'public'
         shell: pwsh
@@ -94,19 +94,19 @@ jobs:
             Write-Host "PASS running $version"
           }
           if ($env:PHASE -eq 'prior') {
-            Check-Version '3.2.10-preview.1'
+            Check-Version '3.2.11-preview.1'
             $oldID = (Get-Content $sessions -Raw | ConvertFrom-Json).last
             Await-Test 'previous public launcher downloaded the signed upgrade' {
-              (Test-Path "$root\Ready\portable-release.json") -and (Test-Path $checks) -and (Get-Content $checks -Raw | ConvertFrom-Json).status -eq 'Ready on exit: 3.2.11-preview.1'
+              (Test-Path "$root\Ready\portable-release.json") -and (Test-Path $checks) -and (Get-Content $checks -Raw | ConvertFrom-Json).status -eq 'Ready on exit: 3.2.12-preview.1'
             } 300
-            Check-Version '3.2.10-preview.1'
+            Check-Version '3.2.11-preview.1'
             Close-App
             if (!(Test-Path "$root\Previous\Toptick.exe")) { throw 'Rollback copy missing' }
             Launch 'Toptick-Portable.exe'
             if (!$oldID -or (Get-Content $sessions -Raw | ConvertFrom-Json).last -ne $oldID) { throw 'Lost replay on upgrade' }
             Write-Host 'PASS previous launcher upgraded on exit and recovered replay'
           }
-          Check-Version '3.2.11-preview.1'
+          Check-Version '3.2.12-preview.1'
           Await-Test 'verified feed and daily check' {
             if (!(Test-Path $checks)) { return $false }
             $s = Get-Content $checks -Raw | ConvertFrom-Json
