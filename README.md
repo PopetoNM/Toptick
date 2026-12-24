@@ -4,22 +4,22 @@ Practice trades on historical charts. Your replays, drawings and journal stay on
 
 | Platform | Download | Installation guide |
 | --- | --- | --- |
-| Windows 10 or 11 · x64 | **[Windows Setup (.exe)](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.10-preview.1/Toptick-Setup.exe)** · **[Portable with auto-updates](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.10-preview.1/Toptick-Portable.exe)** | [Windows instructions](Windows/README.md) |
+| Windows 10 or 11 · x64 | **[Windows Setup (.exe)](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.11-preview.1/Toptick-Setup.exe)** · **[Portable with auto-updates](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.11-preview.1/Toptick-Portable.exe)** | [Windows instructions](Windows/README.md) |
 | macOS 14+ · Apple silicon | **[Download Mac DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.11/Toptick-3.2.11.dmg)** | [Mac instructions](Mac/README.md) |
 
 **Windows Setup** · Close Toptick and open **Downloads → Toptick-Setup.exe**. Select **Install → Open Toptick**. Use **Start → Toptick** next time. The installed app checks for updates daily and applies downloaded updates on normal exit.
 
-**Windows Portable** · Save **[Toptick-Portable.exe](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.10-preview.1/Toptick-Portable.exe)** in a writable folder and use it to open Toptick every time. It keeps the app and updates beside the launcher. A matching portable ZIP in that folder can be reused. An extracted `Toptick.exe` alone needs manual app updates. [Portable instructions](Windows/README.md#portable-with-automatic-updates)
+**Windows Portable** · Save **[Toptick-Portable.exe](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.11-preview.1/Toptick-Portable.exe)** in a writable folder and use it to open Toptick every time. It keeps the app and updates beside the launcher. A matching portable ZIP in that folder can be reused. An extracted `Toptick.exe` alone needs manual app updates. [Portable instructions](Windows/README.md#portable-with-automatic-updates)
 
 > GitHub’s green **Code → Download ZIP** button downloads `Toptick-main.zip`. It only contains repository files. Use the download links in the table above.
 
 **Mac** · Drag Toptick to Applications. **Toptick → Automatic App Updates** checks daily while the app runs. With automatic downloads enabled, let the update finish, then quit normally and reopen.
 
-## New in 3.2.11 for Mac
+## New in 3.2.11 for Mac and Windows
 
 Right-click a Long or Short drawing and choose **Mark as faded**. Review skipped setups in **Journal → Faded**, separate from P&L. **ATH** is now a liquidity target. The second screen and replay end date also have new controls.
 
-## New in 3.2.10 for Mac and Windows
+## Indicators
 
 Open **Indicators → Price action** for SMT Divergence, Fair Value Gaps, Liquidity Sweeps and CISD. SMT compares MNQ and MES and labels the contract that broke the level. Under **Technicals**, try Supertrend and Stochastic RSI. The chart also has improved label spacing, dark mode colors and 10s and 45s intervals on supported data.
 
@@ -63,6 +63,6 @@ In the Toptick Discord, use **#bug-reports** with the platform and topic tags. I
 
 ## Credits
 
-See the [Windows release](https://github.com/PopetoNM/Toptick/releases/tag/windows-v3.2.10-preview.1) for the video encoder, open-source component links and Windows credits.
+See the [Windows release](https://github.com/PopetoNM/Toptick/releases/tag/windows-v3.2.11-preview.1) for the video encoder, open-source component links and Windows credits.
 
 The car edits use 40 photographs from Wikimedia Commons. [See each photographer, source and licence](https://github.com/PopetoNM/Toptick/releases/download/v3.2.11/Car-Credits.txt). Photos may be resized, cropped, shaded or animated. Keep the credits with any shared edits and apply the corresponding ShareAlike terms where required. The 30 included music clips are original Toptick instrumentals you can use in your videos.
