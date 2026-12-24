@@ -5,17 +5,19 @@ Practice trades on historical charts. Your replays, drawings and journal stay on
 | Platform | Download | Installation guide |
 | --- | --- | --- |
 | Windows 10 or 11 · x64 | **[Windows Setup (.exe)](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Setup.exe)** · **[Portable with auto-updates](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Portable.exe)** | [Windows instructions](Windows/README.md) |
-| macOS 14+ · Apple silicon | **[Download Mac DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.5/Toptick-3.2.5.dmg)** | [Mac instructions](Mac/README.md) |
+| macOS 14+ · Apple silicon | **[Download Mac DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.9/Toptick-3.2.9.dmg)** | [Mac instructions](Mac/README.md) |
 
 **Windows Setup** — Close Toptick and open **Downloads → Toptick-Setup.exe**. Select **Install → Open Toptick**. Use **Start → Toptick** next time. The installed app checks for updates automatically.
 
-**Windows Portable** — Save **[Toptick-Portable.exe](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Portable.exe)** in a writable folder and use it to open Toptick every time. It keeps the app and updates beside the launcher. If you have `Toptick-Portable-Windows-x64.zip` from Discord, put it in that folder to reuse it. [Portable instructions](Windows/README.md#portable-with-automatic-updates)
+**Windows Portable** — Save **[Toptick-Portable.exe](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.7-preview.2/Toptick-Portable.exe)** in a writable folder and use it to open Toptick every time. It keeps the app and updates beside the launcher. A matching portable ZIP in that folder can be reused. An extracted `Toptick.exe` alone needs manual app updates. [Portable instructions](Windows/README.md#portable-with-automatic-updates)
 
 > GitHub’s green **Code → Download ZIP** button downloads `Toptick-main.zip`. It only contains repository files. Use the download links in the table above.
 
+**On Mac**, drag Toptick to Applications. **Toptick → Automatic App Updates** checks daily while the app runs. With automatic downloads enabled, let the update finish, then quit normally and reopen.
+
 ## Try a replay
 
-- Open **Sessions → New session**. Pick **Classic** for unrestricted practice or **Prop challenge** for a simulated evaluation.
+- Open **Sessions → New session**. Pick **Classic** for practice or **Prop challenge** for an evaluation. Set an optional end date to stop at the final available bar in that range.
 - Select **MNQ + MES** for the bundled micro contracts. The historical Alltra candles are synthetic. For a first check, try December 7, 2026 at 09:29 New York time.
 - For full-size **NQ**, open **Toptick → Market Data Updates…** and wait for the NQ minute count. Select **Check now** if needed, then create an NQ session on a date in that range. One NQ contract is $20 per point and $5 per tick. Review fees and size limits before starting.
 - With the chart focused, type `7m`, `90`, `2h` or `1D` and press **Enter**. Try **Esc** to cancel. A bare number means minutes. Use `1M` for one month.
@@ -51,4 +53,4 @@ In the Toptick Discord, use **#bug-reports** with the platform and topic tags. I
 
 See the [Windows release](https://github.com/PopetoNM/Toptick/releases/tag/windows-v3.2.7-preview.2) for the video encoder, open-source component links and Windows credits.
 
-The car edits use 40 photographs from Wikimedia Commons. [See each photographer, source and licence](https://github.com/PopetoNM/Toptick/releases/download/v3.2.5/Car-Credits.txt). Photos may be resized, cropped, shaded or animated. Keep the credits with any shared edits and apply the corresponding ShareAlike terms where required. The 30 included music clips are original Toptick instrumentals you can use in your videos.
+The car edits use 40 photographs from Wikimedia Commons. [See each photographer, source and licence](https://github.com/PopetoNM/Toptick/releases/download/v3.2.9/Car-Credits.txt). Photos may be resized, cropped, shaded or animated. Keep the credits with any shared edits and apply the corresponding ShareAlike terms where required. The 30 included music clips are original Toptick instrumentals you can use in your videos.
