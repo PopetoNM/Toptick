@@ -223,7 +223,24 @@ jobs:
           if (!$id) { throw 'Empty replay' }
           if ($env:PHASE -in 'live', 'zip', 'prior') {
             Wait-Until 'automatic background download' {
-              (Test-Path "$updates\Toptick-Update.exe") -and (Test-Path "$updates\checks.json")
+              if (!(Test-Path "$updates\checks.json")) { return $false }
+              if (Test-Path "$updates\Toptick-Update.exe") { return $true }
+              $check = Get-Content "$updates\checks.json" -Raw | ConvertFrom-Json
+              $wait = [math]::Round(($check.next - [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()) / 1000)
+              if ($wait -gt 300) {
+                Write-Host "Background check deferred for $wait seconds. Installed $($check.version), expected $env:VERSION."
+                Get-PSDrive -PSProvider FileSystem | Select-Object Name,Free | Out-Host
+                Get-ChildItem $updates | Select-Object Name,Length | Out-Host
+                # Check the public feed independently. Never log the redirect or any response body.
+                $url = "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/main/Toptick-Windows.json"
+                curl.exe -fsS --max-time 15 -w "Public feed HTTP %{response_code}, %{size_download} bytes\n" $url -o feed-check.json
+                if (!$LASTEXITCODE) {
+                  $same = (Get-FileHash feed-check.json).Hash -eq (Get-FileHash Toptick-Windows.json).Hash
+                  Write-Host "Public feed still matches the preflight manifest: $same"
+                }
+                throw 'Update check deferred beyond the test window'
+              }
+              return $false
             } 300
             if ((Get-FileHash "$updates\Toptick-Update.exe").Hash -ne $files.Update.sha256) { throw 'Wrong background download' }
             if ((Get-FileHash $manifest).Hash -ne $beforeReplay) { throw 'Unexpected installation during playback' }
