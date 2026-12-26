@@ -47,6 +47,63 @@ jobs:
         run: |
           curl.exe -fsSL --retry 3 "$env:URL/Toptick-Portable.exe" -o Toptick-Portable.exe
           if ($LASTEXITCODE) { throw 'Public download unavailable' }
+          $ErrorActionPreference = 'Stop'
+          $bundle = 'Toptick-Windows-Starters.zip'
+          curl.exe -fsSL --retry 3 "$env:URL/$bundle" -o $bundle
+          if ($LASTEXITCODE -or (Get-FileHash $bundle).Hash -ne '2d8386970aa959e04bf56c29d3718fbde7fd4da97a32019ed7a6b78ec3bb43d5') { throw 'Unexpected starter ZIP' }
+          Expand-Archive -LiteralPath $bundle -DestinationPath 'Windows starters'
+          if ((Get-ChildItem 'Windows starters').Count -ne 3 -or !(Test-Path 'Windows starters\Start Here.txt')) { throw 'Incomplete starter ZIP' }
+          if ((Get-FileHash 'Windows starters\Toptick-Setup.exe').Hash -ne '87bb5ddcd7422d235725be183ce9d28e31685ce16480c454120b29889e13ca7d') { throw 'Unexpected bundled Setup' }
+          if ((Get-FileHash 'Windows starters\Toptick-Portable.exe').Hash -ne (Get-FileHash Toptick-Portable.exe).Hash) { throw 'Bundled launcher mismatch' }
+          Copy-Item 'Windows starters\Toptick-Portable.exe' Toptick-Portable.exe -Force
+          Write-Host 'PASS small ZIP downloaded, extracted, both starters verified'
+      - name: Download the published starters in Microsoft Edge and Google Chrome
+        if: inputs.phase == 'public'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = 'playwright-core-1.58.2.tgz'
+          curl.exe -fsSL --retry 3 "https://registry.npmjs.org/playwright-core/-/$package" -o $package
+          if ($LASTEXITCODE) { throw 'Browser harness unavailable' }
+          $digest = [Convert]::ToBase64String([Security.Cryptography.SHA512]::HashData([IO.File]::ReadAllBytes((Resolve-Path $package).Path)))
+          if ($digest -cne 'yZkEtftgwS8CsfYo7nm0KE8jsvm6i/PTgVtB8DL726wNf6H2IMsDuxCpJj59KDaxCtSnrWan2AeDqM7JBaultg==') { throw 'Browser harness mismatch' }
+          tar -xzf $package
+          if ($LASTEXITCODE) { throw 'Cannot extract browser harness' }
+          @'
+          const { chromium } = require('./package/index.js')
+          const fs = require('node:fs/promises')
+          const { createHash } = require('node:crypto')
+          const assert = require('node:assert/strict')
+          async function verify(channel) {
+            const browser = await chromium.launch({ channel, headless: true })
+            try {
+              const page = await browser.newPage({ acceptDownloads: true })
+              for (const [file, hash] of [
+                ['Toptick-Windows-Starters.zip', '2d8386970aa959e04bf56c29d3718fbde7fd4da97a32019ed7a6b78ec3bb43d5'],
+                ['Toptick-Setup.exe', '87bb5ddcd7422d235725be183ce9d28e31685ce16480c454120b29889e13ca7d'],
+                ['Toptick-Portable.exe', process.env.HASH],
+              ]) {
+                const url = process.env.URL + '/' + file
+                await page.setContent('<a href="' + url + '">Download</a>')
+                const [download] = await Promise.all([
+                  page.waitForEvent('download', { timeout: 60000 }),
+                  page.getByText('Download').click(),
+                ])
+                assert.equal(download.suggestedFilename(), file)
+                assert.equal(await download.failure(), null)
+                const bytes = await fs.readFile(await download.path())
+                assert.equal(createHash('sha256').update(bytes).digest('hex'), hash)
+                console.log('PASS browser', channel, browser.version(), file, bytes.length)
+              }
+            } finally { await browser.close() }
+          }
+          verify('msedge').then(() => verify('chrome')).catch(e => {
+            console.error(e.message.split('\n')[0])
+            process.exitCode = 1
+          })
+          '@ | Set-Content browser.cjs -Encoding utf8NoBOM
+          node browser.cjs
+          if ($LASTEXITCODE) { throw 'Browser check failed' }
       - name: Open, verify the daily check, update on exit, restart and restore
         shell: pwsh
         run: |
