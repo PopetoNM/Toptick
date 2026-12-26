@@ -60,8 +60,8 @@ jobs:
             Write-Host "Verified and extracted anonymous ZIP $hash"
           }
           if ($env:PHASE -eq 'prior') {
-            Get-VerifiedInput "https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.17-preview.1/Toptick-3.2.17-preview.1-Setup-x64.exe" previous.exe
-            if ((Get-FileHash previous.exe).Hash -ne '435a8e552ec317a7b1571ca40b7f2a72c8b991f75c0a1f1cc4cc05aa641d098d') { throw 'Unexpected previous installer' }
+            Get-VerifiedInput "https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.18-preview.1/Toptick-3.2.18-preview.1-Setup-x64.exe" previous.exe
+            if ((Get-FileHash previous.exe).Hash -ne '5eb10617fda90357024ae996695876c02ae78881c9e7d39f57c9a1ecf6314565') { throw 'Unexpected previous installer' }
           } elseif ($env:PHASE -ne 'zip') { Get-VerifiedInput "$root/$setup" $setup }
       - name: Verify the signature and all downloaded files
         shell: pwsh
@@ -208,7 +208,7 @@ jobs:
             Run-Installer ".\Toptick-$env:VERSION-Setup-x64.exe"
           }
           if (!(Test-Path $app) -or !(Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Toptick.lnk")) { throw 'Setup incomplete' }
-          $initial = if ($env:PHASE -eq 'prior') { '3.2.17-preview.1' } else { $env:VERSION }
+          $initial = if ($env:PHASE -eq 'prior') { '3.2.18-preview.1' } else { $env:VERSION }
           if ((Get-Content $manifest -Raw | ConvertFrom-Json).version -ne $initial) { throw 'Incorrect installation' }
           $original = (Get-FileHash $manifest).Hash
           if ($env:PHASE -in 'live', 'zip') {
