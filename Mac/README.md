@@ -1,24 +1,30 @@
 # Toptick for Mac
 
-**[Download the Mac DMG · 1.83 GB](https://github.com/PopetoNM/Toptick/releases/download/v3.2.16/Toptick-3.2.16.dmg)**
+**[Download the Mac DMG · 1.83 GB](https://github.com/PopetoNM/Toptick/releases/download/v3.2.17/Toptick-3.2.17.dmg)**
 
-Apple silicon · macOS 14 or newer · 3.2.16
+Apple silicon · macOS 14 or newer · 3.2.17
 
-[Checksum](https://github.com/PopetoNM/Toptick/releases/download/v3.2.16/Toptick-3.2.16.dmg.sha256) · [Release notes](https://github.com/PopetoNM/Toptick/releases/tag/v3.2.16) · [First replay](../README.md#try-a-replay)
+[Checksum](https://github.com/PopetoNM/Toptick/releases/download/v3.2.17/Toptick-3.2.17.dmg.sha256) · [Release notes](https://github.com/PopetoNM/Toptick/releases/tag/v3.2.17) · [First replay](../README.md#try-a-replay)
 
 ## Installation
 
-Build 36 is locally signed and lacks Apple notarization. Gatekeeper may prompt for approval on first launch.
+Build 37 is locally signed and lacks Apple notarization. Gatekeeper may prompt for approval on first launch.
 
 1. Check **Apple menu → About This Mac** for an Apple M-series chip and macOS 14 or newer. Allow at least 5 GB of free space.
-2. Save the DMG and checksum file above in Downloads. In Terminal, verify the download before opening it with `cd ~/Downloads && shasum -a 256 -c Toptick-3.2.16.dmg.sha256`. Check for `Toptick-3.2.16.dmg: OK`. Stop if verification fails.
+2. Save the DMG and checksum file above in Downloads. In Terminal, verify the download before opening it with `cd ~/Downloads && shasum -a 256 -c Toptick-3.2.17.dmg.sha256`. Check for `Toptick-3.2.17.dmg: OK`. Stop if verification fails.
 3. Save your work and quit Toptick. Double-click the DMG. Drag **Toptick** onto **Applications**. If updating, replace the copy in the same Applications folder. Eject the image and launch the installed copy.
 4. This test build has a local signature and lacks Apple notarization. If macOS cannot verify the developer and you trust this copy, use **System Settings → Privacy & Security → Open Anyway** after the first launch attempt. Authenticate and confirm Toptick. A new build may require another approval. Leave Gatekeeper enabled. Stop on a damage, tampering or malware warning. [Apple’s instructions](https://support.apple.com/en-gb/102445)
 5. In **Toptick → About Toptick**, check the version. Keep only one copy running.
 
 DMG SHA-256
 
-`5c4c782f59bd6ec77d011b613ad603ab219230a618162d5b739c3b9b22498e35`
+`9422bc31d6fba652c9a03482eeebc1cc140d817753523160773152fa7860f460`
+
+## Backtest calendar
+
+Click the end date on the replay toolbar to see the calendar next to your start and replay dates. Choose a day, jump a week or a month from the replay date, or use **Last available**. Preview the final bar before saving. For closed days, the preview shows the previous available close.
+
+In **New session**, click the calendar beside **End date**. You can also type a date as YYYY-MM-DD or clear it to restore all available history.
 
 ## Linked chart windows
 
@@ -68,7 +74,7 @@ The same category includes **Fair Value Gaps** with a dashed midpoint, **Liquidi
 
 Install the DMG once. **Toptick → Automatic App Updates** checks for signed releases daily while Toptick runs. A checkmark enables background downloads. A dash means checks only. Select the item to enable downloads. If an update is ready, the Toptick menu shows the pending version. Quit normally after your replay and reopen Toptick to finish. You can also choose **Check for App Updates…** to install an available version sooner.
 
-From 3.2.15, the patch for this build is about 35 KB. If the patch cannot be applied, Sparkle can download the complete installer. Keep at least 5 GB free and run Toptick from a writable Applications folder. macOS may ask you to authorize the update or approve the new build. If the update fails, check the installed version in **About Toptick** and use the verified DMG above. Keep your saved sessions in place.
+From 3.2.16, the patch for this build is about 32 KB. If the patch cannot be applied, Sparkle can download the complete installer. Keep at least 5 GB free and run Toptick from a writable Applications folder. macOS may ask you to authorize the update or approve the new build. If the update fails, check the installed version in **About Toptick** and use the verified DMG above. Keep your saved sessions in place.
 
 Weekly updates are separate. They run while the app is open and catch up on launch, refreshing NQ one-minute bars delayed at least 24 hours and completed USD news. Reopen an active NQ session to apply downloaded changes. Other markets keep their original history.
 
