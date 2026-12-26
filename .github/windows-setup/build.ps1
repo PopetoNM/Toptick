@@ -58,6 +58,12 @@ internal static class Release {
 }
 "@ | Set-Content Release.cs -Encoding ascii
 $compiler = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+# Exercise the identical downloader on loopback. Only the test process registers
+# mock WebRequest routes. The separate test binary stays outside the artifact.
+& $compiler /nologo /target:exe /platform:x64 /optimize+ /codepage:65001 /out:DownloadTests.exe '/resource:files.txt,files' /reference:System.IO.Compression.dll /reference:Microsoft.CSharp.dll .github\windows-setup\Installer.cs .github\windows-setup\DownloadTests.cs
+if ($LASTEXITCODE) { throw 'Download regression test compilation failed' }
+& .\DownloadTests.exe
+if ($LASTEXITCODE) { throw 'Download regression tests failed' }
 & $compiler /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /out:out\Toptick-Setup.exe /win32icon:Toptick.ico /win32manifest:.github\windows-setup\Setup.manifest /resource:files.txt,files /resource:uninstaller.bin,uninstaller /reference:System.IO.Compression.dll /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:Microsoft.CSharp.dll Release.cs .github\windows-setup\Installer.cs .github\windows-setup\Setup.cs
 if ($LASTEXITCODE) { throw 'Installer compilation failed' }
 $hash = (Get-FileHash out\Toptick-Setup.exe).Hash.ToLowerInvariant()

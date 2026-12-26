@@ -65,14 +65,16 @@ internal sealed class Setup : Form
         FormClosing += delegate(object sender, FormClosingEventArgs e) {
             if (active == null) return;
             e.Cancel = true;
-            active.Cancel();
             cancel.Enabled = false;
+            status.Text = "Canceling…";
+            active.Cancel();
         };
     }
 
     void Report(string message, int percent)
     {
         Invoke(new Action(delegate {
+            if (active.IsCancellationRequested) return;
             status.Text = message;
             progress.Value = Math.Min(100, Math.Max(0, percent));
         }));
@@ -92,6 +94,8 @@ internal sealed class Setup : Form
             return;
         }
         install.Enabled = false;
+        install.Text = "Installing…";
+        cancel.Text = "Cancel";
         active = new CancellationTokenSource();
         bool close = false;
         try {
@@ -107,6 +111,7 @@ internal sealed class Setup : Form
         } catch (Exception ex) {
             status.Text = Installer.Failure(ex);
             install.Text = "Retry";
+            cancel.Text = "Close";
         } finally {
             active.Dispose();
             active = null;
