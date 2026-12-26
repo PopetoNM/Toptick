@@ -5,7 +5,7 @@ Practice trades on historical charts. Your replays, drawings and journal stay on
 | Platform | Download | Installation guide |
 | --- | --- | --- |
 | Windows 10 or 11 · x64 | **[Windows Setup (.exe)](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.18-preview.1/Toptick-Setup.exe)** · **[Portable with auto-updates](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.18-preview.1/Toptick-Portable.exe)** · **[Small ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.18-preview.1/Toptick-Windows-Starters.zip)** | [Windows instructions](Windows/README.md) |
-| macOS 14+ · Apple silicon | **[Download Mac DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.18/Toptick-3.2.18.dmg)** | [Mac instructions](Mac/README.md) |
+| macOS 14+ · Apple silicon | **[Download Mac DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.19/Toptick-3.2.19.dmg)** | [Mac instructions](Mac/README.md) |
 
 **Windows ZIP** · Right-click **Toptick-Windows-Starters.zip → Extract All**, then open **Toptick-Setup.exe**. The starter handles the 2 GB download and resumes after interruptions. Keep 5 GB free.
 
@@ -16,6 +16,10 @@ Practice trades on historical charts. Your replays, drawings and journal stay on
 > GitHub’s green **Code → Download ZIP** button downloads `Toptick-main.zip`. It only contains repository files. Use the download links in the table above.
 
 **Mac** · Drag Toptick to Applications. **Toptick → Automatic App Updates** checks daily while the app runs. With automatic downloads enabled, let the update finish, then quit normally and reopen.
+
+## New in 3.2.19 for Mac
+
+SMT labels stay visible beside their divergence lines when candles crowd together or the chart moves. A dotted guide connects a displaced label to its signal.
 
 ## New in 3.2.18 for Mac and Windows
 
@@ -95,4 +99,4 @@ In the Toptick Discord, use **#bug-reports** with the platform and topic tags. I
 
 See the [Windows release](https://github.com/PopetoNM/Toptick/releases/tag/windows-v3.2.18-preview.1) for the video encoder, open-source component links and Windows credits.
 
-The car edits use 40 photographs from Wikimedia Commons. [See each photographer, source and licence](https://github.com/PopetoNM/Toptick/releases/download/v3.2.18/Car-Credits.txt). Photos may be resized, cropped, shaded or animated. Keep the credits with any shared edits and apply the corresponding ShareAlike terms where required. The 30 included music clips are original Toptick instrumentals you can use in your videos.
+The car edits use 40 photographs from Wikimedia Commons. [See each photographer, source and licence](https://github.com/PopetoNM/Toptick/releases/download/v3.2.19/Car-Credits.txt). Photos may be resized, cropped, shaded or animated. Keep the credits with any shared edits and apply the corresponding ShareAlike terms where required. The 30 included music clips are original Toptick instrumentals you can use in your videos.
