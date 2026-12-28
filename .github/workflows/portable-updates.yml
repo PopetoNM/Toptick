@@ -50,10 +50,10 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $bundle = 'Toptick-Windows-Starters.zip'
           curl.exe -fsSL --retry 3 "$env:URL/$bundle" -o $bundle
-          if ($LASTEXITCODE -or (Get-FileHash $bundle).Hash -ne '9a43274a5208f1fc487fc763eb1e3c7f0a64c07795f577f5ca67e073920972aa') { throw 'Unexpected starter ZIP' }
+          if ($LASTEXITCODE -or (Get-FileHash $bundle).Hash -ne 'd1b7a4a36cef1d2e4c0091bb50a86ff68c5abc4920ee8131aa2def4dd6eb90a3') { throw 'Unexpected starter ZIP' }
           Expand-Archive -LiteralPath $bundle -DestinationPath 'Windows starters'
           if ((Get-ChildItem 'Windows starters').Count -ne 3 -or !(Test-Path 'Windows starters\Start Here.txt')) { throw 'Incomplete starter ZIP' }
-          if ((Get-FileHash 'Windows starters\Toptick-Setup.exe').Hash -ne '07305198065971ebf23801a6b5e10eca486e1f7671a9f4d1a2b2e633e65a2d17') { throw 'Unexpected bundled Setup' }
+          if ((Get-FileHash 'Windows starters\Toptick-Setup.exe').Hash -ne '34c7aa7a3b32df494917ff8ec827bb5d4447cef5f8553aa5a22a860e7b2caa08') { throw 'Unexpected bundled Setup' }
           if ((Get-FileHash 'Windows starters\Toptick-Portable.exe').Hash -ne (Get-FileHash Toptick-Portable.exe).Hash) { throw 'Bundled launcher mismatch' }
           Copy-Item 'Windows starters\Toptick-Portable.exe' Toptick-Portable.exe -Force
           Write-Host 'PASS small ZIP downloaded, extracted, both starters verified'
@@ -79,8 +79,8 @@ jobs:
             try {
               const page = await browser.newPage({ acceptDownloads: true })
               for (const [file, hash] of [
-                ['Toptick-Windows-Starters.zip', '9a43274a5208f1fc487fc763eb1e3c7f0a64c07795f577f5ca67e073920972aa'],
-                ['Toptick-Setup.exe', '07305198065971ebf23801a6b5e10eca486e1f7671a9f4d1a2b2e633e65a2d17'],
+                ['Toptick-Windows-Starters.zip', 'd1b7a4a36cef1d2e4c0091bb50a86ff68c5abc4920ee8131aa2def4dd6eb90a3'],
+                ['Toptick-Setup.exe', '34c7aa7a3b32df494917ff8ec827bb5d4447cef5f8553aa5a22a860e7b2caa08'],
                 ['Toptick-Portable.exe', process.env.HASH],
               ]) {
                 const url = process.env.URL + '/' + file
