@@ -1,14 +1,21 @@
 # Toptick for Windows
 
-**[Download Toptick-Setup.exe](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.22-preview.1/Toptick-Setup.exe)** · **[Download Toptick-Portable.exe](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.22-preview.1/Toptick-Portable.exe)** · **[Small ZIP with both starters](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.22-preview.1/Toptick-Windows-Starters.zip)** · [Setup checksum](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.22-preview.1/Toptick-Setup.exe.sha256)
+**[Download Toptick-Setup.exe](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Setup.exe)** · **[Download Toptick-Portable.exe](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Portable.exe)** · **[Small ZIP with both starters](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Windows-Starters.zip)** · [Setup checksum](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Setup.exe.sha256)
 
-Windows 10 or 11 · x64 · 3.2.22-preview.1 · 5 GB free
+Windows 10 or 11 · x64 · 3.2.23-preview.1 · 5 GB free
 
 **If a download stopped halfway**, use the small **Windows Setup** above. If you prefer a ZIP, right-click **Toptick-Windows-Starters.zip → Extract All**, then open **Toptick-Setup.exe**. Choose **Install → Open Toptick**. The starter downloads about 2 GB in parts and retries a dropped connection. Leave 5 GB free. Reopen the same starter in the same folder to resume after closing it.
 
 For Portable, keep the new **Toptick-Portable.exe** beside your existing **Toptick Portable Files** folder. Replace the old launcher while Toptick is closed to get the new resume behavior. The app updates separately from its launcher.
 
 Already using the previous Setup or portable launcher? Start Toptick as usual with internet access and automatic updates enabled. Wait for the download, close normally, let the update finish and reopen the same way.
+
+## CVD, custom periods and journal fixes
+
+- Fixed hourly CVD on custom timeframes that don’t divide evenly into an hour. Linked charts keep the same tape source.
+- Fixed custom periods on Bitcoin charts and added size checks before opening large trade files. Imports support up to 128 MiB and 3 million executions per file.
+- The journal keeps your notes and grades, preserves separate drawings for entry and exit, and avoids matching moved positions to the wrong trade.
+- Weekly price and news downloads reject partial responses. Cached data stays available if a request fails.
 
 ## Trade journal, Delta and app updates
 
@@ -94,7 +101,7 @@ Hiding or removing a Pine oscillator or an order flow study such as CVD now give
 
 ## Portable with automatic updates
 
-1. Close Toptick. Save **[Toptick-Portable.exe](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.22-preview.1/Toptick-Portable.exe)** in a writable folder with 5 GB free. [Check the file](#check-the-download).
+1. Close Toptick. Save **[Toptick-Portable.exe](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Portable.exe)** in a writable folder with 5 GB free. [Check the file](#check-the-download).
 2. A **Toptick-Portable-Windows-x64.zip** from this same release works offline next to the launcher. Otherwise it downloads the app from GitHub on first launch.
 3. Double-click **Toptick-Portable.exe**. Keep the **Toptick Portable Files** folder it creates beside it. Use this launcher each time you open Toptick.
 
@@ -117,24 +124,24 @@ Hold **Shift** while opening the launcher to see update status. Choose **Yes** t
 
 Close Toptick, check free space and retry. If installation finished but the shortcut fails, press **Win+R**, paste `%LOCALAPPDATA%\Programs\Toptick\Current\Toptick.exe` and press **Enter**. Include the setup stage and code if reporting an error.
 
-If a large browser download stops, use the [small starter ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.22-preview.1/Toptick-Windows-Starters.zip) or Windows Setup at the top. Setup retries automatically. If it asks you to retry, check the connection and click **Retry**. Keep the same starter in the same folder to reuse the partial download.
+If a large browser download stops, use the [small starter ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Windows-Starters.zip) or Windows Setup at the top. Setup retries automatically. If it asks you to retry, check the connection and click **Retry**. Keep the same starter in the same folder to reuse the partial download.
 
 ## Full portable ZIP with manual updates (about 2 GB)
 
-1. [Download the portable ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.22-preview.1/Toptick-Portable-Windows-x64.zip) and [check the download](#check-the-download).
+1. [Download the portable ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Portable-Windows-x64.zip) and [check the download](#check-the-download).
 2. In **Downloads**, right-click `Toptick-Portable-Windows-x64.zip` and choose **Extract All → Extract**.
 3. Open **Downloads → Toptick-Portable-Windows-x64 → Toptick.exe**. Windows may show **Toptick** with type **Application**.
 
 Keep the extracted files together. Opening the app inside the ZIP or moving the EXE alone can cause missing-file errors. There is no Setup file in this ZIP. It shares your Windows sessions and weekly data checks. For a new portable version, extract the new ZIP into a fresh folder.
 
-## Already have the offline [Setup ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.22-preview.1/Toptick-Windows-x64.zip)?
+## Already have the offline [Setup ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Windows-x64.zip)?
 
 1. Open **File Explorer → Downloads** and find `Toptick-Windows-x64.zip`. Allow 7 GB of free space.
 2. Right-click it and choose **Extract All → Extract**. Keep the default destination.
 3. Open **Downloads → Toptick-Windows-x64 → Toptick-Setup.exe**. It may appear as **Toptick-Setup** with type **Application**. Choose **Install → Finish**.
 4. Open **Start → Toptick**.
 
-**If you see `Toptick-main.zip` or a folder with `Mac`, `Windows` and `README.md`**, you have the repository files. There is no installer inside. Use [Toptick-Setup.exe](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.22-preview.1/Toptick-Setup.exe) at the top of this page.
+**If you see `Toptick-main.zip` or a folder with `Mac`, `Windows` and `README.md`**, you have the repository files. There is no installer inside. Use [Toptick-Setup.exe](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Setup.exe) at the top of this page.
 
 If you saved the download somewhere else, press **Ctrl+J** in Chrome or Edge and choose **Show in folder** beside the download.
 
@@ -142,43 +149,43 @@ If you saved the download somewhere else, press **Ctrl+J** in Chrome or Edge and
 
 This preview lacks an Authenticode certificate, so SmartScreen may show an unknown publisher warning. Leave Windows protections enabled. In PowerShell, run the command for your download and compare the result with the linked checksum. Stop if it differs.
 
-**[Small starter ZIP SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.22-preview.1/Toptick-Windows-Starters.zip.sha256)**
+**[Small starter ZIP SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Windows-Starters.zip.sha256)**
 
 ```powershell
 Get-FileHash "$HOME\Downloads\Toptick-Windows-Starters.zip"
 ```
 
-**[Portable launcher SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.22-preview.1/Toptick-Portable.exe.sha256)**
+**[Portable launcher SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Portable.exe.sha256)**
 
 ```powershell
 Get-FileHash "$HOME\Downloads\Toptick-Portable.exe"
 ```
 
-**[New Setup SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.22-preview.1/Toptick-Setup.exe.sha256)**
+**[New Setup SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Setup.exe.sha256)**
 
 ```powershell
 Get-FileHash "$HOME\Downloads\Toptick-Setup.exe"
 ```
 
-**[Offline installer SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.22-preview.1/Toptick-3.2.22-preview.1-Setup-x64.exe.sha256)**
+**[Offline installer SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-3.2.23-preview.1-Setup-x64.exe.sha256)**
 
 ```powershell
-Get-FileHash "$HOME\Downloads\Toptick-3.2.22-preview.1-Setup-x64.exe"
+Get-FileHash "$HOME\Downloads\Toptick-3.2.23-preview.1-Setup-x64.exe"
 ```
 
-**[Setup ZIP SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.22-preview.1/Toptick-Windows-x64.zip.sha256)**
+**[Setup ZIP SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Windows-x64.zip.sha256)**
 
 ```powershell
 Get-FileHash "$HOME\Downloads\Toptick-Windows-x64.zip"
 ```
 
-**[Portable ZIP SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.22-preview.1/Toptick-Portable-Windows-x64.zip.sha256)**
+**[Portable ZIP SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Portable-Windows-x64.zip.sha256)**
 
 ```powershell
 Get-FileHash "$HOME\Downloads\Toptick-Portable-Windows-x64.zip"
 ```
 
-[Release notes](https://github.com/PopetoNM/Toptick/releases/tag/windows-v3.2.22-preview.1) · [First replay](../README.md#try-a-replay)
+[Release notes](https://github.com/PopetoNM/Toptick/releases/tag/windows-v3.2.23-preview.1) · [First replay](../README.md#try-a-replay)
 
 ## Updates and local data
 
@@ -192,4 +199,4 @@ Reinstalling or uninstalling keeps your data in `%APPDATA%\Toptick\Replays`. Dis
 
 ## Windows verification
 
-[Installed upgrade](https://github.com/PopetoNM/Toptick/actions/runs/52260415269) · [Portable upgrade](https://github.com/PopetoNM/Toptick/actions/runs/52260136800) · [Public launcher](https://github.com/PopetoNM/Toptick/actions/runs/52260600713) · [Public Setup](https://github.com/PopetoNM/Toptick/actions/runs/52260233757) · [Offline wizard](https://github.com/PopetoNM/Toptick/actions/runs/52260427452) · [Setup ZIP](https://github.com/PopetoNM/Toptick/actions/runs/52260423313) · [Portable ZIP](https://github.com/PopetoNM/Toptick/actions/runs/52259720775)
+[Installed upgrade](https://github.com/PopetoNM/Toptick/actions/runs/52265373824) · [Portable upgrade](https://github.com/PopetoNM/Toptick/actions/runs/52265287042) · [Public launcher](https://github.com/PopetoNM/Toptick/actions/runs/52266128640) · [Public Setup](https://github.com/PopetoNM/Toptick/actions/runs/52265622742) · [Offline wizard](https://github.com/PopetoNM/Toptick/actions/runs/52265388226) · [Setup ZIP](https://github.com/PopetoNM/Toptick/actions/runs/52265383748) · [Portable ZIP](https://github.com/PopetoNM/Toptick/actions/runs/52264848746)

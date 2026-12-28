@@ -4,27 +4,27 @@ Practice trades on historical charts. Your replays, drawings and journal stay on
 
 | Platform | Download | Installation guide |
 | --- | --- | --- |
-| Windows 10 or 11 · x64 | **[Windows Setup (.exe)](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.22-preview.1/Toptick-Setup.exe)** · **[Portable with auto-updates](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.22-preview.1/Toptick-Portable.exe)** · **[Small ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.22-preview.1/Toptick-Windows-Starters.zip)** | [Windows instructions](Windows/README.md) |
+| Windows 10 or 11 · x64 | **[Windows Setup (.exe)](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Setup.exe)** · **[Portable with auto-updates](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Portable.exe)** · **[Small ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Windows-Starters.zip)** | [Windows instructions](Windows/README.md) |
 | macOS 14+ · Apple silicon | **[Download Mac DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.23/Toptick-3.2.23.dmg)** | [Mac instructions](Mac/README.md) |
 
 **Windows ZIP** · Right-click **Toptick-Windows-Starters.zip → Extract All**, then open **Toptick-Setup.exe**. The starter handles the 2 GB download and resumes after interruptions. Keep 5 GB free.
 
 **Windows Setup** · Close Toptick and open **Downloads → Toptick-Setup.exe**. Select **Install → Open Toptick**. Use **Start → Toptick** next time. The installed app checks for updates daily and applies downloaded updates on normal exit.
 
-**Windows Portable** · Save **[Toptick-Portable.exe](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.22-preview.1/Toptick-Portable.exe)** in a writable folder and use it to open Toptick every time. It keeps the app and updates beside the launcher. A matching portable ZIP in that folder can be reused. An extracted `Toptick.exe` alone needs manual app updates. [Portable instructions](Windows/README.md#portable-with-automatic-updates)
+**Windows Portable** · Save **[Toptick-Portable.exe](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Portable.exe)** in a writable folder and use it to open Toptick every time. It keeps the app and updates beside the launcher. A matching portable ZIP in that folder can be reused. An extracted `Toptick.exe` alone needs manual app updates. [Portable instructions](Windows/README.md#portable-with-automatic-updates)
 
 > GitHub’s green **Code → Download ZIP** button downloads `Toptick-main.zip`. It only contains repository files. Use the download links in the table above.
 
 **Mac** · Drag Toptick to Applications. **Toptick → Automatic App Updates** checks daily while the app runs. With automatic downloads enabled, let the update finish, then quit normally and reopen.
 
-## New in 3.2.23 for Mac
+## New in 3.2.23 for Mac and Windows
 
 - Fixed hourly CVD on custom timeframes that don’t divide evenly into an hour. Linked charts keep the same tape source.
 - Fixed custom periods on Bitcoin charts and added size checks before opening large trade files. Imports support up to 128 MiB and 3 million executions per file.
 - The journal keeps your notes and grades, preserves separate drawings for entry and exit, and avoids matching moved positions to the wrong trade.
 - Weekly price and news downloads reject partial responses. Cached data stays available if a request fails.
 
-## New in 3.2.22 for Mac and Windows
+## Trade journal, Delta and app updates
 
 - **Jump to trade** opens the full entry chart with the original timeframe and saved drawings. **Return to replay** brings you back without moving your replay clock. Older trades use drawings saved at exit when available.
 - **Taken** shows filled Buy and Sell orders. Long and Short drawings go to **To review** and move to **Missed** if price touches entry without a fill. Choose **Tried** or **Faded** to record your decision. Setups stay out of trade counts and P&L.
@@ -114,6 +114,6 @@ In the Toptick Discord, use **#bug-reports** with the platform and topic tags. I
 
 ## Credits
 
-See the [Windows release](https://github.com/PopetoNM/Toptick/releases/tag/windows-v3.2.22-preview.1) for the video encoder, open-source component links and Windows credits.
+See the [Windows release](https://github.com/PopetoNM/Toptick/releases/tag/windows-v3.2.23-preview.1) for the video encoder, open-source component links and Windows credits.
 
 The car edits use 40 photographs from Wikimedia Commons. [See each photographer, source and licence](https://github.com/PopetoNM/Toptick/releases/download/v3.2.23/Car-Credits.txt). Photos may be resized, cropped, shaded or animated. Keep the credits with any shared edits and apply the corresponding ShareAlike terms where required. The 30 included music clips are original Toptick instrumentals you can use in your videos.
