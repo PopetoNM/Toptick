@@ -1,24 +1,30 @@
 # Toptick for Mac
 
-**[Download the Mac DMG · 1.83 GB](https://github.com/PopetoNM/Toptick/releases/download/v3.2.23/Toptick-3.2.23.dmg)**
+**[Download the Mac DMG · 1.83 GB](https://github.com/PopetoNM/Toptick/releases/download/v3.2.24/Toptick-3.2.24.dmg)**
 
-Apple silicon · macOS 14 or newer · 3.2.23
+Apple silicon · macOS 14 or newer · 3.2.24
 
-[Checksum](https://github.com/PopetoNM/Toptick/releases/download/v3.2.23/Toptick-3.2.23.dmg.sha256) · [Release notes](https://github.com/PopetoNM/Toptick/releases/tag/v3.2.23) · [First replay](../README.md#try-a-replay)
+[Checksum](https://github.com/PopetoNM/Toptick/releases/download/v3.2.24/Toptick-3.2.24.dmg.sha256) · [Release notes](https://github.com/PopetoNM/Toptick/releases/tag/v3.2.24) · [First replay](../README.md#try-a-replay)
 
 ## Installation
 
-Build 43 is locally signed and lacks Apple notarization. Gatekeeper may prompt for approval on first launch.
+Build 44 is locally signed and lacks Apple notarization. Gatekeeper may prompt for approval on first launch.
 
 1. Check **Apple menu → About This Mac** for an Apple M-series chip and macOS 14 or newer. Allow at least 5 GB of free space.
-2. Save the DMG and checksum file above in Downloads. In Terminal, verify the download before opening it with `cd ~/Downloads && shasum -a 256 -c Toptick-3.2.23.dmg.sha256`. Check for `Toptick-3.2.23.dmg: OK`. Stop if verification fails.
+2. Save the DMG and checksum file above in Downloads. In Terminal, verify the download before opening it with `cd ~/Downloads && shasum -a 256 -c Toptick-3.2.24.dmg.sha256`. Check for `Toptick-3.2.24.dmg: OK`. Stop if verification fails.
 3. Save your work and quit Toptick. Double-click the DMG. Drag **Toptick** onto **Applications**. If updating, replace the copy in the same Applications folder. Eject the image and launch the installed copy.
 4. This test build has a local signature and lacks Apple notarization. If macOS cannot verify the developer and you trust this copy, use **System Settings → Privacy & Security → Open Anyway** after the first launch attempt. Authenticate and confirm Toptick. A new build may require another approval. Leave Gatekeeper enabled. Stop on a damage, tampering or malware warning. [Apple’s instructions](https://support.apple.com/en-gb/102445)
 5. In **Toptick → About Toptick**, check the version. Keep only one copy running.
 
 DMG SHA-256
 
-`6ec8afc68d7c782cd13416ad54fb2366db3972b01048b6032c4bb91106dd1012`
+`b351e261c7d692fe99e2ddb3b2ecf0bf4232f336709ad187e10660dbcd4aac93`
+
+## Drawings and post-exit replay
+
+- Open a trade to see **Latest** drawings, including changes you made after leaving a position. **Original** shows the saved markings at entry or exit.
+- Use **After exit**, Play or the candle controls to follow an early exit through prices you’ve already replayed. The actual Exit marker and recorded P&L stay fixed.
+- Draw directly in the journal and **Jump to trade**. Edits sync to the same session’s chart. Undo and redo work in replay, and the main clock stays paused.
 
 ## CVD, custom periods and journal fixes
 
@@ -29,7 +35,7 @@ DMG SHA-256
 
 ## Trade journal, Delta and app updates
 
-- **Jump to trade** opens the full entry chart with the original timeframe and saved drawings. **Return to replay** brings you back without moving your replay clock. Older trades use drawings saved at exit when available.
+- **Jump to trade** opens the full chart at entry on the original timeframe. Select **Original** to inspect the saved drawings. Older trades may only have a snapshot from exit. **Return to replay** takes you back without moving the session clock.
 - **Taken** shows filled Buy and Sell orders. Long and Short drawings go to **To review** and move to **Missed** if price touches entry without a fill. Choose **Tried** or **Faded** to record your decision. Setups stay out of trade counts and P&L.
 - Type a custom interval like **7m** or **90m** and press **Enter** to save it across both windows. Select a position drawing for **Open journal** or **Place order**. The prefilled ticket waits for your confirmation.
 - Find **Volume Delta** and **CVD** candles in Indicators → Order flow. Use signed NQ/MNQ trade imports or Binance taker volume. **Reported only** leaves missing data blank. Estimates use candle price and volume.
@@ -117,7 +123,7 @@ The same category includes **Fair Value Gaps** with a dashed midpoint, **Liquidi
 
 Install the DMG once. **Toptick → Automatic App Updates** checks for signed releases daily while Toptick runs. A checkmark enables background downloads. A dash means checks only. Select the item to enable downloads. If an update is ready, the Toptick menu shows the pending version. Quit normally after your replay and reopen Toptick to finish. You can also choose **Check for App Updates…** to install an available version sooner.
 
-From 3.2.22, the patch for this build is about 76 KB. If the patch cannot be applied, Sparkle can download the complete installer. Keep at least 5 GB free and run Toptick from a writable Applications folder. macOS may ask you to authorize the update or approve the new build. If the update fails, check the installed version in **About Toptick** and use the verified DMG above. Keep your saved sessions in place.
+From 3.2.23, the patch for this build is about 41 KB. If the patch cannot be applied, Sparkle can download the complete installer. Keep at least 5 GB free and run Toptick from a writable Applications folder. macOS may ask you to authorize the update or approve the new build. If the update fails, check the installed version in **About Toptick** and use the verified DMG above. Keep your saved sessions in place.
 
 Weekly updates are separate. They run while the app is open and catch up on launch, refreshing NQ one-minute bars delayed at least 24 hours and completed USD news. Reopen an active NQ session to apply downloaded changes. Other markets keep their original history.
 

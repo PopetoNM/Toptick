@@ -5,7 +5,7 @@ Practice trades on historical charts. Your replays, drawings and journal stay on
 | Platform | Download | Installation guide |
 | --- | --- | --- |
 | Windows 10 or 11 · x64 | **[Windows Setup (.exe)](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Setup.exe)** · **[Portable with auto-updates](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Portable.exe)** · **[Small ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.23-preview.1/Toptick-Windows-Starters.zip)** | [Windows instructions](Windows/README.md) |
-| macOS 14+ · Apple silicon | **[Download Mac DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.23/Toptick-3.2.23.dmg)** | [Mac instructions](Mac/README.md) |
+| macOS 14+ · Apple silicon | **[Download Mac DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.24/Toptick-3.2.24.dmg)** | [Mac instructions](Mac/README.md) |
 
 **Windows ZIP** · Right-click **Toptick-Windows-Starters.zip → Extract All**, then open **Toptick-Setup.exe**. The starter handles the 2 GB download and resumes after interruptions. Keep 5 GB free.
 
@@ -17,6 +17,12 @@ Practice trades on historical charts. Your replays, drawings and journal stay on
 
 **Mac** · Drag Toptick to Applications. **Toptick → Automatic App Updates** checks daily while the app runs. With automatic downloads enabled, let the update finish, then quit normally and reopen.
 
+## New in 3.2.24 for Mac
+
+- Open a trade to see **Latest** drawings, including changes you made after leaving a position. **Original** shows the saved markings at entry or exit.
+- Use **After exit**, Play or the candle controls to follow an early exit through prices you’ve already replayed. The actual Exit marker and recorded P&L stay fixed.
+- Draw directly in the journal and **Jump to trade**. Edits sync to the same session’s chart. Undo and redo work in replay, and the main clock stays paused.
+
 ## New in 3.2.23 for Mac and Windows
 
 - Fixed hourly CVD on custom timeframes that don’t divide evenly into an hour. Linked charts keep the same tape source.
@@ -26,7 +32,7 @@ Practice trades on historical charts. Your replays, drawings and journal stay on
 
 ## Trade journal, Delta and app updates
 
-- **Jump to trade** opens the full entry chart with the original timeframe and saved drawings. **Return to replay** brings you back without moving your replay clock. Older trades use drawings saved at exit when available.
+- **Jump to trade** opens the full chart at entry on the original timeframe. Select **Original** to inspect the saved drawings. Older trades may only have a snapshot from exit. **Return to replay** takes you back without moving the session clock.
 - **Taken** shows filled Buy and Sell orders. Long and Short drawings go to **To review** and move to **Missed** if price touches entry without a fill. Choose **Tried** or **Faded** to record your decision. Setups stay out of trade counts and P&L.
 - Type a custom interval like **7m** or **90m** and press **Enter** to save it across both windows. Select a position drawing for **Open journal** or **Place order**. The prefilled ticket waits for your confirmation.
 - Find **Volume Delta** and **CVD** candles in Indicators → Order flow. Use signed NQ/MNQ trade imports or Binance taker volume. **Reported only** leaves missing data blank. Estimates use candle price and volume.
@@ -116,4 +122,4 @@ In the Toptick Discord, use **#bug-reports** with the platform and topic tags. I
 
 See the [Windows release](https://github.com/PopetoNM/Toptick/releases/tag/windows-v3.2.23-preview.1) for the video encoder, open-source component links and Windows credits.
 
-The car edits use 40 photographs from Wikimedia Commons. [See each photographer, source and licence](https://github.com/PopetoNM/Toptick/releases/download/v3.2.23/Car-Credits.txt). Photos may be resized, cropped, shaded or animated. Keep the credits with any shared edits and apply the corresponding ShareAlike terms where required. The 30 included music clips are original Toptick instrumentals you can use in your videos.
+The car edits use 40 photographs from Wikimedia Commons. [See each photographer, source and licence](https://github.com/PopetoNM/Toptick/releases/download/v3.2.24/Car-Credits.txt). Photos may be resized, cropped, shaded or animated. Keep the credits with any shared edits and apply the corresponding ShareAlike terms where required. The 30 included music clips are original Toptick instrumentals you can use in your videos.

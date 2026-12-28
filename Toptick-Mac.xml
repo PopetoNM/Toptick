@@ -5,18 +5,18 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <title>Toptick for Mac</title>
     <sparkle:bundleIdentifier>local.plamen.MicroReplay</sparkle:bundleIdentifier>
     <item>
-      <title>Toptick 3.2.23</title>
-      <sparkle:version>43</sparkle:version>
-      <sparkle:shortVersionString>3.2.23</sparkle:shortVersionString>
+      <title>Toptick 3.2.24</title>
+      <sparkle:version>44</sparkle:version>
+      <sparkle:shortVersionString>3.2.24</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <pubDate>Mon, 28 Dec 2026 09:14:54 GMT</pubDate>
-      <enclosure url="https://github.com/PopetoNM/Toptick/releases/download/v3.2.23/Toptick-3.2.23.dmg" length="1830441317" type="application/octet-stream" sparkle:edSignature="TTGCDgZ8SqSpveVnMTnougWUEC/tjY6edI39jNKhRs2G9u3lUrnKfnjAG5eMvQqJ+3T2OQinXSwh/7PveN+xCg=="></enclosure>
+      <pubDate>Mon, 28 Dec 2026 13:26:08 GMT</pubDate>
+      <enclosure url="https://github.com/PopetoNM/Toptick/releases/download/v3.2.24/Toptick-3.2.24.dmg" length="1830458213" type="application/octet-stream" sparkle:edSignature="lcCqOiEN6ehhbII4IWAZvB+nNIBT8U2+LPFf1xvXIyDjG6oIwZeYOXJQU/HLFOokd3ilA5P7GEDqCINv8l10Cg=="></enclosure>
       <sparkle:deltas>
-        <enclosure url="https://github.com/PopetoNM/Toptick/releases/download/v3.2.23/Toptick-42-43.delta" length="77558" type="application/octet-stream" sparkle:edSignature="KLqU7dPYe5gSw218MTV4ga+Azc5f5SivVwn9WZK5VqMDBFUe65uqDG4+BpLOI21ohhRcgkoiKpSzNxL3YqleAA==" sparkle:deltaFrom="42"></enclosure>
+        <enclosure url="https://github.com/PopetoNM/Toptick/releases/download/v3.2.24/Toptick-43-44.delta" length="42470" type="application/octet-stream" sparkle:edSignature="bsE45utM9+XLql9Or4C0h0NVrLSK+xs75rlNuYrva56ThltDvKRcpXfUeG8DfNT8p+f659FcqYHdoAv5TrTyCw==" sparkle:deltaFrom="43"></enclosure>
       </sparkle:deltas>
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: zobWjCcV5xNvjHeeik3Cd4lc/gaP0oEOuS9Nie9BWDYzLu4umgjG2JOJr4tBOOo8nppPZqKa4kUHnWqMuQq6AQ==
+edSignature: hWLmTYAAQ1HfSbr2eg1F07mGiwJPxviSbWb0d2MifUflrZt1iAjsSZjibnopOztisB3lZ5jUoH1HcNGgUplaBg==
 length: 1455
 -->
