@@ -5,7 +5,7 @@ Practice trades on historical charts. Your replays, drawings and journal stay on
 | Platform | Download | Installation guide |
 | --- | --- | --- |
 | Windows 10 or 11 · x64 | **[Windows Setup (.exe)](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.19-preview.1/Toptick-Setup.exe)** · **[Portable with auto-updates](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.19-preview.1/Toptick-Portable.exe)** · **[Small ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.19-preview.1/Toptick-Windows-Starters.zip)** | [Windows instructions](Windows/README.md) |
-| macOS 14+ · Apple silicon | **[Download Mac DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.19/Toptick-3.2.19.dmg)** | [Mac instructions](Mac/README.md) |
+| macOS 14+ · Apple silicon | **[Download Mac DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.22/Toptick-3.2.22.dmg)** | [Mac instructions](Mac/README.md) |
 
 **Windows ZIP** · Right-click **Toptick-Windows-Starters.zip → Extract All**, then open **Toptick-Setup.exe**. The starter handles the 2 GB download and resumes after interruptions. Keep 5 GB free.
 
@@ -16,6 +16,14 @@ Practice trades on historical charts. Your replays, drawings and journal stay on
 > GitHub’s green **Code → Download ZIP** button downloads `Toptick-main.zip`. It only contains repository files. Use the download links in the table above.
 
 **Mac** · Drag Toptick to Applications. **Toptick → Automatic App Updates** checks daily while the app runs. With automatic downloads enabled, let the update finish, then quit normally and reopen.
+
+## New in 3.2.22 for Mac
+
+- **Jump to trade** opens the full entry chart with the original timeframe and saved drawings. **Return to replay** brings you back without moving your replay clock. Older trades use drawings saved at exit when available.
+- **Taken** shows filled Buy and Sell orders. Long and Short drawings go to **To review** and move to **Missed** if price touches entry without a fill. Choose **Tried** or **Faded** to record your decision. Setups stay out of trade counts and P&L.
+- Type a custom interval like **7m** or **90m** and press **Enter** to save it across both windows. Select a position drawing for **Open journal** or **Place order**. The prefilled ticket waits for your confirmation.
+- Find **Volume Delta** and **CVD** candles in Indicators → Order flow. Use signed NQ/MNQ trade imports or Binance taker volume. **Reported only** leaves missing data blank. Estimates use candle price and volume.
+- See update progress and a **TT** error code with recovery steps if an update fails. Choose **Toptick → Automatic App Updates** on Mac or Windows Setup. For Portable, hold Shift when opening the launcher and choose Yes. To see progress on Portable, replace the launcher once with this release’s copy next to your existing folder.
 
 ## New in 3.2.19 for Mac and Windows
 
@@ -101,4 +109,4 @@ In the Toptick Discord, use **#bug-reports** with the platform and topic tags. I
 
 See the [Windows release](https://github.com/PopetoNM/Toptick/releases/tag/windows-v3.2.19-preview.1) for the video encoder, open-source component links and Windows credits.
 
-The car edits use 40 photographs from Wikimedia Commons. [See each photographer, source and licence](https://github.com/PopetoNM/Toptick/releases/download/v3.2.19/Car-Credits.txt). Photos may be resized, cropped, shaded or animated. Keep the credits with any shared edits and apply the corresponding ShareAlike terms where required. The 30 included music clips are original Toptick instrumentals you can use in your videos.
+The car edits use 40 photographs from Wikimedia Commons. [See each photographer, source and licence](https://github.com/PopetoNM/Toptick/releases/download/v3.2.22/Car-Credits.txt). Photos may be resized, cropped, shaded or animated. Keep the credits with any shared edits and apply the corresponding ShareAlike terms where required. The 30 included music clips are original Toptick instrumentals you can use in your videos.
