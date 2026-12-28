@@ -1,0 +1,17 @@
+name: Feature or guide suggestion
+description: Suggest an improvement to Toptick or its instructions.
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Describe your workflow or point to the confusing section of a guide.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would make this easier?
+      description: A short example helps. Keep private information out of public issues.
+    validations:
+      required: true

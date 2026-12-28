@@ -1,0 +1,39 @@
+name: Bug report
+description: Report a download, installation, replay or journal problem.
+body:
+  - type: markdown
+    attributes:
+      value: This report is public. Remove keys, personal information and private notes from text and screenshots.
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition
+      options:
+        - Mac
+        - Windows Setup
+        - Windows Portable
+        - Website or download
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Operating system and Toptick version
+      description: If installation failed, include the filename you downloaded.
+      placeholder: Windows 11, Toptick-Setup.exe
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: For a replay, include the instrument, date, time zone and chart interval.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What happened and what did you expect?
+      description: Include the exact error code, stalled download percentage or a cropped screenshot if available.
+    validations:
+      required: true
