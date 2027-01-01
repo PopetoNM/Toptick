@@ -1,40 +1,75 @@
-# <img src="docs/images/toptick.png" width="36" alt=""> Toptick
+![Toptick — Replay the market. Review your trades. Free for Mac and Windows.](docs/images/toptick-replay.png)
 
-Replay a trading day, practice entries and exits, then review each decision on the chart. Toptick runs on Mac and Windows. Your sessions, drawings and journal stay on your computer.
+**Toptick is a free desktop trading simulator.** Step through a session one candle at a time, place a simulated order, then see what happened after you closed it. Your drawings, trades and notes stay on your computer. You can practice offline without an account or API key.
+
+[Download](#download) · [First replay](#try-a-replay) · [Screenshots](#inside-toptick) · [Updates](#updates-and-market-data) · [Help](docs/Help.md)
+
+## Download
 
 | Download | Requirements | Guide |
 | --- | --- | --- |
-| **[Windows Setup](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.24-preview.1/Toptick-Setup.exe)** · Recommended | Windows 10 or 11, x64 | [Install or resume a download](Windows/README.md) |
+| **[Windows Setup](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.24-preview.1/Toptick-Setup.exe)** · Recommended for Windows | Windows 10 or 11, x64 | [Install or resume a download](Windows/README.md) |
 | **[Windows Portable](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.24-preview.1/Toptick-Portable.exe)** | Windows 10 or 11, x64 | [Keep the app in one folder](Windows/README.md#portable-with-automatic-updates) |
 | **[Mac DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.24/Toptick-3.2.24.dmg)** · 1.83 GB | Apple silicon, macOS 14 or newer | [Install and verify on Mac](Mac/README.md) |
 
-Keep **5 GB free**. Both Windows starters download about 2 GB on first use. If your browser stops halfway, get the [small starter ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.24-preview.1/Toptick-Windows-Starters.zip), choose **Extract All** and run **Toptick-Setup.exe**. GitHub’s **Code → Download ZIP** contains the repository files only.
+Keep **5 GB free**. Both Windows starters download about 2 GB on first use. Use the installers above instead of GitHub’s **Code → Download ZIP**.
 
-[First replay](#try-a-replay) · [Trade journal](#review-a-trade) · [Chart tools](docs/Replay.md) · [Troubleshooting](docs/Help.md) · [All releases](https://github.com/PopetoNM/Toptick/releases)
+<details>
+<summary>Windows download interrupted?</summary>
 
-![Toptick replay with a one-minute MNQ chart, a long position drawing, replay controls and the evaluation panel](docs/images/replay.png)
+Reopen the same Setup file and choose **Retry** to resume. If you prefer a ZIP, get the [small starter ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.24-preview.1/Toptick-Windows-Starters.zip), choose **Extract All**, [verify the file](Windows/README.md#check-the-download) and run **Toptick-Setup.exe**.
 
-*The examples use a simulated account and generated candles. Toptick sends no orders to a broker.*
+</details>
 
 ## Try a replay
 
-1. Click the Toptick logo to open **Sessions**. Select **New session** (or **New challenge** in Prop mode), then **Classic**. Choose **Prop challenge** for a profit target and drawdown limit.
-2. Select **MNQ + MES · 1 minute**. For a first run, try **December 7, 2026 at 09:29 New York time**, just before the cash open. This bundled history is synthetic and works offline.
-3. Choose **Start session** for Classic or **Start challenge** for Prop. With the chart focused, press **Space** to play or pause and **→** to advance one bar. Type `5m` and press **Enter** to change the interval.
-4. Pause, select **Buy** or **Sell**, and check the quantity and order type. Confirm in the ticket to place a simulated trade. Use **×** on the position line to close it.
+![Toptick with a one-minute MNQ chart, a long position drawing, replay controls and the evaluation panel](docs/images/replay.png)
+
+*The screenshots use generated candles and a simulated account. No orders go to a broker.*
+
+1. Click the Toptick logo to open **Sessions**. Choose **New session** (or **New challenge** in Prop mode), then **Classic**. To practice against a drawdown limit, choose **Prop challenge** instead.
+2. Select **MNQ + MES · 1 minute**. Try **December 7, 2026 at 09:29 New York time**, just before the cash open. This bundled history is synthetic and works offline.
+3. Choose **Start session** or **Start challenge**. Click the chart and press **Space** to play or pause. Press **→** to advance one bar. Type `5m` and press **Enter** to switch intervals.
+4. Draw a **Long** or **Short** position, then choose **Place order**. Review the quantity, entry, stop and target. Confirm to submit the simulated order.
 
 <details>
 <summary>See the session setup</summary>
 
-![Classic session setup showing the market, replay date and time, optional end date, balance, size and fees](docs/images/session.png)
+![Classic session setup showing the market, replay date, start and end times, balance, size and fees](docs/images/session.png)
+
+</details>
+
+## Inside Toptick
+
+| [Compare two markets](docs/Replay.md#compare-two-charts) | [Plan an order](docs/Replay.md#plan-a-trade) |
+| --- | --- |
+| [![MNQ and MES on the same clock](docs/images/comparison.png)](docs/images/comparison.png) | [![Long drawing with a prefilled three-contract stop order](docs/images/ticket.png)](docs/images/ticket.png) |
+| Watch one-minute MNQ and five-minute MES advance together. | Check your dollar risk and adjust the order before submitting. |
+
+### Find an indicator
+
+Open **Indicators** and search by name or abbreviation. Try **Awesome Oscillator** for momentum or **SMT Divergence** on a paired MNQ and MES chart. Star a study to find it again.
+
+<details>
+<summary>See the indicator library</summary>
+
+![Indicator picker showing search, favorites, built-in studies and Pine scripts](docs/images/studies.png)
 
 </details>
 
 ## Review a trade
 
-Open **Journal → Taken**, then select a trade. Switch between **Entry** and **Exit**, grade the setup and write down what you would change. **Jump to trade** opens the chart at your entry while your main replay stays paused.
+Open **Journal → Taken** and select a trade. Compare **Entry** and **Exit**, grade the setup and write down what you would change. Choose **After exit** to see how price moved while keeping your recorded result intact.
 
-![Journal review of the example trade, showing entry, exit, risk, fees, grade and notes](docs/images/journal.png)
+![Journal showing the entry, exit, risk, fees, grade and notes for the example trade](docs/images/journal.png)
+
+## Updates and market data
+
+| What you want | Where to go |
+| --- | --- |
+| Get app updates | On Mac or installed Windows, use **Toptick → Automatic App Updates**. When an update is ready, quit normally and let it finish before reopening. [Windows Portable has its own launcher controls](Windows/README.md#portable-with-automatic-updates). |
+| Refresh prices and news | Open **Toptick → Market Data Updates…** to enable weekly checks or choose **Check now**. Delayed NQ minute candles and completed USD news work without a key. |
+| Add individual Nasdaq-100 trades | Create a personal key with [London Strategic Edge](https://londonstrategicedge.com/data/), then use **Connect LSE** in Market Data Updates. [See the setup steps and data limits](docs/Replay.md#optional-tick-data). |
 
 ## New in 3.2.24 for Mac and Windows
 
