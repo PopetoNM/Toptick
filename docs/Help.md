@@ -4,13 +4,16 @@
 
 ## Download problems
 
-Get [3.2.44 for Mac or Windows](../README.md#download) and compare the checksum before running it. The 3.2.43 profile carries over. Legacy downloads through 3.2.24 have been withdrawn. Old links may return 404. Keep your earlier installation and back up your saved sessions before making changes.
+Get [3.2.46 for Mac or Windows](../README.md#download) and compare the checksum before running it. The 3.2.44 profile carries over. Legacy downloads through 3.2.24 have been withdrawn. Old links may return 404. Keep your earlier installation and back up your saved sessions before making changes.
 
 ## Update error codes
 
-This version keeps a separate profile. Previous update channels have been retired. An update error does not imply lost replays. Keep your current installation and note any TT code. See [Windows recovery](../Windows/README.md#if-toptick-disappears-after-closing) and [Mac guidance](../Mac/README.md#automatic-updates-and-recovery).
+This version keeps a separate profile. Legacy update channels remain retired. The 3.2.44 personal channels still apply. An update error does not imply lost replays. Keep your current installation and note any TT code. See [Windows recovery](../Windows/README.md#if-toptick-disappears-after-closing) and [Mac guidance](../Mac/README.md#automatic-updates-and-recovery).
 
 ## A chart or session looks different
+
+- **An old session needs its original data.** [Restore the matching local archive](Replay.md#restore-an-older-replay) and keep the original saves.
+- **The key or connection status needs attention.** [Reconnect London Strategic Edge](Replay.md#reconnect-london-strategic-edge) and check your saved LSE days.
 
 - **No NQ dates appear.** Connect a personal data account under **Settings → Markets** or choose **Practice offline** to use generated MNQ and MES prices.
 - **The replay stops early.** Check **End date** and the evaluation status in the trophy panel. A weekend end date can stop at the previous available session.

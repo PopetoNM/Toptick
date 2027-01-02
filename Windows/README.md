@@ -1,6 +1,6 @@
-# Toptick 3.2.44 for Windows
+# Toptick 3.2.46 for Windows
 
-[Setup for x64](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.44-preview.1/Toptick-3.2.44-preview.1-Setup-x64.exe) · [Portable ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.44-preview.1/Toptick-Portable-Windows-x64.zip) · [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.44-preview.1/SHA256SUMS-Windows.txt) · [Application source](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.44-preview.1/Toptick-3.2.44-source.zip) · [Windows Opus source](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.44-preview.1/Toptick-3.2.44-Windows-Opus-source.zip)
+[Setup for x64](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.46-preview.1/Toptick-3.2.46-preview.1-Setup-x64.exe) · [Portable ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.46-preview.1/Toptick-Portable-Windows-x64.zip) · [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.46-preview.1/SHA256SUMS-Windows.txt) · [Application source](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.46-preview.1/Toptick-3.2.46-source.zip) · [Windows Opus source](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.46-preview.1/Toptick-3.2.46-Windows-Opus-source.zip)
 
 Windows 10 or 11 x64, preview 1. These packages have no Authenticode signature. Windows may show a publisher warning. Compare the output of `Get-FileHash -Algorithm SHA256 <path-to-download>` with the matching entry in the checksum list. Keep Windows security protections enabled.
 
@@ -25,5 +25,7 @@ MP4 export uses Media Foundation. Some Windows encoders omit color tags, so play
 Setup uses the [signed Windows feed](../personal/Toptick-Windows.json). The [Portable receipt](../personal/Toptick-Portable.json) is provided for the optional [launcher source](../app/windows/portable/). The standalone ZIP runs without a launcher and updates manually. App updates and market downloads are independent.
 
 **Older editions** have retired download channels. Keep your older app, `%APPDATA%\Toptick\Replays` and any original data. For an older Setup shortcut check `%LOCALAPPDATA%\Programs\Toptick\Current\Toptick.exe`. Keep the old `Toptick-Portable.exe` and `Toptick Portable Files` together. Existing replays may need the original market archive.
+
+[Restore older sessions](../docs/Replay.md#restore-an-older-replay) with the optional read-only `ReplayArchive` folder in the Personal profile. Keep the original data and backups. [Reconnect London Strategic Edge](../docs/Replay.md#reconnect-london-strategic-edge) to download new data.
 
 [All downloads](../README.md#download) · [Help](../docs/Help.md) · [Review a trade](../README.md#review-a-trade)
