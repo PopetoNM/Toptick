@@ -172,7 +172,7 @@ test('Connecting from micros verifies and saves one personal key without downloa
       },
     },
     prompt: async () => 'lse_live_mock_key',
-    source: () => ({ latest: async () => start }),
+    source: () => ({ checkFutures: async () => {}, latest: assert.fail }),
     run: assert.fail,
   })
   const info = JSON.parse(await host({ action: 'microConnect' }))

@@ -52,6 +52,10 @@ function fixture(t) {
   const source = client(marker)
   return {
     requests,
+    checkFutures(...replies) {
+      queue.push(...replies)
+      return source.checkFutures()
+    },
     latest(...replies) {
       queue.push(...replies)
       return source.latest()
@@ -264,4 +268,14 @@ test('retry delays prefer the header, then body, then the daily or Monday UTC re
       seconds,
     })
   }
+})
+
+test('Candle account validation uses the usage endpoint without requiring NQ ticks', async (t) => {
+  const f = fixture(t)
+  await f.checkFutures({ markets: ['forex', 'futures'] })
+  assert.equal(f.requests[0].url.href, 'https://download.londonstrategicedge.com/v3/usage')
+  assert.equal(f.requests[0].options.headers['X-API-Key'], marker)
+  await assert.rejects(f.checkFutures({ markets: ['forex'] }), { code: 'access' })
+  await assert.rejects(f.checkFutures(new Response('{}', { status: 401 })), { code: 'key' })
+  await assert.rejects(f.checkFutures({}), { code: 'invalid' })
 })

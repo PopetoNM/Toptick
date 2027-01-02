@@ -280,3 +280,27 @@ test('All prop presets accept each personal source with the same micro limits an
     }
   }
 })
+
+test('Dec 7 micros distinguish locked storage from rejection and resume the selected week', async () => {
+  const d = Date.UTC(2026, 11, 7) / 86400000
+  for (const [issue, msg] of [
+    ['locked', /unlock/],
+    ['key', /recognize/],
+  ]) {
+    let blocked = true
+    const a = fixture([], ({ symbol, week }) =>
+      blocked ? { issue } : { page: page(symbol, week) },
+    )
+    await a.service.init()
+    a.service.start(d)
+    await a.tick()
+    assert.equal(a.service.state().plan.paused, true)
+    assert.match(a.service.state().notice, msg)
+    blocked = false
+    a.service.pause(false)
+    await a.tick()
+    await a.tick()
+    assert.equal(a.service.coverage(d).complete, true)
+    assert.ok(a.req.every((j) => j.week === d - 1))
+  }
+})

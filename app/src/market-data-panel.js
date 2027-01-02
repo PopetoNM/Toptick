@@ -70,6 +70,7 @@ function tradeResult(ticks) {
     return result('checking', action[ticks.action] || 'Checking…')
   }
   const status = typeof ticks.status === 'string' ? ticks.status : ''
+  if (status.startsWith('Check the key format')) return warning('Check key format', status)
   if (status.startsWith('LSE rejected'))
     return warning('Key rejected', 'Check your personal key and try connecting again.')
   if (status.startsWith('Access denied'))
@@ -84,7 +85,17 @@ function tradeResult(ticks) {
     return warning('Check failed', 'Couldn’t check your connection to London Strategic Edge.')
   if (status.startsWith('Tick data failed'))
     return warning('Update failed', 'One day of trades failed our checks and was skipped.')
-  if (status && !status.startsWith('Updated.') && !status.startsWith('No new complete days'))
+  if (ticks.tickIssue)
+    return warning(
+      'Local trades unavailable',
+      'Could not read the Nasdaq-100 tick index. Saved files were kept.',
+    )
+  if (
+    status &&
+    !ticks.keySaved &&
+    !status.startsWith('Updated.') &&
+    !status.startsWith('No new complete days')
+  )
     return warning(
       'Needs attention',
       status.replaceAll('LSE', 'London Strategic Edge').replace('NQ format', 'Nasdaq-100 format'),

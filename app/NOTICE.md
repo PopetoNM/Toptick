@@ -1,4 +1,4 @@
-# Toptick 3.2.44
+# Toptick 3.2.46
 
 Independent desktop futures replay simulator by Plamen, developed with AI assistance.
 Toptick is unaffiliated with TopTick.io and TopTick.com. No exchange, prop firm,
@@ -73,3 +73,10 @@ with two price lines that stop independently on the first subsequent touch.
 2 January 2027 · Version 3.2.44 adds searchable chart templates, journal previews
 that follow chart colors, trade analytics and partial exit targets for simulated
 positions. Data Wick is optional and its high and low lines stop at the first sweep.
+
+2 January 2027 · Version 3.2.45 adds local ReplayArchive support for previous
+sessions and improves London Strategic Edge download status. The application
+contains no market history.
+
+2 January 2027 · Version 3.2.46 protects saved price sources when a local index
+is unreadable. A damaged NQ tick index no longer blocks MNQ and MES reconnects.

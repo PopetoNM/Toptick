@@ -1,6 +1,6 @@
 {
   "name": "toptick-local-windows",
-  "version": "3.2.44-preview.1",
+  "version": "3.2.46-preview.1",
   "description": "Independent futures replay simulator by Plamen",
   "productName": "Toptick",
   "private": true,

@@ -3,9 +3,11 @@ on: workflow_dispatch
 permissions: {}
 jobs:
   reproduce:
-    if: github.repository_id == '1507141442' && github.actor_id == '135855990'
+    if: github.repository_id == '1507141442' && github.actor_id == '135855990' && github.ref == 'refs/heads/release/toptick-3.2.46'
     runs-on: macos-26
     timeout-minutes: 30
+    permissions:
+      contents: write
     env:
       TZ: Asia/Nicosia
       HOMEBREW_NO_AUTO_UPDATE: '1'
@@ -16,14 +18,14 @@ jobs:
           git init -q
           git fetch --depth 1 "https://github.com/PopetoNM/Toptick.git" "$GITHUB_SHA"
           git checkout -q --detach FETCH_HEAD
-          test "$(git rev-parse HEAD:app)" = 8b4874767f77316787d2aa81312e5054690a7b1f
+          test "$(git rev-parse HEAD:app)" = a1f89475030d73524a53427065f9c2840db21fdc
           node -v
           python3 -c 'import sys,zlib; print(sys.version,zlib.ZLIB_RUNTIME_VERSION)'
       - name: Verify the source kit and build the application
         working-directory: app
         run: |
           python3 scripts/source.py
-          echo "eaadb79ad34c943095eb996a45bf2c00a8b647ec10d16107efb4c5cab21df4d9  build/personal/Toptick-source.zip" | shasum -a 256 -c -
+          echo "355dfb389e5b9c62ab50c0ce17398718ba0ea438af9e1ef55b8dea6ab4dd09e1  build/personal/Toptick-source.zip" | shasum -a 256 -c -
           npm ci --ignore-scripts --no-audit --no-fund
           npm --prefix windows ci --ignore-scripts --no-audit --no-fund
           npm run build
@@ -56,7 +58,141 @@ jobs:
       - name: Check the published Windows package hashes
         working-directory: app/build/personal
         run: |
-          for f in Toptick-3.2.44-preview.1-Setup-x64.exe Toptick-3.2.44-preview.1-Update-x64.exe Toptick-Portable-Windows-x64.zip; do
-            expected=$(jq -r --arg name "${f/Toptick-Portable/Toptick-3.2.44-preview.1-Portable}" '.artifacts[$name]' ../../../.github/desktop-check/expected.json)
+          for f in Toptick-3.2.46-preview.1-Setup-x64.exe Toptick-3.2.46-preview.1-Update-x64.exe Toptick-Portable-Windows-x64.zip; do
+            expected=$(jq -r --arg name "${f/Toptick-Portable/Toptick-3.2.46-preview.1-Portable}" '.artifacts[$name]' ../../../.github/desktop-check/expected.json)
             echo "$expected  $f" | shasum -a 256 -c -
           done
+
+      - name: Fetch the pinned Mac transfer from its draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          info=$(gh api repos/PopetoNM/Toptick/releases/507901219)
+          id=$(jq -er 'select(.draft and .tag_name == "v3.2.46") | [.assets[] | select(.name == "mac-transfer.bin" and .state == "uploaded" and .digest == "sha256:81157d8eaef51d2e45fc8004e8c5b904bd225c6edf6fad5d36f7f6abeaabf730")] | select(length == 1) | .[0].id' <<< "$info")
+          gh api "repos/PopetoNM/Toptick/releases/assets/$id" -H 'Accept: application/octet-stream' > mac-transfer.bin
+      - name: Restore and verify the exact tested Mac disk image
+        run: |
+          python3 - mac-transfer.bin 81157d8eaef51d2e45fc8004e8c5b904bd225c6edf6fad5d36f7f6abeaabf730 app/build/personal/Toptick-Portable-Windows-x64.zip 134417847 7ec08b476f79ce646be1f59b6f0e55ccd91bcaf1916d5435a23e82cc3f1e9502 Toptick-3.2.46.dmg <<'RESTORE'
+          """Also embedded in the temporary reproduction workflow."""
+          from functools import lru_cache
+          import hashlib
+          import json
+          from pathlib import Path
+          import struct
+          import sys
+          import zipfile
+
+
+          def restore(delta, delta_hash, portable, size, dmg_hash, output=None):
+              raw = Path(delta).read_bytes()
+              if hashlib.sha256(raw).hexdigest() != delta_hash:
+                  raise ValueError('Transfer mismatch')
+              n, = struct.unpack_from('>I', raw)
+              records = json.loads(raw[4:4+n])
+              literal = raw[4+n:]
+              h = hashlib.sha256()
+              total = 0
+              with zipfile.ZipFile(portable) as archive:
+                  @lru_cache(maxsize=4)
+                  def content(key):
+                      if key is None:
+                          return literal
+                      if not key.startswith('resources/app/'):
+                          raise ValueError(key)
+                      return archive.read(key)
+                  for key, offset, length in records:
+                      chunk = content(key)[offset:offset+length]
+                      total += length
+                      if offset < 0 or length < 0 or len(chunk) != length or total > int(size):
+                          raise ValueError('Invalid transfer span')
+                      h.update(chunk)
+                      if output is not None:
+                          output.write(chunk)
+              if total != int(size) or h.hexdigest() != dmg_hash:
+                  raise ValueError('Reconstructed DMG differs from tested file')
+              print('PASS byte-exact DMG', total, dmg_hash)
+
+
+          if __name__ == '__main__':
+              with open(sys.argv[6], 'xb') as out:
+                  restore(*sys.argv[1:6], out)
+          RESTORE
+      - name: Attach only matching files to the two owner drafts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          attach() {
+            local id=$1 tag=$2 file=$3 expected=$4 info name existing
+            name=${file##*/}
+            echo "$expected  $file" | shasum -a 256 -c -
+            info=$(gh api "repos/PopetoNM/Toptick/releases/$id")
+            jq -e --arg tag "$tag" '.draft and .tag_name == $tag and .author.id == 135855990' <<< "$info"
+            existing=$(jq --arg name "$name" '[.assets[] | select(.name == $name)] | length' <<< "$info")
+            if [[ "$existing" == 0 ]]; then
+              gh release upload "$tag" "$file" --repo PopetoNM/Toptick
+            fi
+            gh api "repos/PopetoNM/Toptick/releases/$id" | jq -e --arg tag "$tag" --arg name "$name" --arg h "sha256:$expected" '.draft and .tag_name == $tag and ([.assets[] | select(.name == $name)] | length == 1 and .[0].state == "uploaded" and .[0].digest == $h)'
+          }
+          ln app/build/personal/Toptick-source.zip Toptick-3.2.46-source.zip
+          attach 507901219 v3.2.46 Toptick-3.2.46.dmg 7ec08b476f79ce646be1f59b6f0e55ccd91bcaf1916d5435a23e82cc3f1e9502
+          attach 507901219 v3.2.46 Toptick-3.2.46-source.zip 355dfb389e5b9c62ab50c0ce17398718ba0ea438af9e1ef55b8dea6ab4dd09e1
+          attach 507901208 windows-v3.2.46-preview.1 Toptick-3.2.46-source.zip 355dfb389e5b9c62ab50c0ce17398718ba0ea438af9e1ef55b8dea6ab4dd09e1
+          attach 507901208 windows-v3.2.46-preview.1 app/build/personal/Toptick-3.2.46-preview.1-Setup-x64.exe 9057639cde2cf5006f5fc36ce4e075a9910a33ebb6606be8c0403f395f951391
+          attach 507901208 windows-v3.2.46-preview.1 app/build/personal/Toptick-3.2.46-preview.1-Update-x64.exe 2cd2784e8cf3125372cf957ecb8e277ae05db9e346e50245b310a5d35194f343
+          attach 507901208 windows-v3.2.46-preview.1 app/build/personal/Toptick-Portable-Windows-x64.zip 4e48bf069a691ff0980331d2c66ff18ddbb18ccc5309d2975a5acdd5892578dc
+  native:
+    needs: reproduce
+    if: github.repository_id == '1507141442' && github.actor_id == '135855990' && github.ref == 'refs/heads/release/toptick-3.2.46'
+    runs-on: windows-2025
+    timeout-minutes: 18
+    permissions:
+      contents: write # GitHub requires push access to read private draft assets.
+    steps:
+      - name: Verify the owner draft and download the three Windows packages
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $release = gh api repos/PopetoNM/Toptick/releases/507901208 | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or !$release.draft -or $release.tag_name -cne 'windows-v3.2.46-preview.1' -or $release.author.id -ne 135855990) { throw 'Unexpected release' }
+          New-Item -ItemType Directory -Path packages | Out-Null
+          foreach ($kind in 'Setup-x64.exe', 'Update-x64.exe', 'Portable-Windows-x64.zip') {
+            $name = "Toptick-3.2.46-preview.1-$kind"
+            $remote = if ($kind -eq 'Portable-Windows-x64.zip') { 'Toptick-Portable-Windows-x64.zip' } else { $name }
+            $asset = @($release.assets | Where-Object name -CEQ $remote)
+            if ($asset.Count -ne 1 -or $asset[0].state -ne 'uploaded') { throw "Missing $remote" }
+            $id = [long]$asset[0].id
+            gh api "repos/PopetoNM/Toptick/releases/assets/$id" -H 'Accept: application/octet-stream' > "packages/$name"
+            if ($LASTEXITCODE -ne 0) { throw "Failed to fetch $remote" }
+            $sha = (Get-FileHash -Algorithm SHA256 "packages/$name").Hash.ToLowerInvariant()
+            if ("sha256:$sha" -cne $asset[0].digest) { throw "Corrupt $name" }
+            Write-Host "Verified $name $sha"
+          }
+      - name: Prepare independent media test tools and the exact test harness
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $previous = 'Toptick-3.2.44-preview.1-Setup-x64.exe'
+          curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 "https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.44-preview.1/$previous" -o "packages/$previous"
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash "packages/$previous").Hash -ne '96a6d33d472d0538159a640e84f49b5c23443531f24fea18ba9a1e76cf360375') { throw 'Unexpected previous installer' }
+          foreach ($file in 'verify.cjs', 'expected.json', 'inspect-video.cjs') {
+            curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 "https://raw.githubusercontent.com/PopetoNM/Toptick/$env:GITHUB_SHA/.github/desktop-check/$file" -o $file
+            if ($LASTEXITCODE -ne 0) { throw "Failed to fetch $file" }
+          }
+          curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 'https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip' -o tools.zip
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash tools.zip).Hash -ne 'b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd') { throw 'Bad QA tool digest' }
+          tar.exe -xf tools.zip
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to extract QA tools' }
+          node -v
+      - name: Check portable, install, upgrade, relaunch, media exports and uninstall
+        shell: pwsh
+        run: |
+          $env:TOPTICK_TEST_FFMPEG = (Resolve-Path 'ffmpeg-*/bin/ffmpeg.exe').Path
+          $env:TOPTICK_FFPROBE = (Resolve-Path 'ffmpeg-*/bin/ffprobe.exe').Path
+          $env:TOPTICK_DISPOSABLE_QA = '1'
+          $env:TOPTICK_REPEAT_INSTALL = '1'
+          node verify.cjs packages
+          if ($LASTEXITCODE -ne 0) { throw 'Windows verification failed' }

@@ -279,3 +279,56 @@ test('stale catalogues cannot displace a newer import and bundled builds never a
   assert.equal(legacy['EURUSD-60'].rows, 5)
   assert.equal(calls, 0)
 })
+
+test('Restored and personal markets coexist without silently changing a saved source', async (t) => {
+  await setup(t)
+  const feed = {
+    first: start,
+    cursor: start,
+    rows: 1,
+    days: { [start / day]: [start, start, 1] },
+    finished: true,
+  }
+  const replayArchive = {
+    'MNQ-1': feed,
+    'MES-1': feed,
+    'EURGBP-60': { ...feed, recoveryOnly: true },
+  }
+  window.webkit.messageHandlers.history.postMessage = () =>
+    JSON.stringify({ personalHistory: true, replayArchive })
+  let personal = false
+  const index = await catalogue(() => {
+    personal = true
+  })
+  assert.equal(personal, true)
+  assert.equal(index['EURGBP-60'].recoveryOnly, true)
+  assert.equal(available(index, 'pair-1').size, 1)
+  assert.equal(available(index, 'pair-lse-1').size, 0)
+  await assert.rejects(importPersonalMarket(index, 'EURGBP', [file(fx(start))]), /restored/)
+  await importPersonalMarket(index, 'EURUSD', [file(fx(start))])
+  assert.equal((await catalogue())['EURUSD-60'].rows, 1)
+  replayArchive['NQ-1'] = feed
+  await assert.rejects(catalogue(), /ReplayArchive/)
+  delete replayArchive['NQ-1']
+  replayArchive['EURUSD-60'] = feed
+  await assert.rejects(catalogue(), /ReplayArchive/)
+})
+
+test('a damaged CSV index reserves its symbol even with matching dates in ReplayArchive', async (t) => {
+  const { index, path } = await setup(t)
+  await importPersonalMarket(index, 'EURUSD', [file(fx(start))])
+  const fileName = join(path('EURUSD'), 'index.json')
+  const feed = { first: start, cursor: start, rows: 1, days: { [start / day]: [start, start, 1] } }
+  const replayArchive = { 'EURUSD-60': feed, 'MNQ-1': feed, 'MES-1': feed }
+  window.webkit.messageHandlers.history.postMessage = () =>
+    JSON.stringify({ personalHistory: true, replayArchive })
+  for (const damaged of ['', '{', '{}']) {
+    writeFileSync(fileName, damaged)
+    const result = await catalogue()
+    assert.equal(result['EURUSD-60'], undefined)
+    assert.equal(available(result, 'EURUSD-60').size, 0)
+    assert.match(personalMarketError('EURUSD'), /Could not open/)
+    assert.equal(available(result, 'pair-1').size, 1)
+    assert.equal(readFileSync(fileName, 'utf8'), damaged)
+  }
+})

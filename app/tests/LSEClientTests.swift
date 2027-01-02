@@ -85,11 +85,11 @@ private final class Mock: URLProtocol, @unchecked Sendable {
     check(url.path == "/v3/" + reply.endpoint, "endpoint or request order")
     var expected = ["market": "futures", "symbol": "NASDAQ100", "data": "candles", "timeframe": "tick",
       "adjusted": "0", "format": "csv"]
-    if reply.endpoint != "preview" {
+    if reply.endpoint == "usage" { expected = [:] } else if reply.endpoint != "preview" {
       expected["from"] = "2026-10-21T13:34:17Z"
       expected["to"] = "2026-10-21T13:35:17Z"
     }
-    let query = URLComponents(url: url, resolvingAgainstBaseURL: false)!.queryItems!
+    let query = URLComponents(url: url, resolvingAgainstBaseURL: false)!.queryItems ?? []
     check(query.count == expected.count, "unexpected parameters")
     for item in query {
       check(expected.removeValue(forKey: item.name) == item.value, "wrong or duplicate parameter")
@@ -129,6 +129,10 @@ struct LSEClientTests {
     check(!"\(client) \(String(reflecting: client)) \(description)".contains(testKey), "key in diagnostic")
 
     timestamps()
+    try await given([Reply("usage", #"{"markets":["futures"]}"#)]).checkFutures()
+    await expect(.access, [Reply("usage", #"{"markets":["forex"]}"#)])
+    await expect(.key, [Reply("usage", "{}", status: 401)])
+    await expect(.invalid, [Reply("usage", "{}")])
     try await previews()
     try await downloads()
     await failures()
@@ -145,7 +149,9 @@ struct LSEClientTests {
     line: Int = #line) async {
     let client = given(replies, key: key)
     do {
-      if let first = replies.first, first.endpoint != "preview" {
+      if replies.first?.endpoint == "usage" {
+        try await client.checkFutures()
+      } else if let first = replies.first, first.endpoint != "preview" {
         _ = try await client.ticks(from: start, to: end)
       } else {
         _ = try await client.latest()

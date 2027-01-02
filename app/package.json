@@ -1,6 +1,6 @@
 {
   "name": "toptick",
-  "version": "3.2.44",
+  "version": "3.2.46",
   "type": "module",
   "private": true,
   "scripts": {

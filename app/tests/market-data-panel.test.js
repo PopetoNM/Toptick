@@ -113,6 +113,12 @@ test('a connected account alone never reports a ready replay', async () => {
   for (const [ticks, label] of [
     [{ connected: false }, 'Optional'],
     [{ connected: true }, 'Connected'],
+    [
+      { connected: true, keySaved: true, status: 'Connected to London Strategic Edge.' },
+      'Connected',
+    ],
+    [{ connected: true, keySaved: true, tickIssue: true }, 'Local trades unavailable'],
+    [{ connected: true, tickIssue: true, status: 'LSE rejected the key.' }, 'Key rejected'],
     [{ ...trades, connected: false, status: '' }, 'Offline only'],
     [{ ...trades, status: 'LSE rejected the key.' }, 'Key rejected'],
     [{ ...trades, status: 'LSE limit reached.' }, 'On hold'],
