@@ -191,10 +191,17 @@ try {
     assert.match(report, /(?:#|ℹ) skipped 0/)
     console.log(report)
     console.log('PASS measured Windows Media Foundation matrix')
-    const copied = join(tmp, 'uninstall.exe')
-    fs.copyFileSync(join(installed, 'Uninstall.exe'), copied)
-    exec(copied, ['/S', '_?=' + installed])
+    // NSIS starts a temporary uninstaller so it can also remove its own file.
+    // Wait for that process to finish, including the last shortcut and directory.
+    exec(join(installed, 'Uninstall.exe'), ['/S'])
+    const link = join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Toptick Personal.lnk')
+    const deadline = Date.now() + 60000
+    while ((fs.existsSync(dir) || fs.existsSync(link)) && Date.now() < deadline)
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250)
     assert(!fs.existsSync(executable(installed)))
+    assert(!fs.existsSync(link))
+    assert(!fs.existsSync(executable(join(dir, 'Previous'))))
+    assert(!fs.existsSync(dir), 'Installation folder still present')
     assert.equal(fs.readFileSync(marker, 'utf8'), 'keep')
     console.log('PASS Setup, Update, Portable and uninstall preserved the profile marker')
   } else console.log('PASS inspection only. No Windows execution.')
