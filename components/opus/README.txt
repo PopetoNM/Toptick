@@ -1,4 +1,4 @@
-Toptick 3.2.46 for Windows x64  |  Playback source supplement
+Toptick 3.2.47 for Windows x64  |  Playback source supplement
 
 Keep this file beside the Toptick application source and Windows downloads.
 The separate FFmpeg playback DLL links Chromium's copy of Opus. The

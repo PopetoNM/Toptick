@@ -76,6 +76,27 @@ VIAddVersionKey "LegalCopyright" "Toptick"
   IfFileExists "$INSTDIR\${slot}\resources\catalog\Markets.asar" 0 ${onFailure}
 !macroend
 
+; An app process can be gone while Windows still holds its directory.
+; Retry the directory rename, never copy files into the live installation.
+; $4 is scratch space. A failed operation must take its own recovery path.
+!macro MoveSlot from to onFailure
+  StrCpy $4 61
+  ${Do}
+    ClearErrors
+    Rename "$INSTDIR\${from}" "${to}"
+    ${IfNot} ${Errors}
+      ${ExitDo}
+    ${EndIf}
+    ; Pending deletion can finish between checking Previous and renaming it.
+    !if "${from}" == "Previous"
+      IfFileExists "$INSTDIR\Previous\*.*" 0 ${onFailure}
+    !endif
+    IntOp $4 $4 - 1
+    IntCmp $4 0 ${onFailure}
+    Sleep 250
+  ${Loop}
+!macroend
+
 Function .onInit
   !insertmacro LockSetup
   ${IfNot} ${RunningX64}
@@ -95,22 +116,19 @@ Section "Toptick"
   SetShellVarContext current
   SetRegView 64
   SetOutPath "$INSTDIR"
+  StrCpy $6 110
   ; Preserve a partial app slot without deleting unknown files. A complete
   ; Previous can then be restored before staging the verified payload.
   IfFileExists "$INSTDIR\Current\Toptick.exe" currentReady
   IfFileExists "$INSTDIR\Current\*.*" 0 restorePrevious
   GetTempFileName $5 "$INSTDIR"
   Delete "$5"
-  ClearErrors
-  Rename "$INSTDIR\Current" "$5.incomplete"
-  IfErrors locked
+  !insertmacro MoveSlot Current "$5.incomplete" locked
 restorePrevious:
   ; Recover the committed version after a power loss between the two renames.
   IfFileExists "$INSTDIR\Current\Toptick.exe" currentReady
   IfFileExists "$INSTDIR\Previous\Toptick.exe" 0 currentReady
-  ClearErrors
-  Rename "$INSTDIR\Previous" "$INSTDIR\Current"
-  IfErrors locked
+  !insertmacro MoveSlot Previous "$INSTDIR\Current" locked
 currentReady:
   IfFileExists "$INSTDIR\Current\Toptick.exe" 0 unpack
   StrCpy $4 100
@@ -132,9 +150,7 @@ unpack:
   IfFileExists "$INSTDIR\Incoming\*.*" 0 stage
   GetTempFileName $5 "$INSTDIR"
   Delete "$5"
-  ClearErrors
-  Rename "$INSTDIR\Incoming" "$5.incomplete"
-  IfErrors locked
+  !insertmacro MoveSlot Incoming "$5.incomplete" locked
 stage:
   ; Extract in isolation. Never modify a running or partially updated copy.
   SetOverwrite on
@@ -147,37 +163,50 @@ stage:
   !insertmacro Payload
   SetOutPath "$INSTDIR"
   ClearErrors
+  StrCpy $6 111
   !insertmacro CheckApp Incoming locked
   WriteUninstaller "$INSTDIR\Incoming\Uninstall.exe"
   IfErrors locked
   IfFileExists "$INSTDIR\Current\Toptick.exe" 0 commit
+  StrCpy $6 112
+  ; Never retire the fallback on the strength of the executable alone.
+  !insertmacro CheckApp Current preserveDamaged
   !insertmacro RemovePayload Previous
   IfFileExists "$INSTDIR\Previous\*.*" 0 backupCurrent
   GetTempFileName $5 "$INSTDIR"
   Delete "$5"
-  ClearErrors
-  Rename "$INSTDIR\Previous" "$5.incomplete"
-  IfErrors locked
+  !insertmacro MoveSlot Previous "$5.incomplete" checkPrevious
+  Goto backupCurrent
+checkPrevious:
+  IfFileExists "$INSTDIR\Previous\*.*" discardStage
 backupCurrent:
-  ClearErrors
-  Rename "$INSTDIR\Current" "$INSTDIR\Previous"
-  IfErrors locked
+  StrCpy $6 113
+  !insertmacro MoveSlot Current "$INSTDIR\Previous" discardStage
+  Goto commit
+preserveDamaged:
+  ; Keep both the incomplete installation and any older fallback. If this
+  ; move fails, retain the intact Incoming tree for manual recovery too.
+  StrCpy $6 113
+  GetTempFileName $5 "$INSTDIR"
+  Delete "$5"
+  !insertmacro MoveSlot Current "$5.incomplete" locked
 commit:
-  StrCpy $4 10
-tryCommit:
-  ClearErrors
-  Rename "$INSTDIR\Incoming" "$INSTDIR\Current"
-  IfErrors 0 checkCommit
-  IntOp $4 $4 - 1
-  IntCmp $4 0 rollback
-  Sleep 250
-  Goto tryCommit
-checkCommit:
+  StrCpy $6 114
+  !insertmacro MoveSlot Incoming "$INSTDIR\Current" rollback
+  StrCpy $6 115
   !insertmacro CheckApp Current undoCommit
   SetOutPath "$INSTDIR\Current"
+  StrCpy $6 116
+  StrCpy $4 21
+retryShortcut:
   ClearErrors
   CreateShortcut "$SMPROGRAMS\Toptick Personal.lnk" "$INSTDIR\Current\Toptick.exe"
-  IfErrors undoCommit
+  IfErrors 0 shortcutReady
+  IntOp $4 $4 - 1
+  IntCmp $4 0 undoCommit
+  Sleep 250
+  Goto retryShortcut
+shortcutReady:
   ; Refresh only an existing desktop shortcut. A tracked link can otherwise
   ; follow the old file to Previous, which will be retired on the next swap.
   IfFileExists "$DESKTOP\Toptick Personal.lnk" 0 +2
@@ -195,21 +224,16 @@ checkCommit:
   Goto done
 undoCommit:
   SetOutPath "$INSTDIR"
-  ClearErrors
-  Rename "$INSTDIR\Current" "$INSTDIR\Incoming"
-  IfErrors locked
+  !insertmacro MoveSlot Current "$INSTDIR\Incoming" locked
 rollback:
   IfFileExists "$INSTDIR\Previous\Toptick.exe" 0 locked
-  StrCpy $4 20
-retryRestore:
-  ClearErrors
-  Rename "$INSTDIR\Previous" "$INSTDIR\Current"
-  IfErrors 0 locked
-  IntOp $4 $4 - 1
-  IntCmp $4 0 locked
-  Sleep 250
-  Goto retryRestore
+  !insertmacro MoveSlot Previous "$INSTDIR\Current" locked
+discardStage:
+  ; Only discard our new staging files with a live copy in place.
+  !insertmacro CheckApp Current locked
+  !insertmacro RemovePayload Incoming
 locked:
+  SetErrorLevel $6
   MessageBox MB_ICONSTOP "TT-105 · Unable to install Toptick. Close Toptick and try again." /SD IDOK
   Abort
 done:

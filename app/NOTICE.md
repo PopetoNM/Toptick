@@ -1,4 +1,4 @@
-# Toptick 3.2.46
+# Toptick 3.2.47
 
 Independent desktop futures replay simulator by Plamen, developed with AI assistance.
 Toptick is unaffiliated with TopTick.io and TopTick.com. No exchange, prop firm,
@@ -80,3 +80,6 @@ contains no market history.
 
 2 January 2027 · Version 3.2.46 protects saved price sources when a local index
 is unreadable. A damaged NQ tick index no longer blocks MNQ and MES reconnects.
+
+2 January 2027 · Version 3.2.47 retries brief Windows installation folder locks
+during upgrades and repairs. All editions include the updated installer source.

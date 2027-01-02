@@ -10,7 +10,7 @@ const root = resolve(process.argv[2])
 assert([undefined, '--inspect', '--preflight'].includes(process.argv[3]), 'Unknown test mode')
 const inspect = Boolean(process.argv[3])
 const windows = process.platform === 'win32'
-const prefix = 'Toptick-3.2.46-preview.1-'
+const prefix = 'Toptick-3.2.47-preview.1-'
 const expected = require('./expected.json')
 function hash(path) {
   const fd = fs.openSync(path, 'r')
@@ -41,7 +41,7 @@ function prepareMediaTests(dir, tmp) {
   const source = join(tmp, 'source')
   fs.mkdirSync(source)
   exec(tar, ['-xf', join(dir, 'resources', 'app', 'Toptick-source.zip'), '-C', source])
-  const tree = join(source, 'Toptick-3.2.46')
+  const tree = join(source, 'Toptick-3.2.47')
   // The stereo fixtures import trade-reel.js, which also loads chart dependencies.
   const npm = windows
     ? [join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js')]
@@ -165,13 +165,80 @@ try {
     fs.mkdirSync(dirname(marker), { recursive: true })
     fs.writeFileSync(marker, 'keep', { flag: 'wx' })
     // Upgrade an actual previous installation before checking a same-version reinstall.
-    const previous = join(root, 'Toptick-3.2.44-preview.1-Setup-x64.exe')
-    assert.equal(hash(previous), '96a6d33d472d0538159a640e84f49b5c23443531f24fea18ba9a1e76cf360375')
+    const previous = join(root, 'Toptick-3.2.46-preview.1-Setup-x64.exe')
+    assert.equal(hash(previous), '9057639cde2cf5006f5fc36ce4e075a9910a33ebb6606be8c0403f395f951391')
     exec(previous, ['/S'])
     launch(installed)
     assert.equal(fs.readFileSync(marker, 'utf8'), 'keep')
     // Try a repair immediately after the app closes. Check for the installed
     // app and the profile even on an installer error, then fail that run.
+    // Hold the installed directory open without FILE_SHARE_DELETE. This
+    // models a transient Windows lock even after every app process has exited.
+    function verifyBriefLock(file) {
+      const command = String.raw`
+        $ErrorActionPreference = 'Stop'
+        Add-Type -TypeDefinition @'
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+public static class DirectoryLock {
+  [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+  public static extern SafeFileHandle CreateFile(
+    string path, uint access, uint share, System.IntPtr security,
+    uint mode, uint flags, System.IntPtr template);
+}
+'@
+        $current = $env:TT_QA_CURRENT
+        $root = Split-Path -Parent $current
+        $incoming = Join-Path $root 'Incoming\Uninstall.exe'
+        $previous = Join-Path $root 'Previous'
+        $app = Join-Path $current 'Toptick.exe'
+        $persistent = $env:TT_QA_LOCK -eq 'persistent'
+        if ((Test-Path -LiteralPath $incoming) -or ((Test-Path -LiteralPath $previous) -ne $persistent)) {
+          throw 'Unexpected installation layout before repair'
+        }
+        $handle = [DirectoryLock]::CreateFile($current, 2147483648, 3,
+          [IntPtr]::Zero, 3, 0x02000000, [IntPtr]::Zero)
+        if ($handle.IsInvalid) { throw 'Could not hold installation directory open' }
+        $p = $null
+        try {
+          $p = Start-Process -FilePath $env:TT_QA_SETUP -ArgumentList '/S' -PassThru
+          $null = $p.Handle
+          $until = [datetime]::UtcNow.AddSeconds(60)
+          while (!(Test-Path -LiteralPath $incoming) -or (Test-Path -LiteralPath $previous)) {
+            if ($p.HasExited) { throw "Setup exited before swap with $($p.ExitCode)" }
+            if ([datetime]::UtcNow -gt $until) { throw 'Setup did not reach the swap' }
+            Start-Sleep -Milliseconds 50
+          }
+          if ($persistent) {
+            if (!$p.WaitForExit(45000)) { throw 'Setup did not bound the retry time' }
+            if ($p.ExitCode -ne 113) { throw "Unexpected backup result $($p.ExitCode)" }
+          } else {
+            Start-Sleep -Milliseconds 1200
+            if ($p.HasExited) { throw "Setup exited with $($p.ExitCode) during brief lock" }
+          }
+          if (!(Test-Path -LiteralPath $app)) { throw 'Lost current installation' }
+        } finally {
+          $handle.Dispose()
+          if ($null -ne $p -and !$p.WaitForExit(45000)) {
+            throw 'Setup stalled after release of directory lock'
+          }
+        }
+        if (!$persistent -and $p.ExitCode -ne 0) { throw "Setup repair failed with $($p.ExitCode)" }
+      `
+      for (const lock of ['persistent', 'brief']) {
+        exec('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', command], {
+          env: { ...process.env, TT_QA_CURRENT: installed, TT_QA_SETUP: file, TT_QA_LOCK: lock },
+        })
+        assert.equal(fs.readFileSync(marker, 'utf8'), 'keep')
+        assert.equal(fs.existsSync(join(dir, 'Incoming')), false)
+        if (lock === 'persistent') {
+          verifyStage(installed, true)
+          console.log('PASS repair timed out safely on a persistent lock with the profile intact')
+        }
+      }
+      assert(fs.existsSync(join(dir, 'Previous', 'Toptick.exe')))
+      console.log('PASS repair waited for a directory lock and preserved the profile and fallback')
+    }
     const sequence = [names[1], names[0], names[1]]
     if (process.env.TOPTICK_REPEAT_INSTALL === '1') {
       for (let i = 0; i < 3; i++) sequence.push(names[0], names[1])
@@ -179,7 +246,8 @@ try {
     for (const [i, name] of sequence.entries()) {
       console.log('Installing', i + 1, name)
       try {
-        exec(join(root, name), ['/S'])
+        if (i === 1) verifyBriefLock(join(root, name))
+        else exec(join(root, name), ['/S'])
       } catch (error) {
         console.log(
           'Profile preserved',
@@ -229,7 +297,7 @@ try {
       launch(installed)
       assert.equal(fs.readFileSync(marker, 'utf8'), 'keep')
     }
-    console.log('PASS 3.2.44 to 3.2.46, repeated launches and reinstall. Testing Media Foundation')
+    console.log('PASS 3.2.46 to 3.2.47, repeated launches and reinstall. Testing Media Foundation')
     const report = exec(
       process.execPath,
       ['--test', '--test-concurrency=1', require('./inspect-video.cjs')(tree)],
