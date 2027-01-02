@@ -57,6 +57,7 @@ import {
   byQuote,
   duration,
   fees,
+  hasEntryTime,
   orderedTrades,
   performanceStats,
   quantity,
@@ -637,11 +638,11 @@ function ledger(trades, page, selectedDay) {
           (t) => `<tr>
         <td><b>${esc(t.symbol)}</b> ${side(t)} ${esc(quantity(t))}
           <small title="${esc(t.session)}">${esc(t.session)}</small></td>
-        <td title="Entry · ${timestamp(t.start, t.symbol)}">${stamp(t.end)}<small>${clock(t.end)} ${sourceZone(t.symbol)} · ${duration(t)}</small></td>
-        <td>${formatPrice(t.symbol, t.entry)} → ${formatPrice(t.symbol, t.exit)}<small>${reason(t)}</small></td>
-        <td data-label="Fees">${t.hidePL ? masked : cashLabel(t.symbol, fees(t))}</td>
+        <td title="${hasEntryTime(t) ? 'Entry · ' + timestamp(t.start, t.symbol) : 'Entry time unavailable'}">${stamp(t.end)}<small>${clock(t.end)} ${sourceZone(t.symbol)} · ${duration(t)}</small></td>
+        <td>${Number.isFinite(t.entry) ? formatPrice(t.symbol, t.entry) : '—'} → ${Number.isFinite(t.exit) ? formatPrice(t.symbol, t.exit) : '—'}<small>${reason(t)}</small></td>
+        <td data-label="Fees">${t.hidePL ? masked : Number.isFinite(t.gross) ? cashLabel(t.symbol, fees(t)) : '—'}</td>
         <td data-label="Net P&amp;L"><b>${t.hidePL ? masked : netLabel(t.net, t.symbol)}</b></td>
-        <td>${button('Journal', icon(FilePenLine), 'ses-square', 'Trade notes for #' + (t.tradeIndex + 1) + ' · ' + t.session, `data-index="${t.index}" data-trade="${t.tradeIndex}"`)}${review(t)}</td>
+        <td>${hasEntryTime(t) ? button('Journal', icon(FilePenLine), 'ses-square', 'Trade notes for #' + (t.tradeIndex + 1) + ' · ' + t.session, `data-index="${t.index}" data-trade="${t.tradeIndex}"`) + review(t) : '<small>Entry time unavailable</small>'}</td>
       </tr>`,
         )
         .join('')}</tbody>
@@ -818,10 +819,6 @@ export function showSessions({
     const incomplete = []
     const trades = orderedTrades(items, selected, incomplete)
     if (page === 'Analytics') trades.push(...incomplete)
-    if (page === 'Journal') {
-      syncPlans(item)
-      return journal(item, trades, db.dashboard?.autoJournal === true, journalMode, look, query)
-    }
     if (page === 'Analytics' && privateResults(trades))
       return empty(
         pages.Analytics,
@@ -829,14 +826,27 @@ export function showSessions({
         'Select a session with visible results or turn on Show P&L in the replay.',
       )
     if (page === 'Analytics') return analytics(trades)
-    if (page === 'Trades') return ledger(trades, pageNumber, selectedDay)
+    const exits = trades.filter(completeExit)
+    if (page === 'Journal') {
+      syncPlans(item)
+      const entries = exits.filter(hasEntryTime)
+      const skipped = exits.length - entries.length
+      const notice = skipped
+        ? `<p class="ses-caption">View ${count(skipped, 'trade')} without a valid entry time in Trades.</p>`
+        : ''
+      return (
+        notice +
+        journal(item, entries, db.dashboard?.autoJournal === true, journalMode, look, query)
+      )
+    }
+    if (page === 'Trades') return ledger(exits, pageNumber, selectedDay)
     const fallback = item ?? items[current] ?? items[0]
     // At 18:00 ET the latest futures trading day may be ahead of a later FX exit.
-    const last = trades.reduce((last, t) => Math.max(last, t.tradingDay), -Infinity)
-    return trades.length || fallback.at != null
+    const last = exits.reduce((last, t) => Math.max(last, t.tradingDay), -Infinity)
+    return exits.length || fallback.at != null
       ? calendar(
-          trades,
-          trades.length ? last : day(fallback.at, fallback.active),
+          exits,
+          exits.length ? last : day(fallback.at, fallback.active),
           offset,
           prefs.monday,
         )

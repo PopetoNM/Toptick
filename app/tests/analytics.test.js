@@ -184,6 +184,26 @@ test('older, incomplete and one-exit sessions give useful fallback text without 
   assert.doesNotMatch(ui.html(), /Best day|Worst day|NaN|undefined|Infinity|an-bins/)
 })
 
+test('day drill-down keeps legacy net results and original review indices without inventing timestamps or fees', (t) => {
+  const legacy = [undefined, null, NaN, at + 61].map((start) =>
+    exit(10, at, { start, gross: undefined }),
+  )
+  const item = session([...legacy, exit(-4, at + 86400)])
+  const ui = dashboard(t, [item])
+  const day = ui.html().match(/data-session="day" data-day="(\d+)"/)[1]
+  ui.click('day', { day })
+  assert.match(ui.html(), /4 closed · .*\$40\.00/)
+  assert.match(ui.html(), /Entry time unavailable/)
+  assert.match(ui.html(), /Duration unavailable/)
+  assert.equal(ui.html().match(/data-label="Fees">—/g)?.length, 4)
+  assert.doesNotMatch(ui.html(), /NaN|undefined|Invalid time|data-session="reflect"/)
+  ui.click('Journal')
+  assert.match(ui.html(), /4 trades without a valid entry time/)
+  assert.match(ui.html(), /data-preview="4"/)
+  assert.doesNotMatch(ui.html(), /data-preview="[0-3]"|NaN|undefined|Invalid time/)
+  assert.equal(item.account.trades.length, 5)
+})
+
 test('tied days do not invent a best or worst date, and unusable results do not produce charts', (t) => {
   const ties = session([exit(0), exit(0, at + 86400)])
   const broken = session([

@@ -25,6 +25,7 @@ import { formatVolume, liveMarkup } from './flow-chart.js'
 import { profileMarkup } from './profile-ui.js'
 import { measureSpan, measureLines } from './measure.js'
 import { readableColor } from './contrast.js'
+import { barInk } from './chart-templates.js'
 import {
   drawingPaint as appearance,
   labelPoint,
@@ -655,7 +656,6 @@ export function mount(root, symbol, api) {
           },
         }
       }
-    const colors = { upColor: palette.up, downColor: palette.down }
     if (style === 'area')
       main = chart.addSeries(AreaSeries, {
         ...common,
@@ -667,11 +667,11 @@ export function mount(root, symbol, api) {
     else if (style === 'line')
       main = chart.addSeries(LineSeries, { ...common, color: palette.accent, lineWidth: 2 })
     else if (style === 'bars')
-      main = chart.addSeries(BarSeries, { ...common, ...colors, thinBars: false })
+      main = chart.addSeries(BarSeries, { ...common, ...barColors(), thinBars: false })
     else
       main = chart.addSeries(CandlestickSeries, {
         ...common,
-        ...colors,
+        downColor: palette.down,
         wickUpColor: palette.wickUp,
         wickDownColor: palette.wickDown,
         upColor: style === 'hollow' ? palette.bg : palette.up,
@@ -715,6 +715,7 @@ export function mount(root, symbol, api) {
         topColor: palette.accent + '55',
         bottomColor: palette.accent + '05',
       })
+    else if (style === 'bars') Object.assign(options, barColors())
     else
       Object.assign(options, {
         upColor: style === 'hollow' ? palette.bg : palette.up,
@@ -770,11 +771,11 @@ export function mount(root, symbol, api) {
     position: positionLegend,
     destroy: destroyLegend,
   } = mountStudyLegend(studies, symbol, api, pine, indicators)
+  function barColors() {
+    return { upColor: barInk(palette, true), downColor: barInk(palette, false) }
+  }
   function tint(b) {
-    const up = b.close >= b.open
-    const body = up ? palette.up : palette.down
-    const border = up ? palette.borderUp : palette.borderDown
-    return lineInk(body.toLowerCase() === palette.bg.toLowerCase() ? border : body)
+    return barInk(palette, b.close >= b.open)
   }
   function paintBadge(b) {
     const color = tint(b)

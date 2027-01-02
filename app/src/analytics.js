@@ -2,9 +2,8 @@ import { round } from './engine.js'
 import { tradeSession } from './journal-context.js'
 import { cashLabel, market, marketSymbols, pointValue } from './markets.js'
 import { escapeHtml as esc } from './markup.js'
+import { hasEntryTime, validTime } from './session-insights.js'
 
-// Allow room for the exchange date rollover inside the JS Date range.
-const validTime = (time) => Number.isSafeInteger(time) && time >= 0 && time < 8.64e12 - 86400
 export const completeExit = (t) =>
   marketSymbols.includes(t.symbol) && Number.isFinite(t.net) && validTime(t.end)
 
@@ -73,7 +72,7 @@ export function executionStats(trades) {
     total = 0
 
   for (const t of trades) {
-    const start = validTime(t.start) && t.start <= t.end ? tradeSession(t) : null
+    const start = hasEntryTime(t) ? tradeSession(t) : null
     const date = start && new Date(start.local * 1000)
     record(session, start?.name ?? 'Unknown', t)
     record(hour, start ? start.time.slice(0, 2) + ':00' : 'Unknown', t)

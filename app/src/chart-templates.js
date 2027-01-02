@@ -41,6 +41,14 @@ export const night = {
 export const themeKey = (s) => (s.dark ? 'nightColors' : 'dayColors')
 export const paletteFor = (s) => ({ ...(s.dark ? night : light), ...s[themeKey(s)] })
 
+// OHLC bars have no outline. Reuse the outline of hollow candles for their stroke.
+export function barInk(palette, up) {
+  const body = up ? palette.up : palette.down
+  const border = up ? palette.borderUp : palette.borderDown
+  const hollow = String(body).toLowerCase() === String(palette.bg).toLowerCase()
+  return readableColor(hollow ? border : body, palette.bg, 3)
+}
+
 // These are the colors exposed by Chart Settings. Keep the semantic P&L
 // colors and any future, unrelated palette fields out of chart presets.
 export const chartColors = [

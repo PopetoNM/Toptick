@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   activeChartTemplate,
+  barInk,
   applyChartTemplate,
   chartColors,
   chartTemplates,
@@ -57,6 +58,20 @@ test('chart text and lines remain legible on every canvas, including hollow cand
     if (!style.borders) for (const key of ['up', 'down']) visible(key, 3)
     assert.notEqual(style.grid, style.bg)
   }
+})
+
+test('OHLC strokes contrast without changing the preset or filling hollow candles', () => {
+  for (const { title, style } of chartTemplates) {
+    const before = { ...style }
+    for (const up of [true, false]) {
+      const color = barInk(style, up)
+      assert.ok(contrast(color, style.bg) >= 3, title)
+      if (style[up ? 'up' : 'down'] === style.bg)
+        assert.equal(color, style[up ? 'borderUp' : 'borderDown'], title)
+    }
+    assert.deepEqual(style, before)
+  }
+  assert.equal(barInk({ bg: '#ffffff', up: '#FFFFFF', borderUp: '#333333' }, true), '#333333')
 })
 
 test('Plamen and Toptick Night match the built-in day and night defaults', () => {
