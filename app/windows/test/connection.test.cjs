@@ -1,6 +1,6 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
-const { mkdtempSync, readFileSync, rmSync, readdirSync } = require('node:fs')
+const { writeFileSync, mkdtempSync, readFileSync, rmSync, readdirSync } = require('node:fs')
 const { join } = require('node:path')
 const { tmpdir } = require('node:os')
 const { vault, ticks } = require('../ticks.cjs')
@@ -78,7 +78,7 @@ test('invalid, cancelled and rejected replacements keep the working connection',
   const invoke = (changes) => ticks({ ...config, ...changes })({ action: 'connect' })
   assert.equal(await invoke({ prompt: async () => null }), null)
   const invalid = await invoke({ prompt: async () => 'invalid', source: () => assert.fail() })
-  assert.match(JSON.parse(invalid).status, /rejected/)
+  assert.match(JSON.parse(invalid).status, /key format/)
   const rejected = await invoke({
     prompt: async () => candidate + '2',
     source: () => ({
@@ -139,4 +139,57 @@ test('only one update can write while the chart can still read committed days', 
   assert.equal(await run({ action: 'bars', days: [20802] }), 'data')
   pause.resolve()
   assert.equal(JSON.parse(await pending).ticks, 2160)
+})
+
+test('Local key problems are distinct from a rejection and never replace the saved key', async (t) => {
+  const { config, credentials } = setup(t)
+  await credentials.save(candidate)
+  const invoke = ticks({
+    ...config,
+    prompt: async () => 'different_personal_format',
+    source: () => ({
+      checkFutures: async () => {
+        throw new LSEError('key')
+      },
+    }),
+  })
+  const failed = JSON.parse(await invoke({ action: 'microConnect' }))
+  assert.equal(failed.connected, true)
+  assert.ok(!failed.keySaved)
+  assert.match(failed.status, /rejected/)
+  assert.equal(await credentials.load(), candidate)
+  const locked = ticks({
+    ...config,
+    credentials: {
+      load: async () => {
+        throw Error()
+      },
+    },
+  })
+  assert.deepEqual(JSON.parse(await locked({ action: 'microFetch' })), { issue: 'locked' })
+})
+
+test('micro reconnect works independently of a damaged tick index across restarts', async (t) => {
+  const { config, root, credentials, requests } = setup(t)
+  await seedTicks(root)
+  const index = join(root, 'Weekly', 'LSE-NASDAQ100', 'index-v1.json')
+  writeFileSync(index, '{')
+  config.source = () => ({ checkFutures: async () => {} })
+  const run = ticks(config)
+  const result = JSON.parse(await run({ action: 'microConnect' }))
+  assert.equal(result.keySaved, true)
+  assert.equal(await credentials.load(), candidate)
+  assert.match(result.status, /Connected/)
+  for (const action of ['load', 'auto', 'check']) {
+    const reply = JSON.parse(await ticks(config)({ action }))
+    assert.equal(reply.tickIssue, true)
+    assert.equal(reply.entry, undefined)
+    assert.equal(reply.next, now + 3600)
+    assert.equal(reply.connected, true)
+  }
+  assert.equal(requests.length, 0)
+  await run({ action: 'microFetch', symbol: 'MNQ', week: 20793 })
+  assert.equal(requests[0].action, 'microFetch')
+  assert.equal(requests[0].key, candidate)
+  assert.equal(readFileSync(index, 'utf8'), '{')
 })

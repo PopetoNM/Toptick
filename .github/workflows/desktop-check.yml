@@ -11,10 +11,10 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $url = 'https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.44-preview.1'
+          $url = 'https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.46-preview.1'
           New-Item -ItemType Directory -Path packages | Out-Null
           foreach ($kind in 'Setup-x64.exe', 'Update-x64.exe', 'Portable-Windows-x64.zip') {
-            $name = "Toptick-3.2.44-preview.1-$kind"
+            $name = "Toptick-3.2.46-preview.1-$kind"
             $remote = if ($kind -eq 'Portable-Windows-x64.zip') { 'Toptick-Portable-Windows-x64.zip' } else { $name }
             curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 "$url/$remote" -o "packages/$name"
             if ($LASTEXITCODE -ne 0) { throw "Failed to fetch $remote" }
@@ -23,9 +23,9 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $previous = 'Toptick-3.2.43-preview.1-Setup-x64.exe'
-          curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 "https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.43-preview.1/$previous" -o "packages/$previous"
-          if ($LASTEXITCODE -ne 0 -or (Get-FileHash "packages/$previous").Hash -ne '822abff1b8dd2c3a4979c0b5d6a1f93f9f98b1dc004023c84815fbf4c166a327') { throw 'Unexpected previous installer' }
+          $previous = 'Toptick-3.2.44-preview.1-Setup-x64.exe'
+          curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 "https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.44-preview.1/$previous" -o "packages/$previous"
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash "packages/$previous").Hash -ne '96a6d33d472d0538159a640e84f49b5c23443531f24fea18ba9a1e76cf360375') { throw 'Unexpected previous installer' }
           foreach ($file in 'verify.cjs', 'expected.json', 'inspect-video.cjs') {
             curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 "https://raw.githubusercontent.com/PopetoNM/Toptick/$env:GITHUB_SHA/.github/desktop-check/$file" -o $file
             if ($LASTEXITCODE -ne 0) { throw "Failed to fetch $file" }

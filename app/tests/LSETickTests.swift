@@ -114,6 +114,13 @@ private func require(_ value: Bool, _ why: String) {
     try Data([1]).write(to:LSEDay.location(path,first,.tape))
     do { _ = try reloaded.read(.tape,days:[first]); fatalError("Corruption ignored") } catch LSECacheError.damaged {}
     require(true,"damaged pages rejected")
+    let broken = path.appendingPathComponent("index-v1.json")
+    let original = Data("{".utf8)
+    try original.write(to: broken)
+    let reply = reloaded.connectionSnapshot(now: date)
+    require(reply["tickIssue"] as? Bool == true && reply["entry"] == nil &&
+      reply["next"] as? Int == date + 3600, "connection survives damaged tick index")
+    require(try Data(contentsOf: broken) == original, "preserve damaged index for recovery")
     print("PASS")
   }
 }

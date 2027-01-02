@@ -6,7 +6,7 @@
     "component": {
       "type": "application",
       "name": "Toptick",
-      "version": "3.2.44",
+      "version": "3.2.46",
       "description": "Shared npm lock inventory, including build tools and platform variants, plus selected upstream source inputs. Excludes media, the optional separate Go launcher and the full Chromium and OS dependency graphs. See original notices for governing terms.",
       "licenses": [
         {

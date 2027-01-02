@@ -27,7 +27,7 @@ cp "$sparkle/LICENSE" "$app/Contents/Resources/Sparkle-LICENSE.txt"
 xcrun swiftc -target arm64-apple-macosx14.0 -parse-as-library -O \
   -F "$sparkle" -framework Sparkle -Xlinker -rpath -Xlinker '@executable_path/../Frameworks' \
   -o "$app/Contents/MacOS/MicroReplay" native/MacUpdates.swift \
-  native/App.swift native/TradeMovie.swift native/TradeFiles.swift native/TapeReader.swift native/PineRunner.swift \
+  native/App.swift native/TradeMovie.swift native/TradeFiles.swift native/TapeReader.swift native/ReplayArchive.swift native/PineRunner.swift \
   native/PersonalCalendar.swift native/WeeklyBridge.swift native/WeeklyData.swift native/LSEClient.swift native/LSETickPage.swift native/LSETickStore.swift native/LSEMicro.swift native/LSETickBridge.swift
 helper="$app/Contents/Helpers/PineWorker"
 mkdir -p "$app/Contents/Helpers"

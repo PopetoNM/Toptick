@@ -11,7 +11,7 @@ const {
 } = require('electron')
 const { readFile, writeFile } = require('node:fs/promises')
 const { join } = require('node:path')
-const { history, store } = require('./storage.cjs')
+const { history, store, ReplayArchiveError } = require('./storage.cjs')
 const { weekly } = require('./weekly.cjs')
 const { connection } = require('./connection.cjs')
 const { movie } = require('./movie.cjs')
@@ -30,17 +30,22 @@ const types = new Map(
 protocol.registerSchemesAsPrivileged([
   { scheme: 'toptick', privileges: { standard: true, secure: true, supportFetchAPI: true } },
 ])
-async function start({ studio, dir, qa = false, mediaTest }) {
+async function start({ studio, dir, profile = dir, qa = false, mediaTest }) {
   await app.whenReady()
+  const catalog = join(__dirname, '..', 'catalog')
   let files
   try {
-    files = history(join(__dirname, '..', 'catalog'), true)
+    files = history(catalog, true, join(profile, 'ReplayArchive'))
   } catch (error) {
-    if (!qa && (await require('./update-menu.cjs').repairHistory())) {
-      app.quit()
-      return
+    if (error instanceof ReplayArchiveError) {
+      files = async () => { throw error }
+    } else {
+      if (!qa && (await require('./update-menu.cjs').repairHistory())) {
+        app.quit()
+        return
+      }
+      throw error
     }
-    throw error
   }
   const sessions = store(dir),
     update = weekly(dir, { credentials: qa ? null : require('./ticks.cjs').vault(dir, require('electron').safeStorage) })
@@ -179,6 +184,7 @@ async function start({ studio, dir, qa = false, mediaTest }) {
       try {
         return await files(request)
       } catch (error) {
+        if (error instanceof ReplayArchiveError) throw error
         if (!qa && !libraryError && (error.code || /Corrupt index|Incomplete replay data|Invalid hourly data/.test(error.message))) {
           libraryError = true
           // Do not block the renderer's recovery UI on a possible repair.
@@ -281,7 +287,7 @@ function launch() {
       }
     })
     app.on('window-all-closed', () => app.quit())
-    start({ studio: join(__dirname, 'Studio'), dir: join(dir, 'Replays') }).catch((e) => {
+    start({ studio: join(__dirname, 'Studio'), profile: dir, dir: join(dir, 'Replays') }).catch((e) => {
       require('electron').dialog.showErrorBox('Toptick could not start', e.message)
       app.exit(1)
     })

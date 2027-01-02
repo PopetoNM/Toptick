@@ -81,7 +81,8 @@ export function microJobs(day, all) {
 
 const issues = {
   capacity: 'Keep at least 1.6 GB of disk space free, then resume.',
-  key: 'Reconnect your personal Global Markets key in Settings → Updates.',
+  key: 'LSE did not recognize this key. For a new key, wait a moment and resume, or choose Change key.',
+  locked: 'Could not unlock the saved key. Unlock your account or choose Change key.',
   access: 'London Strategic Edge denied access to this date or market. Check your plan.',
   invalid: 'The export could not be verified or saved. The previous weeks are unchanged.',
   unavailable: 'No export received. The provider may be offline or missing this week.',
@@ -319,8 +320,12 @@ export function showMicroHistory(service, updates, day, use, visible = () => tru
     const { options, complete, count, missing: gaps } = service.coverage(d)
     const id = options.find(visible)
     const same = plan && plan.day === d && all.checked === plan.all
-    q('.micro-connect').hidden = connected
-    q('[data-signup]').disabled = q('[data-connect]').disabled = connecting
+    q('.micro-connect strong').textContent = connected
+      ? 'Personal key saved'
+      : 'Connect a free Global Markets account'
+    q('.micro-connect p').hidden = q('[data-signup]').hidden = connected
+    q('[data-connect]').textContent = connected ? 'Change key' : 'Enter key'
+    q('[data-signup]').disabled = q('[data-connect]').disabled = connecting || busy
     q('.micro-connect span').textContent = connecting ? 'Connecting…' : status || ''
     q('.micro-choose strong').textContent = valid
       ? complete
@@ -357,13 +362,13 @@ export function showMicroHistory(service, updates, day, use, visible = () => tru
     q('.micro-save small').textContent =
       (plan ? done + ' of ' + total + ' saved · ' : '') +
       (missing ? missing + ' unavailable · ' : '') +
-      'Days saved   MNQ ' +
+      'LSE · Days saved   MNQ ' +
       count[0] +
       '   /   MES ' +
       count[1]
     q('[data-pause]').hidden = !plan
     q('[data-pause]').textContent = plan?.paused ? 'Resume' : 'Pause'
-    q('[data-pause]').disabled = !!plan?.paused && !connected
+    q('[data-pause]').disabled = !!plan?.paused && (!connected || connecting)
     q('[data-fetch]').hidden = !connected || !!same || (!all.checked && complete)
     q('[data-fetch]').disabled = !valid || busy || connecting || !!retry
     q('[data-fetch]').textContent = all.checked
@@ -395,8 +400,14 @@ export function showMicroHistory(service, updates, day, use, visible = () => tru
       demo()
     }
   q('[data-connect]').onclick = async () => {
-    await ticks.check('microConnect')
-    if (ticks.state().connected && updates.state().enabled) await updates.check('connected')
+    const saved = await ticks.check('microConnect')
+    if (!saved) return
+    if (
+      service.state().plan?.paused &&
+      [issues.locked, issues.key].includes(service.state().notice)
+    )
+      service.pause(false)
+    else if (updates.state().enabled) await updates.check('connected')
   }
   date.oninput = all.onchange = redraw
   q('[data-fetch]').onclick = () => service.start(picked(), all.checked)

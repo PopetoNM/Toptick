@@ -3,6 +3,7 @@ const { join } = require('node:path')
 const { randomUUID } = require('node:crypto')
 const { promisify } = require('node:util')
 const inflate = promisify(require('node:zlib').inflate)
+const read = promisify(fs.read)
 
 function atomicWrite(file, raw) {
   const part = file + '.' + randomUUID() + '.tmp'
@@ -224,15 +225,119 @@ function store(root) {
   }
 }
 
-function history(studio, packed = false) {
-  const archive = (name) => join(studio, packed ? name + '.asar' : name)
-  const micros = ['MNQ', 'MES']
-  const extra = ['EURUSD', 'GBPJPY', 'GBPUSD', 'USDJPY', 'AUDUSD', 'NZDUSD', 'EURGBP', 'BTCUSDT']
+const feedKeys = {
+  History: ['MNQ-60', 'MNQ-1', 'MES-60', 'MES-1'],
+  Markets: marketSymbols.map((s) => s + '-60'),
+}
+const hourLimit = 4 * 1024 * 1024
+class ReplayArchiveError extends Error {}
+
+// Only the two optional folders may be absent. lstat also excludes Windows
+// junctions. Recheck every component on each read, even after loading the index.
+function archiveDirectory(path) {
+  const stat = fs.lstatSync(path, { throwIfNoEntry: false })
+  if (stat && !stat.isDirectory()) throw Error('Invalid archive directory')
+  return !!stat
+}
+
+function openArchiveFile(root, parts, limit) {
+  let path = root
+  for (const part of parts) {
+    if (!archiveDirectory(path)) throw Error('Missing archive directory')
+    path = join(path, part)
+  }
+  const info = fs.lstatSync(path, { bigint: true })
+  if (!info.isFile() || !info.size || info.size > limit) throw Error('Invalid archive file')
+  const fd = fs.openSync(path, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0))
+  try {
+    // Pin the checked file and bound the read even if a copy is in progress.
+    const stat = fs.fstatSync(fd, { bigint: true })
+    if (!stat.isFile() || info.dev !== stat.dev || info.ino !== stat.ino || info.size !== stat.size)
+      throw Error('Archive file changed')
+    return { fd, data: Buffer.alloc(Number(stat.size)) }
+  } catch (error) {
+    fs.closeSync(fd)
+    throw error
+  }
+}
+
+async function archiveBytes(root, parts, limit) {
+  const { fd, data } = openArchiveFile(root, parts, limit)
+  try {
+    const { bytesRead } = await read(fd, data)
+    if (bytesRead !== data.length) throw Error('Incomplete archive file')
+    return data
+  } finally {
+    fs.closeSync(fd)
+  }
+}
+
+function archiveSeries(key, entry) {
+  if (!record(entry) || !record(entry.days)) throw Error('Invalid archive feed')
+  const step = key.endsWith('-1') ? 1 : 60
+  let first, cursor, rows = 0
+  for (const [day, bounds] of Object.entries(entry.days)) {
+    if (!Array.isArray(bounds) || bounds.length !== 3 || !bounds.every(Number.isSafeInteger))
+      throw Error('Invalid archive day')
+    const [a, b, count] = bounds
+    if (
+      +day < 17500 || +day > 22000 || a <= 0 || b > 2147483647 || b < a || a % step || b % step ||
+      String(Math.floor(a / 86400)) !== day || Math.floor(b / 86400) !== +day ||
+      count < 1 || count > (b - a) / step + 1 || (count === 1) !== (a === b)
+    ) throw Error('Invalid archive bounds')
+    first ??= a
+    cursor = b
+    rows += count
+  }
+  if (
+    !rows || entry.rows !== rows || entry.first !== first || entry.cursor !== cursor ||
+    (entry.finished !== undefined && entry.finished !== true)
+  ) throw Error('Invalid archive totals')
+  // Never let extra metadata impersonate an imported page, LSE or weekly feed.
+  // Older importers counted source batches rather than day files.
+  const series = { first, cursor, rows, days: entry.days }
+  if (entry.recoveryOnly === true) series.recoveryOnly = true
+  for (const field of ['files', 'finished', 'source', 'volume']) {
+    if (!Object.hasOwn(entry, field)) continue
+    if (['source', 'volume'].includes(field) && typeof entry[field] !== 'string')
+      throw Error('Invalid archive metadata')
+    series[field] = entry[field]
+  }
+  return series
+}
+
+function archiveIndex(root) {
   const index = {}
-  for (const [dir, keys] of [
-    ['History', micros.flatMap((s) => [s + '-60', s + '-1'])],
-    ['Markets', extra.map((s) => s + '-60')],
-  ]) {
+  try {
+    if (!archiveDirectory(root)) return
+    for (const [folder, keys] of Object.entries(feedKeys)) {
+      if (!archiveDirectory(join(root, folder))) continue
+      const { fd, data } = openArchiveFile(root, [folder, 'index.json'], indexLimit)
+      try {
+        if (fs.readSync(fd, data) !== data.length) throw Error('Incomplete archive index')
+      } finally {
+        fs.closeSync(fd)
+      }
+      const table = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(data))
+      if (!record(table)) throw Error('Invalid archive index')
+      for (const [key, entry] of Object.entries(table)) {
+        if (!keys.includes(key)) throw Error('Unknown archive feed')
+        index[key] = archiveSeries(key, entry)
+      }
+    }
+    if (Object.keys(index).length) return index
+  } catch (cause) {
+    throw new ReplayArchiveError(
+      'Could not load ReplayArchive. Check the folders and index files, then reopen Toptick. Your saved sessions are unchanged.',
+      { cause },
+    )
+  }
+}
+
+function history(studio, packed = false, replayArchive) {
+  const archive = (name) => join(studio, packed ? name + '.asar' : name)
+  const index = {}
+  for (const [dir, keys] of Object.entries(feedKeys)) {
     const data = JSON.parse(fs.readFileSync(join(archive(dir), 'index.json'), 'utf8'))
     if (dir === 'History' && data.personalHistory === true && Object.keys(data).length === 1) {
       index.personalHistory = true
@@ -248,22 +353,30 @@ function history(studio, packed = false) {
       index[key] = data[key]
     }
   }
+  // Validate both bundled manifests before considering any user-supplied data.
+  const local = index.personalHistory && replayArchive && archiveIndex(replayArchive)
+  if (local) index.replayArchive = local
   const catalog = JSON.stringify(index)
-  return async ({ feed, days }) => {
-    if (feed === 'index') return catalog
-    const symbol = typeof feed === 'string' ? feed.split('-')[0] : ''
-    const market = extra.includes(symbol),
+  const feeds = local || index
+  async function blocksFor({ feed, days }) {
+    if (typeof feed !== 'string') throw Error('Unknown feed')
+    const symbol = feed.split('-')[0]
+    const market = marketSymbols.includes(symbol),
       takers = feed === 'BTCUSDT-takers'
-    if (!market && !micros.includes(symbol)) throw Error('Unknown feed')
+    if (!market && !['MNQ', 'MES'].includes(symbol)) throw Error('Unknown feed')
     const rowSize = market && !takers ? 28 : 24,
-      folder = archive(market ? 'Markets' : 'History')
+      folder = market ? 'Markets' : 'History'
+    const load = (parts, limit) => local
+      ? archiveBytes(replayArchive, [folder, ...parts], limit)
+      : fs.promises.readFile(join(archive(folder), ...parts))
     if (feed === symbol + '-3600') {
-      const data = await fs.promises.readFile(join(folder, feed + '.bin'))
-      if (!data.length || data.length > 4194304 || data.length % rowSize)
+      if (!feeds[symbol + '-60'] && !feeds[symbol + '-1']) throw Error('Unknown feed')
+      const data = await load([feed + '.bin'], hourLimit)
+      if (!data.length || data.length > hourLimit || data.length % rowSize)
         throw Error('Invalid hourly data')
       return data.toString('base64')
     }
-    const series = index[takers ? 'BTCUSDT-60' : feed],
+    const series = feeds[takers ? 'BTCUSDT-60' : feed],
       second = feed.endsWith('-1')
     if (
       !series ||
@@ -278,12 +391,22 @@ function history(studio, packed = false) {
       const size = series.days[d][2] * rowSize
       if (!Number.isSafeInteger(size) || size <= 0 || size > (second ? 86400 : 1440) * rowSize)
         throw Error('Corrupt index')
-      const body = await fs.promises.readFile(join(folder, feed, d + '.z'))
+      // Allow zlib framing and incompressible input, never unbounded padding.
+      const body = await load([feed, d + '.z'], size + 4096)
       const block = await inflate(body, { maxOutputLength: size })
       if (block.length !== size) throw Error('Incomplete replay data')
       blocks.push(block)
     }
     return Buffer.concat(blocks).toString('base64')
   }
+  return async (request) => {
+    if (request.feed === 'index') return catalog
+    if (!local) return blocksFor(request)
+    try {
+      return await blocksFor(request)
+    } catch (cause) {
+      throw new ReplayArchiveError('Missing or damaged ReplayArchive data.', { cause })
+    }
+  }
 }
-module.exports = { store, history, atomicWrite }
+module.exports = { store, history, atomicWrite, ReplayArchiveError }

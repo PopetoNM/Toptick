@@ -64,6 +64,23 @@ Open **Indicators**, search for `AO` and add **Awesome Oscillator**. Star it for
 
 The two horizontal lines follow the release high and low. When the window closes, each line stops at the first subsequent touch or sweep of that price. The other level stays active until reached. Rewinding before a touch reopens the line. A release must have calendar coverage and replay prices to draw.
 
+## Restore an older replay
+
+If you already use Toptick Personal 3.2.43 or 3.2.44, 3.2.46 opens the same profile. Back it up before upgrading. If your older replays are missing, first check whether they came from the legacy app.
+
+1. Quit both apps. Keep your older installation and back up both profiles.
+2. Follow the [profile and migration instructions](../app/README.md#previous-sessions-and-lse-status) for your system. Copy older session files only into an empty profile. Keep any existing saves separate.
+3. Inside the Personal profile, place your original unpacked `History` and optional `Markets` folders under `ReplayArchive`. Keep each `index.json`, hourly file and daily folder intact. On Windows, `ReplayArchive` is alongside `Replays`.
+4. Reopen Toptick and check the session, drawings and dates. If a folder is damaged or conflicts with a CSV market, quit and move `ReplayArchive` outside the profile before trying again. Keep your original files.
+
+Toptick reads this optional folder without modifying it. Practice candles, new LSE downloads and CSV imports cannot reproduce another feed's prices. The downloads contain no market archive or personal key.
+
+Only copy weekly caches between installations on the same operating system. Mac and Windows use different cache formats. When switching platforms, keep the original cache and use your own account to download any new data on the destination. Never move a saved key file.
+
+## Reconnect London Strategic Edge
+
+Open **Settings → Updates → MNQ + MES history**. Check the connection status and use **Enter key** or **Change key** if needed. You can reconnect even if the NQ cache is unreadable. On Mac, **Use previous key** requests permission to reuse a previous key when available. For a paired replay, wait for **Both markets available**. In **New session**, select **MNQ + MES · 1s · London Strategic Edge** and choose the downloaded date. The saved day counts cover LSE downloads only. A zero here can coexist with a working local replay archive.
+
 ## Market data and order flow
 
 - **Practice offline** generates five paired MNQ and MES days. For personal MNQ and MES history, connect your own London Strategic Edge account and choose a week.

@@ -51,6 +51,16 @@ struct LSETickStore: Sendable {
     try JSONEncoder().encode(index).write(to: file, options: .atomic)
   }
 
+  // An unreadable Nasdaq tick index must not hide an independent key
+  // check or block a micro futures download. Leave the index untouched.
+  func connectionSnapshot(now: Int) -> [String:Any] {
+    do { return try snapshot() }
+    catch {
+      return ["tickIssue": true, "next": now + 3600, "checked": 0,
+        "limitedUntil": 0, "empty": [Int](), "status": ""]
+    }
+  }
+
   func snapshot() throws -> [String:Any] {
     let store = try index()
     var result: [String:Any] = ["next":store.next, "checked":store.checked,
