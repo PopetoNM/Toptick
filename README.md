@@ -40,7 +40,7 @@ The Mac app is ad hoc signed and has no Apple notarization. Windows packages hav
 *The screenshots use generated candles and a simulated account. No orders go to a broker.*
 
 1. Click the Toptick logo to open **Sessions**. Choose **New session** (or **New challenge** in Prop mode), then **Classic**. To practice against a drawdown limit, choose **Prop challenge** instead.
-2. Select **MNQ + MES · 1 minute**. Choose an available practice day shortly before the New York cash open.
+2. Select **MNQ + MES · Practice · 1s**. Choose an available practice day shortly before the New York cash open.
 3. Choose **Start session** or **Start challenge**. Click the chart and press **Space** to play or pause. Press **→** to advance one bar. Type `5m` and press **Enter** to switch intervals.
 4. Draw a **Long** or **Short** position, then choose **Place order**. Review the quantity, entry, stop and target. Confirm to submit the simulated order.
 

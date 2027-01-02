@@ -79,7 +79,7 @@ Only copy weekly caches between installations on the same operating system. Mac 
 
 ## Reconnect London Strategic Edge
 
-Open **Settings → Updates → MNQ + MES history**. Check the connection status and use **Enter key** or **Change key** if needed. You can reconnect even if the NQ cache is unreadable. On Mac, **Use previous key** requests permission to reuse a previous key when available. For a paired replay, wait for **Use MNQ + MES** before starting. The saved day counts cover LSE downloads only. A zero here can coexist with a working local replay archive.
+Open **Settings → Updates → MNQ + MES history**. Check the connection status and use **Enter key** or **Change key** if needed. You can reconnect even if the NQ cache is unreadable. On Mac, **Use previous key** requests permission to reuse a previous key when available. For a paired replay, wait for **Both markets available**. In **New session**, select **MNQ + MES · 1s · London Strategic Edge** and choose the downloaded date. The saved day counts cover LSE downloads only. A zero here can coexist with a working local replay archive.
 
 ## Market data and order flow
 
