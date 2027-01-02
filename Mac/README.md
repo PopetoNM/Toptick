@@ -1,11 +1,17 @@
-# Toptick for Mac
+# Toptick 3.2.43 for Mac
 
-**DMG downloads and app updates are paused.** Your local app, sessions and drawings remain on your Mac. Keep the existing installation and your backups. Reinstalling from a previous download link is unavailable.
+[Download for Apple silicon](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/Toptick-3.2.43.dmg) · [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/SHA256SUMS-Mac.txt) · [Application source](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/Toptick-3.2.43-source.zip) · [Windows Opus source](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/Toptick-3.2.43-Windows-Opus-source.zip)
+
+Requires macOS 14 or newer. This app is ad hoc signed and has no Apple notarization. macOS may block it. Keep Gatekeeper enabled and follow [Apple’s guidance](https://support.apple.com/en-gb/102445). You can also [build locally](../app/README.md#build-from-a-fresh-extraction).
+
+1. Download the DMG. In Terminal use `shasum -a 256 ~/Downloads/Toptick-3.2.43.dmg` and compare the entire hash with the DMG entry in the checksum list.
+2. Open the disk image. Copy the entire **Toptick Personal** folder into `~/Applications/`. Keep any older app in its existing folder. Eject the image and open the copy.
+3. Choose **Practice offline** for five generated MNQ and MES days, or [connect your personal data](../app/README.md#use).
 
 ## Automatic updates and recovery
 
-No newer build is offered on the previous update channel. If a download fails, keep your installed copy. Market data uses separate controls. See [market data and order flow](../docs/Replay.md#market-data-and-order-flow).
+App update checks start off. This edition has a [separate signed feed](../personal/Toptick-Mac.xml). The earlier feed stays retired. [Market data](../docs/Replay.md#market-data-and-order-flow) has separate settings.
 
-If macOS reports damage, tampering or malware, stop and leave Gatekeeper enabled. See [Apple’s guidance for downloaded apps](https://support.apple.com/en-gb/102445).
+Quit the app before backing up `~/Library/Application Support/Toptick Personal/`. This profile is separate from previous versions. Keep the original application, history and saves together for previous replays.
 
-[Download status](../README.md#download) · [Help](../docs/Help.md) · [Review a trade](../README.md#review-a-trade)
+[All downloads](../README.md#download) · [Help](../docs/Help.md) · [Review a trade](../README.md#review-a-trade)

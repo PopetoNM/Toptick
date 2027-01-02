@@ -40,6 +40,14 @@ Open **Indicators**, search for `AO` and add **Awesome Oscillator**. Star it for
 
 ![Indicator picker with search, Price action, Order flow and Pine scripts](images/studies.png)
 
+### Data Wick
+
+1. Load a calendar under **Settings → Updates** with a personal data account. Use **News** to filter releases by impact.
+2. Add **Indicators → Price action → News / Data Wick**. For lines alone, turn off **USD release markers** in **Chart settings → Status line**.
+3. Set **Data wick window** to 1, 5, 15 or 30 minutes there. The window is independent of the chart interval.
+
+The two horizontal lines follow the release high and low. When the window closes, each line stops at the first subsequent touch or sweep of that price. The other level stays active until reached. Rewinding before a touch reopens the line. A release must have calendar coverage and replay prices to draw.
+
 ## Market data and order flow
 
 - **Practice offline** generates five paired MNQ and MES days. For personal MNQ and MES history, connect your own London Strategic Edge account and choose a week.

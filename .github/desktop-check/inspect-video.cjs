@@ -26,6 +26,6 @@ module.exports = function probe(tree) {
         }
 `
   const file = join(tests, 'measured-colour.test.cjs')
-  writeFileSync(file, original.slice(0, begin) + probe + original.slice(end), {flag: 'wx'})
+  writeFileSync(file, original.slice(0, begin) + probe + original.slice(end), { flag: 'wx' })
   return file
 }

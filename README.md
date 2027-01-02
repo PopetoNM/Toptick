@@ -4,7 +4,7 @@
 
 **Free, open-source futures replay for macOS and Windows.** Practice on generated MNQ and MES prices, place simulated orders and review your trades in a local journal. Your sessions and drawings stay on your computer.
 
-[Application source](app/) · [Build guide](app/README.md) · [Windows playback source](components/opus/) · [AGPL v3](LICENSE) · [Notices](app/NOTICE.md)
+[Application source](app/) · [Build guide](app/README.md) · [Release checks](.github/desktop-check/) · [Windows playback source](components/opus/) · [AGPL v3](LICENSE) · [Notices](app/NOTICE.md)
 
 ## Toptick 3.2.43
 
@@ -15,11 +15,16 @@
 
 ## Download
 
-**Mac and Windows downloads are paused.** The previous releases were withdrawn on 2 January 2027. Old installers, download shortcuts and automatic updates can no longer fetch those releases. There is no replacement download yet.
+| Toptick 3.2.43 | Install | Verify |
+| --- | --- | --- |
+| [Mac](Mac/README.md) · Apple silicon, macOS 14+ | [Download DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/Toptick-3.2.43.dmg) | [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/SHA256SUMS-Mac.txt) |
+| [Windows](Windows/README.md) · x64 preview 1 | [Download Setup](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.43-preview.1/Toptick-3.2.43-preview.1-Setup-x64.exe) · [Portable ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.43-preview.1/Toptick-Portable-Windows-x64.zip) | [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.43-preview.1/SHA256SUMS-Windows.txt) |
 
-If you already use Toptick, keep your current app, sessions, drawings and backups. Removing a release from GitHub does not remove a local installation. Avoid unofficial mirrors. See [Mac help](Mac/README.md) or [Windows recovery](Windows/README.md#if-toptick-disappears-after-closing).
+[Application source](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/Toptick-3.2.43-source.zip) · [Windows Opus source](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/Toptick-3.2.43-Windows-Opus-source.zip) · [Release history](https://github.com/PopetoNM/Toptick/releases)
 
-The screenshots illustrate replay controls on generated data. The start screen and available dates vary by version.
+**Already have Toptick?** Keep your old installation and backups. This edition uses a separate **Toptick Personal** profile. Your previous replays depend on their original data. Earlier releases and their update channels have been retired.
+
+The Mac app is ad hoc signed and has no Apple notarization. Windows packages have no Authenticode signature. Check the linked hashes before opening a file. You can also [build from source](app/README.md#build-from-a-fresh-extraction).
 
 ## Try a replay
 
@@ -49,6 +54,8 @@ The screenshots illustrate replay controls on generated data. The start screen a
 ### Find an indicator
 
 Open **Indicators** and search by name or abbreviation. Try **Awesome Oscillator** for momentum or **SMT Divergence** on a paired MNQ and MES chart. Star a study to find it again.
+
+**[News / Data Wick](docs/Replay.md#data-wick)** draws two horizontal lines at the release high and low. Each ends where price first touches or sweeps that level after the release window.
 
 <details>
 <summary>See the indicator library</summary>

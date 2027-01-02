@@ -194,7 +194,14 @@ try {
     // NSIS starts a temporary uninstaller so it can also remove its own file.
     // Wait for that process to finish, including the last shortcut and directory.
     exec(join(installed, 'Uninstall.exe'), ['/S'])
-    const link = join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Toptick Personal.lnk')
+    const link = join(
+      process.env.APPDATA,
+      'Microsoft',
+      'Windows',
+      'Start Menu',
+      'Programs',
+      'Toptick Personal.lnk',
+    )
     const deadline = Date.now() + 60000
     while ((fs.existsSync(dir) || fs.existsSync(link)) && Date.now() < deadline)
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250)

@@ -1,0 +1,51 @@
+name: Verify public Toptick downloads
+on: workflow_dispatch
+permissions: {}
+
+jobs:
+  public:
+    if: github.repository_id == '1507141442' && github.actor_id == '135855990'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Download and verify both public editions without credentials
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch --depth 1 https://github.com/PopetoNM/Toptick.git "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD:app)" = 6e711dfecaec633b3b0ce1cf614381f5b44d7f51
+          test "$(git rev-parse HEAD:components/opus)" = f031db205e1632e2486e26006dab521a4dfd5a40
+          for platform in Mac Windows; do
+            tag=v3.2.43
+            if [[ "$platform" = Windows ]]; then tag=windows-v3.2.43-preview.1; fi
+            base=https://github.com/PopetoNM/Toptick/releases/download/$tag
+            dest="$RUNNER_TEMP/$platform"
+            mkdir "$dest"
+            sums="SHA256SUMS-$platform.txt"
+            curl -qfsSL --retry 4 "$base/$sums" -o "$dest/$sums"
+            cmp ".github/desktop-check/$sums" "$dest/$sums"
+            while read -r hash file; do
+              [[ "$file" =~ ^Toptick-[a-zA-Z0-9.-]+$ ]]
+              curl -qfsSL --retry 4 "$base/$file" -o "$dest/$file"
+            done < "$dest/$sums"
+            (cd "$dest" && sha256sum --strict -c "$sums")
+          done
+          for feed in personal/*; do
+            file=${feed#personal/}
+            platform=Windows
+            if [[ "$file" = Toptick-Mac.xml ]]; then platform=Mac; fi
+            cmp "$feed" "$RUNNER_TEMP/$platform/$file"
+            curl -qfsSL --retry 4 "https://raw.githubusercontent.com/PopetoNM/Toptick/main/$feed?rev=$GITHUB_SHA" | cmp - "$feed"
+          done
+          python3 app/scripts/source.py --verify "$RUNNER_TEMP/Mac/Toptick-3.2.43-source.zip"
+          (cd components/opus && sha256sum --quiet -c SHA256SUMS)
+      - name: Confirm Portable resumes and reuses both catalogues
+        working-directory: app/windows/portable
+        env:
+          GOTOOLCHAIN: go1.27.5
+        run: |
+          set -euo pipefail
+          cp "$RUNNER_TEMP/Windows/Toptick-Portable.json" initial.json
+          unzip -q "$RUNNER_TEMP/Windows/Toptick-Portable-Windows-x64.zip" 'resources/catalog/*' -d "$RUNNER_TEMP/example"
+          TOPTICK_LIVE_RESUME="$PWD/initial.json" TOPTICK_VERIFY_PORTABLE="$RUNNER_TEMP/example" go test -count=1 -v ./...
