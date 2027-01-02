@@ -98,15 +98,28 @@ function launch(appDir) {
     $flag=Join-Path (Split-Path $env:TT_QA_PATH) ("ready-"+$p.Id)
     try {
       $until=[datetime]::UtcNow.AddSeconds(50)
-      while(!(Test-Path -LiteralPath $flag) -or !$p.MainWindowHandle) {
+      $stable = [IntPtr]::Zero
+      $null = $p.Handle
+      while($true) {
         $p.Refresh()
-        if ($p.HasExited -or [datetime]::UtcNow -gt $until) {throw 'App did not signal startup'}
+        if ($p.HasExited) {throw "App exited before close request: $($p.ExitCode)"}
+        if ([datetime]::UtcNow -gt $until) {throw 'App did not signal startup with a closable window'}
+        # The renderer can signal readiness before Windows selects the final main window.
+        $hwnd = $p.MainWindowHandle
+        if ((Test-Path -LiteralPath $flag) -and $hwnd -ne [IntPtr]::Zero -and $hwnd -eq $stable) {
+          if ($p.CloseMainWindow()) {break}
+        }
+        $stable = $hwnd
         Start-Sleep -Milliseconds 250
       }
-      $p.Refresh()
-      $null = $p.Handle
-      if(!$p.CloseMainWindow() -or !$p.WaitForExit(25000)) {throw 'Normal exit failed'}
+      if(!$p.WaitForExit(25000)) {throw 'Normal exit timed out after accepted close'}
       if($p.ExitCode -ne 0) {throw "App exit code $($p.ExitCode)"}
+      # Include the renderers in the clean-exit check before starting another copy or installer.
+      $until=[datetime]::UtcNow.AddSeconds(15)
+      while(Get-Process -Name Toptick -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:TT_QA_PATH }) {
+        if ([datetime]::UtcNow -gt $until) {throw 'A Toptick process remained after exit'}
+        Start-Sleep -Milliseconds 150
+      }
     } finally {
       if(!$p.HasExited) { $p.Kill() }
       if(Test-Path -LiteralPath $flag){Remove-Item -LiteralPath $flag}
