@@ -6,7 +6,7 @@ Windows 10 or 11 x64, preview 1. These packages have no Authenticode signature. 
 
 ## Choose a package
 
-Windows Setup and Update now retry automatically if a file or folder stays locked briefly after Toptick closes.
+Windows Setup and Update now retry the folder swap when Windows briefly locks the installation directory after Toptick closes.
 
 - **Setup** installs for your account. Open **Toptick Personal** from Start. App update checks start off. The separate Update executable is for the installed updater.
 - **Portable** is a complete standalone ZIP. Extract **all** files to a permanent writable folder, then open **Toptick.exe** there. To update manually, close the app and extract the next ZIP into a new folder. Keep the old copy until the new one opens.

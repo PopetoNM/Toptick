@@ -8,7 +8,7 @@
 
 ## Toptick 3.2.47
 
-- Windows Setup and Update now retry automatically if a file or folder stays locked briefly after Toptick closes.
+- Windows Setup and Update now retry the folder swap when Windows briefly locks the installation directory after Toptick closes.
 - Mac and Windows Portable include the same 3.2.47 application source.
 
 - [Reopen older saved sessions](docs/Replay.md#restore-an-older-replay) with the original market history in an optional, read-only `ReplayArchive` folder. Keep the matching saves and price files together in your backups.
