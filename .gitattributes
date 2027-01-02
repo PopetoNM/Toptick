@@ -1,0 +1,9 @@
+# SHA256SUMS covers the exact source bytes on all platforms.
+app/** -text
+components/opus/** -text
+*.png binary
+*.jpg binary
+*.xz binary
+*.gz binary
+*.mp3 binary
+*.icns binary

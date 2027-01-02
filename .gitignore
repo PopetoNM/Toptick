@@ -1,0 +1,15 @@
+.DS_Store
+node_modules/
+.env*
+*.p12
+*.pfx
+*.key
+*.log
+*.sqlite*
+*.dmg
+*.exe
+*.dll
+*.zip
+__pycache__/
+/app/build/
+/app/dist/
