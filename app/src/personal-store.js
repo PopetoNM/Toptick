@@ -194,6 +194,8 @@ export async function importPersonalMarket(index, symbol, files, progress) {
   if (!catalogs.has(index) || !personalSymbols.includes(symbol))
     throw Error('Choose a local FX pair or BTCUSDT.')
   if (errors.has(symbol)) throw Error(errors.get(symbol))
+  if (index[symbol + '-60']?.replayArchive)
+    throw Error('This symbol belongs to the restored replay archive. Its prices were kept.')
   if (busy) throw Error('Another market import is in progress.')
   busy = true
   const staged = new Set()

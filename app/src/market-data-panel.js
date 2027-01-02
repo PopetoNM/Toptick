@@ -70,6 +70,7 @@ function tradeResult(ticks) {
     return result('checking', action[ticks.action] || 'Checking…')
   }
   const status = typeof ticks.status === 'string' ? ticks.status : ''
+  if (status.startsWith('Check the key format')) return warning('Check key format', status)
   if (status.startsWith('LSE rejected'))
     return warning('Key rejected', 'Check your personal key and try connecting again.')
   if (status.startsWith('Access denied'))

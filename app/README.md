@@ -1,4 +1,4 @@
-# Toptick 3.2.44
+# Toptick 3.2.45
 
 An independent desktop simulator by Plamen for replay, drawings, indicators, simulated trading, prop challenges, journaling, linked charts, images and video. Unaffiliated with TopTick.io and TopTick.com. No brokerage connection, real orders, login or paid plan is needed to practice offline. Licensed under [GNU AGPL v3 only](LICENSE), with [separate terms for media and dependencies](NOTICE.md). No warranty. No price archive, order book, news snapshot or shared access key is included.
 
@@ -11,6 +11,16 @@ An independent desktop simulator by Plamen for replay, drawings, indicators, sim
 - **Settings → Markets → Forex & Bitcoin** accepts one or more authorized UTF-8 minute CSV, TXT or TSV files per symbol. Times without offsets are UTC. Use time,open,high,low,close,volume. For Binance BTCUSDT spot, also supply taker_buy_base_volume,trades or import raw 12-column minute klines. Conflicting duplicates cancel the import. Reopen an existing replay to load the expanded window.
 - [Personal data licence](https://londonstrategicedge.com/licence.md) allows a locally run tool using each person's own key. Do not redistribute exports, shared caches, resampled candles or sample rows. Do not host this service for other users. Individual charts and results need the credit “Data: London Strategic Edge”. Company, hosted and commercial use need separate review. Check rights for your imports too.
 - **Data & controls** opens software notices and the chart-provider link. In the trade editor choose **Credits** for PNG or MP4 attribution. Keep photo credits and ShareAlike terms. See [media terms](media/REEL-NOTICES.md). Use audio you have rights to synchronize and publish. The 30 original tracks are [CC BY 4.0](licenses/CC-BY-4.0.txt). The editor supplies attribution for the chosen track. Custom audio remains yours to clear.
+
+## Previous sessions and LSE status
+
+Personal profiles are separate from builds with embedded data. To migrate, quit both copies and back up both profiles first. Only use an archive you are authorized to keep. Preserve the original calendar and source IDs. LSE, practice and CSV data cannot reproduce a different feed's candles.
+
+- On macOS, the Personal profile is `~/Library/Containers/local.plamen.Toptick.personal/Data/Library/Application Support/Toptick Personal`. Sessions live directly in this folder.
+- Windows Setup and Portable use `%APPDATA%\Toptick Personal`. Sessions live in the `Replays` subfolder.
+- In an empty profile, copy `sessions.json`, `previous.json` and your existing `Weekly` and `Trades` folders into the sessions folder. Never overwrite another profile's saves or copy a key file. For a profile that already has sessions, keep the snapshots separate.
+- Put the matching unpacked `History` and optional `Markets` folders in `ReplayArchive` directly under the Personal profile. Keep the indexes, hourly files and daily folders intact. Use a matching original archive for each session. These local files stay outside app updates. Toptick opens them read-only and refuses overlapping CSV markets. Verify your sessions and drawings before retiring an older copy.
+- In **MNQ + MES history**, choose **Enter key** or **Change key**. On a Mac with a previous key, **Use previous key** requests permission to reuse it. Connection checks use the provider's [usage endpoint](https://londonstrategicedge.com/docs/api-usage/). The saved day counters here cover LSE downloads only. No market data or credentials are bundled.
 
 ## Charts and trade review
 

@@ -169,7 +169,7 @@ final class Replay: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUID
     controller.add(self, name: "storage")
     controller.add(self, name: "studio")
     controller.addScriptMessageHandler(
-      TapeReader(resource.appendingPathComponent("History")), contentWorld: .page, name: "history")
+      TapeReader(resource.appendingPathComponent("History"), profile: directory), contentWorld: .page, name: "history")
     controller.addScriptMessageHandler(PineRunner(), contentWorld: .page, name: "pine")
     controller.addScriptMessageHandler(TradeFiles(directory), contentWorld: .page, name: "tradeFiles")
     let videoTest = qa && CommandLine.arguments.contains("--video-test")

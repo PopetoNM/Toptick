@@ -54,9 +54,11 @@ function ticks({
   const dir = join(root, 'Weekly', 'LSE-NASDAQ100')
   const cache = tickStore(dir)
   let busy = false
-  function state(notice) {
+  function state(notice, keySaved = false) {
+
     const data = cache.snapshot()
     data.connected = credentials.connected()
+    if (keySaved) data.keySaved = true
     if (notice) data.status = notice
     else if (!data.connected) data.status = ''
     return JSON.stringify(data)
@@ -71,7 +73,7 @@ function ticks({
         try {
           job.key = await credentials.load()
         } catch {
-          return JSON.stringify({ issue: 'key' })
+          return JSON.stringify({ issue: 'locked' })
         }
         return await run(job)
       } finally {
@@ -104,17 +106,19 @@ function ticks({
       if (action === 'connect' || action === 'microConnect') {
         const candidate = await prompt()
         if (candidate === null) return null
-        if (!/^lse_live_[!-~]{7,503}$/.test(candidate)) return state(message({ code: 'key' }))
+        if (typeof candidate !== 'string' || !/^[!-~]{16,512}$/.test(candidate))
+          return state('Check the key format. Paste the complete API key without spaces.')
         key = candidate
         // Never replace a working key until the provider accepts the new one.
         try {
-          latest = await source(key).latest()
+          if (action === 'microConnect') await source(key).checkFutures()
+          else latest = await source(key).latest()
         } catch (error) {
           return state(message(error))
         }
         try {
           await credentials.save(key)
-          if (action === 'microConnect') return state()
+          if (action === 'microConnect') return state('Connected to London Strategic Edge.', true)
         } catch {
           return state(credentialsError)
         }

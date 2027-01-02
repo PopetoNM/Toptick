@@ -13,6 +13,14 @@ enum LSEKeychain {
      kSecAttrAccount as String: "NASDAQ100"]
   }
 
+  // Only the native connection sheet can import a previous credential.
+  // Never overwrite or remove the previous account's Keychain item.
+  static func previousAvailable() -> Bool {
+    var request = query
+    request[kSecAttrService as String] = "local.plamen.MicroReplay.lse"
+    return SecItemCopyMatching(request as CFDictionary, nil) == errSecSuccess
+  }
+
   static func connected() throws -> Bool {
     let code = SecItemCopyMatching(query as CFDictionary, nil)
     if code == errSecItemNotFound { return false }
@@ -20,8 +28,9 @@ enum LSEKeychain {
     return true
   }
 
-  static func load() throws -> String {
+  static func load(previous: Bool = false) throws -> String {
     var request = query
+    if previous { request[kSecAttrService as String] = "local.plamen.MicroReplay.lse" }
     request[kSecReturnData as String] = true
     var item: CFTypeRef?
     guard SecItemCopyMatching(request as CFDictionary, &item) == errSecSuccess,
@@ -50,6 +59,7 @@ enum LSEKeychain {
 
 @MainActor
 final class LSETickBridge: NSObject, WKScriptMessageHandlerWithReply {
+  private enum InputError: Error { case malformed }
   private let store: LSETickStore
   private let qa: Bool
   private var busy = false
@@ -59,7 +69,7 @@ final class LSETickBridge: NSObject, WKScriptMessageHandlerWithReply {
     self.qa = qa
   }
 
-  private func prompt(micro: Bool) -> String? {
+  private func prompt(micro: Bool) throws -> String? {
     let alert = NSAlert()
     alert.messageText = "Connect London Strategic Edge"
     alert.informativeText = micro
@@ -71,8 +81,12 @@ final class LSETickBridge: NSObject, WKScriptMessageHandlerWithReply {
     alert.window.initialFirstResponder = input
     alert.addButton(withTitle: "Connect")
     alert.addButton(withTitle: "Cancel")
+    let previous = LSEKeychain.previousAvailable()
+    if previous { alert.addButton(withTitle: "Use previous key") }
     defer { input.stringValue = "" }
-    guard alert.runModal() == .alertFirstButtonReturn else { return nil }
+    let choice = alert.runModal()
+    if previous && choice == .alertThirdButtonReturn { return try LSEKeychain.load(previous: true) }
+    guard choice == .alertFirstButtonReturn else { return nil }
     return input.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
   }
 
@@ -114,7 +128,7 @@ final class LSETickBridge: NSObject, WKScriptMessageHandlerWithReply {
             } catch LSEFailure.missing { return try json(["issue":"missing"]) }
               catch LSEFailure.access { return try json(["issue":"access"]) }
               catch LSEFailure.key { return try json(["issue":"key"]) }
-              catch is LSEKeychain.Problem { return try json(["issue":"key"]) }
+              catch is LSEKeychain.Problem { return try json(["issue":"locked"]) }
               catch LSECacheError.capacity { return try json(["issue":"capacity"]) }
               catch LSEFailure.unavailable { return try json(["issue":"unavailable"]) }
               catch { return try json(["issue":"invalid"]) }
@@ -150,7 +164,12 @@ final class LSETickBridge: NSObject, WKScriptMessageHandlerWithReply {
     let testing = qa
     var input: String?
     if action == "connect" || action == "microConnect" {
-      input = prompt(micro: action == "microConnect")
+      do { input = try prompt(micro: action == "microConnect") }
+      catch {
+        busy = false
+        replyHandler(nil, "Keychain unavailable. Your previous key is unchanged.")
+        return
+      }
       if input == nil { busy = false; replyHandler(nil, nil); return }
     } else if action == "disconnect" {
       let alert = NSAlert()
@@ -168,16 +187,26 @@ final class LSETickBridge: NSObject, WKScriptMessageHandlerWithReply {
           let now = Int(Date().timeIntervalSince1970)
           if action == "disconnect" { try LSEKeychain.remove() }
           var notice: String?
+          var saved = false
           do {
             if let candidate {
-              guard candidate.hasPrefix("lse_live_"), (16...512).contains(candidate.utf8.count) else {
-                throw LSEFailure.key
+              guard (16...512).contains(candidate.utf8.count),
+                candidate.utf8.allSatisfy({ (33...126).contains($0) }) else {
+                notice = "Check the key format. Paste the complete API key without spaces."
+                throw InputError.malformed
               }
               let client = LSEClient(key: candidate)
               // Verify a replacement before changing a working credential.
-              let latest = try await client.latest()
-              try LSEKeychain.store(candidate)
-              if action != "microConnect" { try await archive.refresh(client, now: now, force: true, preview: latest) }
+              if action == "microConnect" {
+                try await client.checkFutures()
+                try LSEKeychain.store(candidate)
+                saved = true
+                notice = "Connected to London Strategic Edge."
+              } else {
+                let latest = try await client.latest()
+                try LSEKeychain.store(candidate)
+                try await archive.refresh(client, now: now, force: true, preview: latest)
+              }
             } else if action == "auto" || action == "check" {
               let force = action == "check"
               if try archive.due(now: now, force: force), try LSEKeychain.connected() {
@@ -186,7 +215,7 @@ final class LSETickBridge: NSObject, WKScriptMessageHandlerWithReply {
             }
           } catch is LSEKeychain.Problem {
             notice = "Keychain unavailable. Your cached ticks remain on this Mac."
-          } catch { notice = LSETickStore.message(error) }
+          } catch { notice = notice ?? LSETickStore.message(error) }
           var result = try archive.snapshot()
           // A locked Keychain must not prevent opening the local archive.
           do {
@@ -195,6 +224,7 @@ final class LSETickBridge: NSObject, WKScriptMessageHandlerWithReply {
             result["connected"] = false
             notice = "Keychain unavailable. Your cached ticks remain on this Mac."
           }
+          if action == "microConnect" { result["keySaved"] = saved }
           if let notice { result["status"] = notice }
           else if result["connected"] as? Bool == false { result["status"] = "" }
           return String(decoding: try JSONSerialization.data(withJSONObject: result), as: UTF8.self)

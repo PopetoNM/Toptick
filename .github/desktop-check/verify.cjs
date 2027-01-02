@@ -10,7 +10,7 @@ const root = resolve(process.argv[2])
 assert([undefined, '--inspect', '--preflight'].includes(process.argv[3]), 'Unknown test mode')
 const inspect = Boolean(process.argv[3])
 const windows = process.platform === 'win32'
-const prefix = 'Toptick-3.2.44-preview.1-'
+const prefix = 'Toptick-3.2.45-preview.1-'
 const expected = require('./expected.json')
 function hash(path) {
   const fd = fs.openSync(path, 'r')
@@ -41,7 +41,7 @@ function prepareMediaTests(dir, tmp) {
   const source = join(tmp, 'source')
   fs.mkdirSync(source)
   exec(tar, ['-xf', join(dir, 'resources', 'app', 'Toptick-source.zip'), '-C', source])
-  const tree = join(source, 'Toptick-3.2.44')
+  const tree = join(source, 'Toptick-3.2.45')
   // The stereo fixtures import trade-reel.js, which also loads chart dependencies.
   const npm = windows
     ? [join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js')]
@@ -165,8 +165,8 @@ try {
     fs.mkdirSync(dirname(marker), { recursive: true })
     fs.writeFileSync(marker, 'keep', { flag: 'wx' })
     // Upgrade an actual previous installation before checking a same-version reinstall.
-    const previous = join(root, 'Toptick-3.2.43-preview.1-Setup-x64.exe')
-    assert.equal(hash(previous), '822abff1b8dd2c3a4979c0b5d6a1f93f9f98b1dc004023c84815fbf4c166a327')
+    const previous = join(root, 'Toptick-3.2.44-preview.1-Setup-x64.exe')
+    assert.equal(hash(previous), '96a6d33d472d0538159a640e84f49b5c23443531f24fea18ba9a1e76cf360375')
     exec(previous, ['/S'])
     launch(installed)
     assert.equal(fs.readFileSync(marker, 'utf8'), 'keep')
@@ -229,7 +229,7 @@ try {
       launch(installed)
       assert.equal(fs.readFileSync(marker, 'utf8'), 'keep')
     }
-    console.log('PASS 3.2.43 to 3.2.44, repeated launches and reinstall. Testing Media Foundation')
+    console.log('PASS 3.2.44 to 3.2.45, repeated launches and reinstall. Testing Media Foundation')
     const report = exec(
       process.execPath,
       ['--test', '--test-concurrency=1', require('./inspect-video.cjs')(tree)],

@@ -108,7 +108,7 @@ function client(key) {
   async function get(endpoint, range = {}) {
     check(typeof key === 'string' && /^[!-~]+$/.test(key), 'key')
     const url = new URL('https://download.londonstrategicedge.com/v3/' + endpoint)
-    url.search = new URLSearchParams({
+    if (endpoint !== 'usage') url.search = new URLSearchParams({
       market: 'futures',
       symbol: 'NASDAQ100',
       timeframe: 'tick',
@@ -180,6 +180,13 @@ function client(key) {
       clearTimeout(timer)
       controller.abort()
     }
+  }
+
+  async function checkFutures() {
+    const { body } = await get('usage')
+    const data = json(body)
+    check(!data.error && !data.code && Array.isArray(data.markets))
+    check(data.markets.includes('futures'), 'access')
   }
 
   async function latest() {
@@ -292,7 +299,7 @@ function client(key) {
     verifyRows(csv, rows)
     return { csv, rows }
   }
-  return { latest, ticks, microCandles, minuteCandles }
+  return { latest, ticks, microCandles, minuteCandles, checkFutures }
 }
 
 module.exports = { client, timestamp, LSEError, check }

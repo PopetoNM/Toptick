@@ -33,6 +33,16 @@ struct LSEClient: Sendable, CustomReflectable {
     let code, error: String?
   }
 
+  // Validate a candle account independently of Nasdaq tick entitlements.
+  // Never send the account or usage response to the web view.
+  func checkFutures() async throws {
+    struct Usage: Decodable { let markets: [String]; let error, code: String? }
+    let response = try await get(.usage)
+    guard let usage = try? JSONDecoder().decode(Usage.self, from: response.body),
+      usage.error == nil, usage.code == nil else { throw LSEFailure.invalid }
+    guard usage.markets.contains("futures") else { throw LSEFailure.access }
+  }
+
   func latest() async throws -> Int {
     let response = try await get(.preview)
     guard let preview = try? JSONDecoder().decode(Preview.self, from: response.body),
@@ -201,7 +211,7 @@ struct LSEClient: Sendable, CustomReflectable {
 // MARK: - Authenticated, bounded, in-memory GETs
 
 extension LSEClient {
-  private enum Endpoint: String { case preview, estimate, export }
+  private enum Endpoint: String { case preview, estimate, export, usage }
   private typealias Reply = (http: HTTPURLResponse, body: Data)
   private static let maxJSON = 512 * 1024
   private static let maxCSV = 256 * 1024 * 1024
@@ -221,14 +231,14 @@ extension LSEClient {
     guard !key.isEmpty, key.utf8.allSatisfy({ (33...126).contains($0) }) else { throw LSEFailure.key }
     guard !Task.isCancelled else { throw LSEFailure.unavailable }
     var url = URL(string: "https://download.londonstrategicedge.com/v3/\(endpoint.rawValue)")!
-    url.append(queryItems: [
+    if endpoint != .usage { url.append(queryItems: [
       URLQueryItem(name: "market", value: "futures"),
       URLQueryItem(name: "symbol", value: symbol),
       URLQueryItem(name: "timeframe", value: timeframe),
       URLQueryItem(name: "data", value: "candles"),
       URLQueryItem(name: "format", value: "csv"),
       URLQueryItem(name: "adjusted", value: "0"),
-    ] + window)
+    ] + window) }
     var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 45)
     request.httpMethod = "GET"
     request.httpShouldHandleCookies = false

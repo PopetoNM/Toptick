@@ -2,7 +2,13 @@ import { practice, generatePractice } from './practice-feed.js'
 import { timeline, lower, date, day, gapLimit } from './engine.js'
 import { market, isExtra, isMini, isMiniSource, microLSE } from './markets.js'
 import { weekOf } from './micro-history.js'
-import { personalCatalogue, personalEntry, personalHours, personalRows } from './personal-store.js'
+import {
+  personalSymbols,
+  personalCatalogue,
+  personalEntry,
+  personalHours,
+  personalRows,
+} from './personal-store.js'
 import { weeklyData } from './weekly-history.js'
 export { registerWeeklyHistory } from './weekly-history.js'
 const dayLength = 86400
@@ -22,13 +28,68 @@ export function microSpan(index, id, day) {
 }
 const bridge = () => window.webkit.messageHandlers.history
 const tickArchive = (entry) => entry?.finished && entry.rows > 0 && !weeklyData(entry)
+function restoreArchive(index, archive) {
+  function requireValid(ok) {
+    if (!ok) throw Error('Invalid or conflicting ReplayArchive. Check the original files.')
+  }
+  requireValid(archive && typeof archive === 'object' && !Array.isArray(archive))
+  for (const [key, entry] of Object.entries(archive)) {
+    const [symbol, resolution] = key.split('-')
+    const step = Number(resolution)
+    requireValid(
+      (/^(MNQ|MES)-(1|60)$/.test(key) ||
+        (personalSymbols.includes(symbol) && key === symbol + '-60')) &&
+        !Object.hasOwn(index, key) &&
+        entry?.days &&
+        !Array.isArray(entry.days) &&
+        typeof entry.days === 'object' &&
+        entry.finished !== false,
+    )
+    let rows = 0,
+      first,
+      cursor
+    for (const [day, span] of Object.entries(entry.days)) {
+      requireValid(Array.isArray(span) && span.length === 3 && span.every(Number.isSafeInteger))
+      const [a, b, count] = span
+      requireValid(
+        String(calendarDay(a)) === day &&
+          calendarDay(b) === +day &&
+          +day >= 17500 &&
+          +day <= 22000 &&
+          a <= b &&
+          !(a % step) &&
+          !(b % step) &&
+          count >= 1 &&
+          count <= (b - a) / step + 1 &&
+          (a === b) === (count === 1),
+      )
+      first ??= a
+      cursor = b
+      rows += count
+    }
+    requireValid(rows && entry.rows === rows && entry.first === first && entry.cursor === cursor)
+    index[key] = {
+      days: entry.days,
+      first,
+      cursor,
+      rows,
+      finished: true,
+      replayArchive: true,
+      recoveryOnly: entry.recoveryOnly === true,
+    }
+  }
+}
 export async function catalogue(onPersonal) {
   const raw = JSON.parse(await bridge().postMessage({ feed: 'index' }))
-  // Only an explicit empty manifest can start the personal-data edition.
-  // Never interpret unreadable or incomplete legacy data as a fresh install.
-  if (raw?.personalHistory === true && Object.keys(raw).length === 1) {
+  // An optional read-only local archive keeps its original source IDs. Never
+  // substitute generated prices, LSE candles or CSV rows for a saved replay.
+  if (raw?.personalHistory === true) {
+    if (Object.keys(raw).some((key) => !['personalHistory', 'replayArchive'].includes(key)))
+      throw Error('Unexpected personal history manifest.')
+    const index = await personalCatalogue()
+    if ('replayArchive' in raw) restoreArchive(index, raw.replayArchive)
     onPersonal?.()
-    return personalCatalogue()
+    return index
   }
   // Full-size minutes and NQ ticks register separately through Market Data Updates.
   return Object.fromEntries(

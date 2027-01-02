@@ -30,6 +30,7 @@ export function tickUpdates(bridge, apply, clock, changed) {
       }
       state = packet
       retry = action === 'load' ? 0 : clock() + 60
+      if (action === 'microConnect') return packet.keySaved === true
     } catch {
       state.status = 'Could not check the LSE connection. Cached sessions are unchanged.'
       retry = clock() + 3600

@@ -78,7 +78,7 @@ test('invalid, cancelled and rejected replacements keep the working connection',
   const invoke = (changes) => ticks({ ...config, ...changes })({ action: 'connect' })
   assert.equal(await invoke({ prompt: async () => null }), null)
   const invalid = await invoke({ prompt: async () => 'invalid', source: () => assert.fail() })
-  assert.match(JSON.parse(invalid).status, /rejected/)
+  assert.match(JSON.parse(invalid).status, /key format/)
   const rejected = await invoke({
     prompt: async () => candidate + '2',
     source: () => ({
@@ -139,4 +139,21 @@ test('only one update can write while the chart can still read committed days', 
   assert.equal(await run({ action: 'bars', days: [20802] }), 'data')
   pause.resolve()
   assert.equal(JSON.parse(await pending).ticks, 2160)
+})
+
+test('Local key problems are distinct from a rejection and never replace the saved key', async (t) => {
+  const { config, credentials } = setup(t)
+  await credentials.save(candidate)
+  const invoke = ticks({
+    ...config,
+    prompt: async () => 'different_personal_format',
+    source: () => ({ checkFutures: async () => { throw new LSEError('key') } }),
+  })
+  const failed = JSON.parse(await invoke({action: 'microConnect'}))
+  assert.equal(failed.connected, true)
+  assert.ok(!failed.keySaved)
+  assert.match(failed.status, /rejected/)
+  assert.equal(await credentials.load(), candidate)
+  const locked = ticks({ ...config, credentials: { load: async () => { throw Error() } } })
+  assert.deepEqual(JSON.parse(await locked({action: 'microFetch'})), { issue: 'locked' })
 })

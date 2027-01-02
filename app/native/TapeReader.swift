@@ -6,13 +6,16 @@ import zlib
 @MainActor
 final class TapeReader: NSObject, WKScriptMessageHandlerWithReply {
   private let root: URL
-  private let extra = Set([
-    "EURUSD", "GBPJPY", "GBPUSD", "USDJPY", "AUDUSD", "NZDUSD", "EURGBP", "BTCUSDT",
-  ])
+  private let extra = ReplayArchive.markets
+  private let archive: ReplayArchive
+  private var local = Set<String>()
   private var markets: URL { root.deletingLastPathComponent().appendingPathComponent("Markets") }
   private let io = DispatchQueue(label: "local.plamen.MicroReplay.History", qos: .userInitiated)
 
-  init(_ root: URL) { self.root = root }
+  init(_ root: URL, profile: URL) {
+    self.root = root
+    archive = ReplayArchive(root: profile.appendingPathComponent("ReplayArchive"))
+  }
 
   func userContentController(
     _ content: WKUserContentController,
@@ -45,6 +48,11 @@ final class TapeReader: NSObject, WKScriptMessageHandlerWithReply {
           throw CocoaError(.fileReadCorruptFile)
         }
         index.merge(additional) { initial, _ in initial }
+        if index["personalHistory"] as? Bool == true && index.count == 1 {
+          let entries = try archive.index()
+          local = Set(entries.keys)
+          if !entries.isEmpty { index["replayArchive"] = entries }
+        }
         let combined = try JSONSerialization.data(withJSONObject: index)
         replyHandler(String(decoding: combined, as: UTF8.self), nil)
       } catch {
@@ -56,11 +64,12 @@ final class TapeReader: NSObject, WKScriptMessageHandlerWithReply {
     let symbol = String(key.prefix { $0 != "-" })
     let isExtra = extra.contains(symbol)
     let takers = key == "BTCUSDT-takers"
+    let source = local.contains(symbol + "-60") || local.contains(symbol + "-1") ? archive : nil
     let rowSize = isExtra && !takers ? 28 : 24
     let base = isExtra ? markets : root
     if ["MNQ-3600", "MES-3600"].contains(key) || (isExtra && key == symbol + "-3600") {
       let path = base.appendingPathComponent(key + ".bin")
-      guard let data = try? Data(contentsOf: path), !data.isEmpty,
+      guard let data = try? source?.bytes(key) ?? Data(contentsOf: path), !data.isEmpty,
         data.count <= 4_194_304, data.count % rowSize == 0
       else {
         replyHandler(nil, "Missing hourly chart context.")
@@ -82,7 +91,7 @@ final class TapeReader: NSObject, WKScriptMessageHandlerWithReply {
       var stream = Data()
       do {
         for day in days {
-          let bytes = try Data(contentsOf: folder.appendingPathComponent("\(day).z"))
+          let bytes = try source?.bytes(key, day: day) ?? Data(contentsOf: folder.appendingPathComponent("\(day).z"))
           var n = UInt(rowSize * (key.hasSuffix("-1") ? 86400 : 1440))
           var raw = Data(count: Int(n))
           let rc = raw.withUnsafeMutableBytes { dst in
