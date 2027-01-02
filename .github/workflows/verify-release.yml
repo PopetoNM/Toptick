@@ -14,11 +14,11 @@ jobs:
           git init -q
           git fetch --depth 1 https://github.com/PopetoNM/Toptick.git "$GITHUB_SHA"
           git checkout -q --detach FETCH_HEAD
-          test "$(git rev-parse HEAD:app)" = a1f89475030d73524a53427065f9c2840db21fdc
-          test "$(git rev-parse HEAD:components/opus)" = dc0b90c2e83e03c34d1b8e7d6d2afe15e7051d75
+          test "$(git rev-parse HEAD:app)" = 734dacecfc55d70a7b5422c953df9d83589239c0
+          test "$(git rev-parse HEAD:components/opus)" = e6190696fccba7540a2da9d3e2fcc0938fc01236
           for platform in Mac Windows; do
-            tag=v3.2.46
-            if [[ "$platform" = Windows ]]; then tag=windows-v3.2.46-preview.1; fi
+            tag=v3.2.47
+            if [[ "$platform" = Windows ]]; then tag=windows-v3.2.47-preview.1; fi
             base=https://github.com/PopetoNM/Toptick/releases/download/$tag
             dest="$RUNNER_TEMP/$platform"
             mkdir "$dest"
@@ -38,7 +38,7 @@ jobs:
             cmp "$feed" "$RUNNER_TEMP/$platform/$file"
             curl -qfsSL --retry 5 --retry-all-errors --connect-timeout 20 "https://raw.githubusercontent.com/PopetoNM/Toptick/main/$feed?rev=$GITHUB_SHA" | cmp - "$feed"
           done
-          python3 app/scripts/source.py --verify "$RUNNER_TEMP/Mac/Toptick-3.2.46-source.zip"
+          python3 app/scripts/source.py --verify "$RUNNER_TEMP/Mac/Toptick-3.2.47-source.zip"
           (cd components/opus && sha256sum --quiet -c SHA256SUMS)
       - name: Confirm Portable resumes and reuses both catalogues
         working-directory: app/windows/portable
