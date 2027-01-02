@@ -59,5 +59,6 @@ jobs:
           $env:TOPTICK_TEST_FFMPEG = (Resolve-Path 'ffmpeg-*/bin/ffmpeg.exe').Path
           $env:TOPTICK_FFPROBE = (Resolve-Path 'ffmpeg-*/bin/ffprobe.exe').Path
           $env:TOPTICK_DISPOSABLE_QA = '1'
+          $env:TOPTICK_REPEAT_INSTALL = '1'
           node verify.cjs packages
           if ($LASTEXITCODE -ne 0) { throw 'Windows verification failed' }

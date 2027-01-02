@@ -157,8 +157,41 @@ try {
     exec(previous, ['/S'])
     launch(installed)
     assert.equal(fs.readFileSync(marker, 'utf8'), 'keep')
-    for (const name of [names[1], names[0], names[1]]) {
-      exec(join(root, name), ['/S'])
+    // Try a repair immediately after the app closes. Check for the installed
+    // app and the profile even on an installer error, then fail that run.
+    const sequence = [names[1], names[0], names[1]]
+    if (process.env.TOPTICK_REPEAT_INSTALL === '1') {
+      for (let i = 0; i < 3; i++) sequence.push(names[0], names[1])
+    }
+    for (const [i, name] of sequence.entries()) {
+      console.log('Installing', i + 1, name)
+      try {
+        exec(join(root, name), ['/S'])
+      } catch (error) {
+        console.log(
+          'Profile preserved',
+          fs.existsSync(marker) && fs.readFileSync(marker, 'utf8') === 'keep',
+        )
+        for (const slot of ['Incoming', 'Previous', 'Current']) {
+          const folder = join(dir, slot)
+          if (!fs.existsSync(folder)) {
+            console.log(slot, 'absent')
+            continue
+          }
+          const files = fs.readdirSync(folder, { recursive: true })
+          console.log(
+            slot,
+            files.length,
+            'entries',
+            'app',
+            fs.existsSync(executable(folder)),
+            'uninstaller',
+            fs.existsSync(join(folder, 'Uninstall.exe')),
+          )
+          if (slot === 'Current' && i > 0) verifyStage(folder, true)
+        }
+        throw error
+      }
       verifyStage(installed, true)
       const shortcut = join(
         process.env.APPDATA,
