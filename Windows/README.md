@@ -1,6 +1,6 @@
-# Toptick 3.2.43 for Windows
+# Toptick 3.2.44 for Windows
 
-[Setup for x64](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.43-preview.1/Toptick-3.2.43-preview.1-Setup-x64.exe) · [Portable ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.43-preview.1/Toptick-Portable-Windows-x64.zip) · [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.43-preview.1/SHA256SUMS-Windows.txt) · [Application source](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.43-preview.1/Toptick-3.2.43-source.zip) · [Windows Opus source](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.43-preview.1/Toptick-3.2.43-Windows-Opus-source.zip)
+[Setup for x64](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.44-preview.1/Toptick-3.2.44-preview.1-Setup-x64.exe) · [Portable ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.44-preview.1/Toptick-Portable-Windows-x64.zip) · [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.44-preview.1/SHA256SUMS-Windows.txt) · [Application source](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.44-preview.1/Toptick-3.2.44-source.zip) · [Windows Opus source](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.44-preview.1/Toptick-3.2.44-Windows-Opus-source.zip)
 
 Windows 10 or 11 x64, preview 1. These packages have no Authenticode signature. Windows may show a publisher warning. Compare the output of `Get-FileHash -Algorithm SHA256 <path-to-download>` with the matching entry in the checksum list. Keep Windows security protections enabled.
 

@@ -23,6 +23,12 @@ For another monitor, choose **Screens → Open synced window**. Click the chain 
 
 To limit a backtest, set **End date** when starting it. The preview shows the last available bar. Change the range later in **Account** or **Challenge**. Rewinding creates a separate session so the original trades and drawings stay available.
 
+## Chart colors
+
+Open **Chart settings → Template** to search 20 light and dark presets. Try a palette, then use **OK** to keep it or cancel to restore the previous chart. Use **Save as…** for your own style. Labels and drawings adapt for contrast without changing saved swatches.
+
+Journal previews follow the session chart by default. In the appearance settings you can also fix previews to Light or Dark. Changing the look leaves saved trade data intact.
+
 ## Plan a trade
 
 1. Draw a **Long** or **Short** position and adjust the entry, stop and target. Click the drawing to select it.
@@ -33,6 +39,14 @@ To limit a backtest, set **End date** when starting it. The preview shows the la
 For an evaluation, choose **Prop challenge** when creating the session. Set the target, drawdown method, maximum size, fees and best-day limit. The trophy panel shows drawdown remaining, including open P&L. A large winning day can increase the profit required to pass.
 
 ![Order ticket showing the quantity, entry price, take profit and stop loss from a Long drawing](images/ticket.png)
+
+## Partial exits
+
+After entry, choose **Partials** on the position or in the ticket. A long uses sell limits above the market. A short uses buy limits below the market. Add quantities and prices, then save. For three contracts you can assign one each to TP1 and TP2, leaving one for the final take profit. Keep intermediate limits inside the final TP.
+
+Drag a target to adjust it or use its **×** to cancel only that limit. To reduce immediately, choose **Close at market**, enter a whole quantity, check the price and confirm. Reductions shrink the farthest limits first when needed. The stop stays on the remaining position. If the order of touches is ambiguous, the stop takes priority.
+
+Every simulated exit is a separate journal record. **Analytics** groups actual exits by quote currency. Review entry sessions, hours, weekdays, direction, streaks and daily results. Net R uses the initial stop and the size closed, after fees. Exits with missing risk or changed average entry are excluded from R. Skipped setups stay separate.
 
 ## Indicators
 
@@ -45,6 +59,8 @@ Open **Indicators**, search for `AO` and add **Awesome Oscillator**. Star it for
 1. Load a calendar under **Settings → Updates** with a personal data account. Use **News** to filter releases by impact.
 2. Add **Indicators → Price action → News / Data Wick**. For lines alone, turn off **USD release markers** in **Chart settings → Status line**.
 3. Set **Data wick window** to 1, 5, 15 or 30 minutes there. The window is independent of the chart interval.
+
+4. Use **Remove** on the study or in the indicator picker to clear the lines. **Automatic data wick** is off by default. Removing the study turns that option off, too. Calendar pins remain independent.
 
 The two horizontal lines follow the release high and low. When the window closes, each line stops at the first subsequent touch or sweep of that price. The other level stays active until reached. Rewinding before a touch reopens the line. A release must have calendar coverage and replay prices to draw.
 

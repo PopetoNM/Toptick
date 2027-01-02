@@ -10,7 +10,7 @@ const root = resolve(process.argv[2])
 assert([undefined, '--inspect', '--preflight'].includes(process.argv[3]), 'Unknown test mode')
 const inspect = Boolean(process.argv[3])
 const windows = process.platform === 'win32'
-const prefix = 'Toptick-3.2.43-preview.1-'
+const prefix = 'Toptick-3.2.44-preview.1-'
 const expected = require('./expected.json')
 function hash(path) {
   const fd = fs.openSync(path, 'r')
@@ -41,7 +41,7 @@ function prepareMediaTests(dir, tmp) {
   const source = join(tmp, 'source')
   fs.mkdirSync(source)
   exec(tar, ['-xf', join(dir, 'resources', 'app', 'Toptick-source.zip'), '-C', source])
-  const tree = join(source, 'Toptick-3.2.43')
+  const tree = join(source, 'Toptick-3.2.44')
   // The stereo fixtures import trade-reel.js, which also loads chart dependencies.
   const npm = windows
     ? [join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js')]

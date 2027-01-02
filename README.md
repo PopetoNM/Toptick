@@ -6,8 +6,11 @@
 
 [Application source](app/) · [Build guide](app/README.md) · [Release checks](.github/desktop-check/) · [Windows playback source](components/opus/) · [AGPL v3](LICENSE) · [Notices](app/NOTICE.md)
 
-## Toptick 3.2.43
+## Toptick 3.2.44
 
+- Try 20 presets in **Chart settings → Template**. Labels adapt to the background and journal charts follow each session's colors.
+- [Take partial exits](docs/Replay.md#partial-exits) by quantity at market or at one or more limit prices.
+- Compare entry hours, sessions and days in **Analytics**. Track streaks and net R against recorded initial risk.
 - Study price action with linked charts, drawing tools, 1,184 local studies across 19 categories and a PineTS editor.
 - Try evaluation or funded account simulations from 21 futures firms. Track simulated payouts and review the plan assumptions before starting. Rules can change. No money changes hands.
 - Revisit entries, stops and targets, compare actual trades with skipped setups and create a PNG or MP4 recap.
@@ -15,14 +18,14 @@
 
 ## Download
 
-| Toptick 3.2.43 | Install | Verify |
+| Toptick 3.2.44 | Install | Verify |
 | --- | --- | --- |
-| [Mac](Mac/README.md) · Apple silicon, macOS 14+ | [Download DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/Toptick-3.2.43.dmg) | [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/SHA256SUMS-Mac.txt) |
-| [Windows](Windows/README.md) · x64 preview 1 | [Download Setup](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.43-preview.1/Toptick-3.2.43-preview.1-Setup-x64.exe) · [Portable ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.43-preview.1/Toptick-Portable-Windows-x64.zip) | [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.43-preview.1/SHA256SUMS-Windows.txt) |
+| [Mac](Mac/README.md) · Apple silicon, macOS 14+ | [Download DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.44/Toptick-3.2.44.dmg) | [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/v3.2.44/SHA256SUMS-Mac.txt) |
+| [Windows](Windows/README.md) · x64 preview 1 | [Download Setup](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.44-preview.1/Toptick-3.2.44-preview.1-Setup-x64.exe) · [Portable ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.44-preview.1/Toptick-Portable-Windows-x64.zip) | [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.44-preview.1/SHA256SUMS-Windows.txt) |
 
-[Application source](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/Toptick-3.2.43-source.zip) · [Windows Opus source](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/Toptick-3.2.43-Windows-Opus-source.zip) · [Release history](https://github.com/PopetoNM/Toptick/releases)
+[Application source](https://github.com/PopetoNM/Toptick/releases/download/v3.2.44/Toptick-3.2.44-source.zip) · [Windows Opus source](https://github.com/PopetoNM/Toptick/releases/download/v3.2.44/Toptick-3.2.44-Windows-Opus-source.zip) · [Release history](https://github.com/PopetoNM/Toptick/releases)
 
-**Already have Toptick?** Keep your old installation and backups. This edition uses a separate **Toptick Personal** profile. Your previous replays depend on their original data. Earlier releases and their update channels have been retired.
+**Already have Toptick?** Keep your old installation and backups. This edition uses a separate **Toptick Personal** profile. Your previous replays depend on their original data. 3.2.43 uses the same profile. Legacy releases through 3.2.24 and their update channels remain retired.
 
 The Mac app is ad hoc signed and has no Apple notarization. Windows packages have no Authenticode signature. Check the linked hashes before opening a file. You can also [build from source](app/README.md#build-from-a-fresh-extraction).
 
@@ -55,7 +58,7 @@ The Mac app is ad hoc signed and has no Apple notarization. Windows packages hav
 
 Open **Indicators** and search by name or abbreviation. Try **Awesome Oscillator** for momentum or **SMT Divergence** on a paired MNQ and MES chart. Star a study to find it again.
 
-**[News / Data Wick](docs/Replay.md#data-wick)** draws two horizontal lines at the release high and low. Each ends where price first touches or sweeps that level after the release window.
+**[News / Data Wick](docs/Replay.md#data-wick)** draws two horizontal lines at the release high and low. Each ends where price first touches or sweeps that level after the release window. Remove the study to clear its lines. Automatic wicks are off by default.
 
 <details>
 <summary>See the indicator library</summary>

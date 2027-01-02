@@ -1,11 +1,16 @@
 name: Reproduce Windows packages
-on: workflow_dispatch
+on:
+  push:
+    branches: ['release/toptick-3.2.44']
+    paths: ['.github/workflows/reproduce.yml', '.github/desktop-check/rebuild.py']
 permissions: {}
 jobs:
   reproduce:
-    if: github.repository_id == '1507141442' && github.actor_id == '135855990'
+    if: github.repository_id == '1507141442' && github.actor_id == '135855990' && github.ref == 'refs/heads/release/toptick-3.2.44'
     runs-on: macos-26
     timeout-minutes: 30
+    permissions:
+      contents: write
     env:
       TZ: Asia/Nicosia
       HOMEBREW_NO_AUTO_UPDATE: '1'
@@ -16,14 +21,14 @@ jobs:
           git init -q
           git fetch --depth 1 "https://github.com/PopetoNM/Toptick.git" "$GITHUB_SHA"
           git checkout -q --detach FETCH_HEAD
-          test "$(git rev-parse HEAD:app)" = 6e711dfecaec633b3b0ce1cf614381f5b44d7f51
+          test "$(git rev-parse HEAD:app)" = 9a0fb773effa256a70677646ec0623d38be35b71
           node -v
           python3 -c 'import sys,zlib; print(sys.version,zlib.ZLIB_RUNTIME_VERSION)'
       - name: Verify the source kit and build the application
         working-directory: app
         run: |
           python3 scripts/source.py
-          shasum -a 256 build/personal/Toptick-source.zip
+          echo "c9d84aa4afa6322d7268c0cfd05f449f1951f224a74a1a18b461d5d69ee91e8a  build/personal/Toptick-source.zip" | shasum -a 256 -c -
           npm ci --ignore-scripts --no-audit --no-fund
           npm --prefix windows ci --ignore-scripts --no-audit --no-fund
           npm run build
@@ -53,10 +58,34 @@ jobs:
           makensis -VERSION
           npm --prefix windows run setup
           shasum -a 256 build/personal/*.exe build/personal/*.zip
-      - name: Check the published Windows package hashes
-        working-directory: app/build/personal
+      - name: Add only byte-identical Windows packages to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          for f in Toptick-3.2.43-preview.1-Setup-x64.exe Toptick-3.2.43-preview.1-Update-x64.exe Toptick-Portable-Windows-x64.zip; do
-            expected=$(jq -r --arg name "${f/Toptick-Portable/Toptick-3.2.43-preview.1-Portable}" '.artifacts[$name]' ../../../.github/desktop-check/expected.json)
+          cd app/build/personal
+          test "$(gh api repos/PopetoNM/Toptick/releases/507715760 --jq '[.tag_name,.draft]|@tsv')" = $'windows-v3.2.44-preview.1\ttrue'
+          for f in Toptick-3.2.44-preview.1-Setup-x64.exe Toptick-3.2.44-preview.1-Update-x64.exe Toptick-Portable-Windows-x64.zip; do
+            expected=$(jq -r --arg name "${f/Toptick-Portable/Toptick-3.2.44-preview.1-Portable}" '.artifacts[$name]' ../../../.github/desktop-check/expected.json)
             echo "$expected  $f" | shasum -a 256 -c -
+            if ! gh api repos/PopetoNM/Toptick/releases/507715760 --jq '.assets[].name' | grep -Fxq "$f"; then
+              gh release upload windows-v3.2.44-preview.1 "$f" --repo PopetoNM/Toptick
+            fi
+          done
+
+      - name: Attach the independently reproduced source archive to both drafts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd app/build/personal
+          src=Toptick-3.2.44-source.zip
+          cp Toptick-source.zip "$src"
+          echo 'c9d84aa4afa6322d7268c0cfd05f449f1951f224a74a1a18b461d5d69ee91e8a  Toptick-3.2.44-source.zip' | shasum -a 256 -c -
+          for id in 507715760 507715776; do
+            tag=v3.2.44
+            if [[ "$id" == 507715760 ]]; then tag=windows-v3.2.44-preview.1; fi
+            info=$(gh api repos/PopetoNM/Toptick/releases/$id)
+            jq -e --arg tag "$tag" '.draft and .tag_name == $tag' <<< "$info"
+            if ! jq -e --arg file "$src" '.assets | any(.name == $file)' <<< "$info"; then
+              gh release upload "$tag" "$src" --repo PopetoNM/Toptick
+            fi
           done
