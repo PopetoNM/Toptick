@@ -1,0 +1,828 @@
+/* New session only. The replay toolbar and the separate end-date editor
+   share some IDs with this form, but keep their own layout and colors. */
+#modal:has(#create, .session-empty) {
+  --sd-accent: var(--tt-accent, #61e2be);
+  --sd-tint: color-mix(in srgb, var(--sd-accent) 11%, transparent);
+  --bg: #1c1d20;
+  --line: #33353a;
+  --ink: #f4f4f6;
+  --dim: #aaadb6;
+  --sd-field: #25272b;
+  --sd-stroke: #3d4047;
+  --sd-gutter: 24px;
+  --sd-height: 37px;
+  --sd-gap: 14px;
+  --sd-space: 17px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid #44464b;
+  border-radius: 17px;
+  box-shadow:
+    0 28px 98px #0009,
+    0 4px 20px #0004;
+  max-width: min(776px, 100vw - 24px);
+  max-height: calc(100vh - 28px);
+  overflow: hidden;
+}
+#modal[open]:has(#create),
+#modal:has(#create) > .block,
+#modal #create {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#modal:has(#create, .session-empty)::backdrop {
+  background: #07080ac2;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+#modal:has(#create, .session-empty) > .heading {
+  height: 64px;
+  flex: none;
+  padding: 0 var(--sd-gutter);
+  font-size: 19px;
+  font-weight: 630;
+  letter-spacing: -0.035em;
+  border-color: var(--line);
+}
+#modal:has(#create) > .heading button {
+  color: var(--dim);
+  margin-right: -6px;
+}
+#modal:has(#create) > .heading button:hover {
+  background: var(--line);
+  color: var(--ink);
+}
+#modal:has(#create) > .block {
+  border: 0;
+  padding: 0;
+}
+#modal #create .tabs {
+  top: 13px;
+  right: 64px;
+  padding: 3px;
+  background: #141518;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+#modal #create .tabs button {
+  flex: auto;
+  padding: 0 16px;
+  height: 30px;
+  border-radius: 7px;
+}
+#modal #create .tabs button.active {
+  background: #35373d;
+  color: var(--ink);
+  box-shadow:
+    0 1px 3px #0004,
+    inset 0 1px #ffffff12;
+}
+#modal #create :is(button, input):focus-visible {
+  outline: 2px solid var(--sd-accent);
+  outline-offset: -2px;
+}
+#create .setup-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #53565e transparent;
+  scrollbar-width: thin;
+}
+#create .setup-body > section {
+  padding: var(--sd-space) var(--sd-gutter);
+  border-bottom: 1px solid var(--line);
+}
+#create #propPicker,
+#create .setup-body > section:not(:has(~ section:not([hidden]))) {
+  border: 0;
+}
+#create .setup-heading {
+  margin-bottom: 10px;
+  min-height: 22px;
+}
+#create h3 {
+  font-size: 14px;
+  letter-spacing: -0.018em;
+  font-weight: 630;
+}
+#modal #sessionMarkets,
+#create #preset {
+  height: 24px;
+  padding: 0 5px;
+  margin-right: -5px;
+  font-size: 12px;
+  color: var(--dim);
+  font-weight: 510;
+}
+#modal #sessionMarkets svg {
+  width: 15px;
+}
+#modal #sessionMarkets:hover,
+#create #preset:hover,
+#create .history-ends button:hover {
+  background: var(--sd-tint);
+  color: var(--sd-accent);
+}
+#create .row {
+  align-items: flex-start;
+  gap: var(--sd-gap);
+}
+#create .row + .row {
+  margin-top: 13px;
+}
+#create .row > div,
+#create .row label,
+#create #dllField {
+  color: #bcbfc8;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 490;
+}
+#create .sd-unit {
+  margin-left: 4px;
+  font-size: 11px;
+  color: #989ca8;
+}
+#create .sd-source,
+#create .sd-dates {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr 1fr;
+}
+#create input:not([type='checkbox']),
+#create .sd-control,
+#create .sd-group,
+#create #sessionInterval {
+  display: flex;
+  align-items: center;
+  margin: 5px 0 0;
+  border: 1px solid var(--sd-stroke);
+  border-radius: 8px;
+  background: var(--sd-field);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: normal;
+  font-weight: 510;
+  width: 100%;
+  height: var(--sd-height);
+  min-width: 0;
+  padding: 0 11px;
+}
+#create input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+#create input[type='number']::-webkit-inner-spin-button,
+#create input[type='number']::-webkit-outer-spin-button {
+  appearance: none;
+  -webkit-appearance: none;
+}
+#create .sd-control {
+  text-align: left;
+  justify-content: flex-start;
+  gap: 9px;
+}
+#create .sd-select,
+#create #toggleTime {
+  justify-content: space-between;
+}
+#create .sd-control > span {
+  flex: 1;
+}
+#create .sd-select::after {
+  content: '';
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  width: 6px;
+  height: 6px;
+  flex: none;
+  color: var(--dim);
+  margin-right: 2px;
+}
+#create .sd-control svg,
+#create .sd-group svg {
+  color: var(--dim);
+  width: 16px;
+  flex: none;
+}
+#create .sd-group {
+  padding: 0 4px 0 0;
+}
+#create .sd-group button {
+  padding: 0;
+  height: 27px;
+  width: 26px;
+  border-radius: 5px;
+}
+#create .sd-group .sd-control {
+  flex: 1;
+  background: none;
+  border-radius: 7px;
+  border: 0;
+  height: 100%;
+  padding: 0 0 0 11px;
+  margin: 0;
+}
+#create .sd-placeholder {
+  color: var(--dim);
+  font-weight: 450;
+}
+#create .sd-group button:not(.sd-control):hover {
+  background: #42444b;
+}
+#create :is(input, .sd-control, .sd-group):hover {
+  border-color: #5a5d66;
+}
+#create :is(.sd-control[aria-expanded='true'], .sd-group:has([aria-expanded='true']), input:focus) {
+  border-color: var(--sd-accent);
+}
+#create :is(.sd-control[aria-expanded='true'], .sd-group:hover button) svg {
+  color: var(--sd-accent);
+}
+#create :is(.sd-group, .sd-control):has([aria-invalid='true']),
+#create #toggleTime[aria-invalid='true'] {
+  border-color: var(--red);
+}
+#create #sessionInterval {
+  background: #151619;
+  padding: 3px;
+  gap: 3px;
+}
+#create #sessionInterval button {
+  flex: 1;
+  height: 100%;
+  font-size: 12px;
+  color: var(--dim);
+}
+#create #sessionInterval button:hover {
+  background: var(--sd-field);
+}
+#create #sessionInterval [aria-pressed='true'] {
+  background: var(--sd-tint);
+  color: var(--sd-accent);
+  font-weight: 620;
+}
+#create .sd-range {
+  margin-top: 7px;
+  gap: 2px 8px;
+}
+#create .history-ends button {
+  color: #d3d5dc;
+  height: 22px;
+  font-size: 11.5px;
+  text-decoration: underline;
+  text-decoration-color: #676a73;
+  text-underline-offset: 3px;
+}
+#create .setup-plan {
+  display: flex;
+  gap: var(--sd-gap);
+}
+#create #propPicker {
+  padding: 0;
+  flex: 1;
+  min-width: 0;
+}
+#create #accountInputs {
+  flex: 3 1 calc(2 * var(--sd-gap));
+  min-width: 0;
+}
+#create #firmPreview {
+  background: #17181b;
+  border-color: var(--line);
+  padding: 14px 16px;
+  border-radius: 10px;
+}
+#create .firm-title b,
+#create #limits span:last-child b {
+  color: var(--sd-accent);
+}
+#create #dllField input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  border-color: #5c5e65;
+  background: var(--sd-field);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+#create #dllField input:checked {
+  background: var(--sd-accent);
+  border-color: var(--sd-accent);
+}
+#create #dllField input:checked::after {
+  content: '';
+  width: 4px;
+  height: 8px;
+  transform: translateY(-1px) rotate(45deg);
+  border: solid #111;
+  border-width: 0 2px 2px 0;
+}
+#create .rule-help {
+  margin-top: 23px;
+  align-self: center;
+}
+#create #limits {
+  padding: 11px 14px;
+  background: #16171a;
+  border-radius: 8px;
+  gap: 6px 12px;
+  font-size: 11.5px;
+}
+#create #limits b {
+  font-size: 12px;
+}
+#create .setup-actions {
+  flex: none;
+  position: static;
+  background: #191a1d;
+  padding: 15px var(--sd-gutter);
+  border-top: 1px solid var(--line);
+  gap: 26px;
+}
+#create #error:not(:empty) {
+  padding-top: 4px;
+}
+#create #start,
+#create #timeDone,
+#modal .session-empty #sessionMarkets {
+  background: var(--sd-accent);
+  font-size: 13px;
+  color: #0b1513;
+  font-weight: 660;
+  height: 39px;
+  padding: 0 19px;
+  border-radius: 8px;
+}
+#create #start:hover,
+#create #timeDone:hover {
+  background: color-mix(in srgb, var(--sd-accent) 85%, white);
+}
+#create #start:focus-visible,
+#create #timeDone:focus-visible {
+  outline-color: #121316;
+  outline-offset: -4px;
+}
+
+/* Dialog-local overlays. Keep the calendar and menu stack above the sticky controls. */
+#create :is(.sd-panel, #endCalendar, #sdOptions) {
+  position: fixed;
+  z-index: 4;
+  width: min(328px, 100vw - 16px);
+  max-width: none;
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #5b5e66 transparent;
+  scrollbar-width: thin;
+  margin: 0;
+  padding: 13px;
+  border-radius: 13px;
+  background: #232428;
+  color: var(--ink);
+  box-shadow:
+    0 16px 44px #0007,
+    0 2px 6px #0003;
+  border: 1px solid #494b52;
+  font-weight: 500;
+  font-size: 13px;
+}
+#create #sdOptions {
+  z-index: 5;
+  padding: 5px;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  max-height: min(276px, 100vh - 16px);
+  border-radius: 10px;
+}
+#create #sdOptions.sd-markets {
+  width: min(334px, 100vw - 16px);
+  max-height: min(400px, 100vh - 16px);
+}
+#create #sdOptions [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+  padding: 8px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+#create #sdOptions [role='option'] > span {
+  flex: 1;
+}
+#create #sdOptions [role='option']::after {
+  content: '';
+  width: 5px;
+  height: 10px;
+  margin: 0 3px 2px 1px;
+  border: solid transparent;
+  border-width: 0 1.8px 1.8px 0;
+  transform: rotate(45deg);
+}
+#create #sdOptions [aria-selected='true'] {
+  color: var(--sd-accent);
+}
+#create #sdOptions [aria-selected='true']::after {
+  border-color: var(--sd-accent);
+}
+#create #sdOptions [role='option']:hover,
+#create #sdOptions .sd-highlight {
+  background: #37393f;
+}
+#create #sdOptions .sd-highlight[aria-selected='true'] {
+  background: var(--sd-tint);
+}
+#create #sdOptions small,
+#create .sd-clock small {
+  display: block;
+  margin-top: 2px;
+  color: var(--dim);
+  font-size: 11.5px;
+  font-weight: 440;
+}
+#create .sd-category {
+  font-size: 10.5px;
+  letter-spacing: 0.075em;
+  font-weight: 630;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 10px 11px 6px;
+}
+#create .sd-category:not(:first-child) {
+  border-top: 1px solid var(--sd-stroke);
+  margin-top: 4px;
+}
+#create #sdOptions.sd-months {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  border: 1px solid #494b52;
+  background: #1c1e22;
+  border-radius: 12px;
+  padding: 6px;
+}
+#create #sdOptions.sd-months [role='option'] {
+  justify-content: center;
+  text-align: center;
+  font-size: 12px;
+  padding: 4px 0;
+  min-height: 38px;
+}
+#create #sdOptions.sd-months [role='option']::after {
+  display: none;
+}
+#create #sdOptions.sd-months [aria-selected='true'] {
+  background: var(--sd-tint);
+}
+#create :is(#startCalendar, #endCalendar) {
+  width: min(342px, 100vw - 16px);
+  background: #1e2025;
+  border-color: #3e424b;
+  border-radius: 16px;
+  box-shadow:
+    0 16px 42px #0008,
+    0 2px 6px #0005,
+    inset 0 1px #ffffff08;
+  font-variant-numeric: tabular-nums;
+}
+#create .end-nav {
+  gap: 5px;
+  margin-bottom: 7px;
+}
+#create .end-nav span > svg {
+  display: none;
+}
+#create .end-nav button {
+  color: #d3d7df;
+  height: 31px;
+  width: 31px;
+  border-radius: 8px;
+  background: #292c32;
+}
+#create .end-nav .sd-select {
+  width: auto;
+  font-size: 14px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  margin: 0;
+  padding: 0 10px;
+  gap: 10px;
+  border: 1px solid #373b44;
+  color: var(--ink);
+  background: #282b31;
+}
+#create .end-nav button:enabled:hover,
+#create .end-nav button[aria-expanded='true'] {
+  background: var(--sd-tint);
+  color: var(--sd-accent);
+}
+#create #startPrev {
+  margin-left: auto;
+}
+#create .end-week {
+  color: #a4abb8;
+  font-size: 11px;
+  font-weight: 540;
+  padding: 6px 0;
+  border-bottom: 1px solid #ffffff0e;
+  margin-bottom: 5px;
+}
+#create :is(#endDays, #startDays) {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  height: clamp(165px, 25vh, 204px);
+  row-gap: 1px;
+}
+#create :is(#endDays, #startDays) button {
+  color: var(--ink);
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 510;
+}
+#create :is(#endDays, #startDays) .adjacent,
+#create #endDays .closed {
+  color: var(--dim);
+}
+#create :is(#endDays, #startDays) button:disabled {
+  color: #70747f;
+  background: transparent;
+  cursor: not-allowed;
+  opacity: 1;
+}
+#create #startDays button:disabled {
+  /* Keep unavailable days disabled while allowing the history hint on hover. */
+  pointer-events: auto;
+}
+#create :is(#endDays, #startDays) .adjacent:disabled {
+  color: #505561;
+}
+#create #endDays button.in-range {
+  border-radius: 0;
+  background: var(--sd-tint);
+}
+#create #endDays button.origin {
+  color: var(--sd-accent);
+  background: var(--sd-tint);
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px var(--sd-accent);
+}
+#create :is(#endDays, #startDays) button:enabled:hover {
+  background: var(--sd-tint);
+  color: var(--sd-accent);
+  border-radius: 10px;
+}
+#create :is(#endDays, #startDays) button[aria-pressed='true']:enabled {
+  color: #111815;
+  background: var(--sd-accent);
+  border-radius: 10px;
+  font-weight: 660;
+}
+#create :is(#endDays, #startDays) button[aria-pressed='true']:focus-visible {
+  outline-color: #17241d;
+  outline-offset: -3px;
+}
+#create .sd-shortcuts,
+#create .end-shortcuts {
+  display: flex;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--sd-stroke);
+  margin-top: 10px;
+}
+#create :is(.sd-shortcuts, .end-shortcuts) button {
+  flex: 1 1 auto;
+  padding: 0 5px;
+  font-size: 11.5px;
+  color: #d3d5dd;
+  border: 1px solid var(--sd-stroke);
+  background: #2c2d32;
+}
+#create :is(.sd-shortcuts, .end-shortcuts) button:hover {
+  background: var(--sd-stroke);
+  color: white;
+}
+#create .sd-day-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 28px;
+  margin-top: 6px;
+  text-align: center;
+  font-size: 11.5px;
+  color: #c8d0d9;
+  background: #17191d;
+  border-radius: 7px;
+}
+#create .sd-day-info::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sd-accent);
+}
+#create .sd-day-info.sd-unavailable::before {
+  background: #9096a3;
+}
+#create #startCalendar .sd-shortcuts {
+  padding: 0;
+  border: 0;
+  margin-top: 8px;
+  gap: 8px;
+}
+#create #startCalendar .sd-shortcuts button {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 2px;
+  padding: 0 11px;
+  color: var(--dim);
+  font-weight: 470;
+  font-size: 11px;
+  border-color: #383c44;
+  border-radius: 9px;
+  background: #282b31;
+  height: 47px;
+}
+#create #startCalendar .sd-shortcuts strong {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 580;
+}
+#create #startCalendar .sd-shortcuts button:hover {
+  background: var(--sd-tint);
+  border-color: var(--sd-accent);
+}
+#create #timePanel {
+  width: min(256px, 100vw - 16px);
+}
+#create .sd-clock {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  text-align: center;
+  gap: 10px;
+}
+#create .sd-clock button {
+  width: 100%;
+  color: var(--dim);
+}
+#create .sd-clock button[data-adjust='1'] svg {
+  transform: rotate(180deg);
+}
+#create .sd-clock [role='spinbutton'] {
+  background: #17181b;
+  color: var(--ink);
+  font-size: 23px;
+  height: 44px;
+}
+#create .sd-clock [role='spinbutton']:focus {
+  outline: 1px solid var(--sd-accent);
+  color: var(--sd-accent);
+}
+#create #timeRange {
+  display: block;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--dim);
+  margin-top: 5px;
+}
+#create #timeRange.fall {
+  color: var(--red);
+}
+#create .sd-clock button:hover {
+  background: var(--sd-stroke);
+  color: var(--sd-accent);
+}
+#create #timeDone {
+  margin-top: 12px;
+  width: 100%;
+  height: 32px;
+}
+@media (max-height: 750px) {
+  #modal:has(#create) {
+    --sd-space: 12px;
+    --sd-height: 34px;
+    max-height: calc(100vh - 18px);
+  }
+  #modal:has(#create) > .heading {
+    height: 56px;
+  }
+  #modal #create .tabs {
+    top: 9px;
+  }
+  #create .setup-heading {
+    margin-bottom: 6px;
+  }
+  #create .row + .row,
+  #create #limits {
+    margin-top: 8px;
+  }
+  #create .setup-actions {
+    padding-block: 12px;
+  }
+}
+@media (max-height: 610px) {
+  #create :is(#startCalendar, #endCalendar) {
+    padding: 9px 12px;
+  }
+  #create :is(#endDays, #startDays) {
+    row-gap: 1px;
+  }
+  #create :is(.end-shortcuts, .sd-shortcuts) {
+    margin-top: 6px;
+    padding-top: 6px;
+  }
+  #create .end-week {
+    padding-block: 4px;
+  }
+}
+@media (max-width: 760px) {
+  #modal:has(#create) {
+    --sd-gutter: 16px;
+    --sd-gap: 10px;
+  }
+  #create .setup-plan {
+    flex-direction: column;
+  }
+  #create #accountInputs,
+  #create #propPicker {
+    flex: auto;
+  }
+  #create .sd-source,
+  #create .sd-dates {
+    grid-template-columns: 1.3fr 0.86fr 1fr;
+  }
+  #create .sd-group .sd-control {
+    padding-left: 7px;
+    gap: 6px;
+  }
+  #create .row {
+    flex-wrap: wrap;
+  }
+  #create #evaluation .row > * {
+    flex: 1 1 40%;
+  }
+}
+@media (max-width: 600px) {
+  #modal #create .tabs {
+    position: static;
+    margin: 10px var(--sd-gutter) 0;
+  }
+  #modal #create .tabs button {
+    flex: 1;
+  }
+  #create .sd-source,
+  #create .sd-dates {
+    grid-template-columns: 1fr 1fr;
+  }
+  #create .sd-source > :first-child,
+  #create .sd-dates > :first-child {
+    grid-column: 1 / -1;
+  }
+  #create .setup-actions {
+    gap: 9px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #create .setup-actions > div {
+    max-height: 15vh;
+    overflow-y: auto;
+  }
+  #create #limits {
+    flex-direction: column;
+    align-items: start;
+  }
+  #create #firmPreview {
+    padding: 12px;
+  }
+}
+@media (max-width: 420px) {
+  #create .end-nav .sd-select {
+    font-size: 13px;
+    padding: 0 6px;
+    gap: 7px;
+  }
+  #create .sd-day-info {
+    font-size: 10.5px;
+  }
+  #create .sd-source,
+  #create .sd-dates {
+    grid-template-columns: 1fr;
+  }
+  #create #accountInputs > *,
+  #create #evaluation .row > *,
+  #create #propPicker .row > * {
+    flex: 1 1 100%;
+  }
+  #create .rule-help {
+    margin-top: 0;
+  }
+}

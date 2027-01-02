@@ -1,31 +1,30 @@
 ![Toptick — Replay the market. Review your trades. Free for Mac and Windows.](docs/images/toptick-replay.png)
 
-**Toptick is a free desktop trading simulator.** Step through a session one candle at a time, place a simulated order, then see what happened after you closed it. Your drawings, trades and notes stay on your computer. You can practice offline without an account or API key.
+# Toptick
 
-[Download](#download) · [First replay](#try-a-replay) · [Screenshots](#inside-toptick) · [Updates](#updates-and-market-data) · [Help](docs/Help.md)
+**Free, open-source futures replay for macOS and Windows.** Practice on generated MNQ and MES prices, place simulated orders and review your trades in a local journal. Your sessions and drawings stay on your computer.
+
+[Application source](app/) · [Build guide](app/README.md) · [Release checks](.github/desktop-check/) · [Windows playback source](components/opus/) · [AGPL v3](LICENSE) · [Notices](app/NOTICE.md)
+
+## Toptick 3.2.43
+
+- Study price action with linked charts, drawing tools, 1,184 local studies across 19 categories and a PineTS editor.
+- Try evaluation or funded account simulations from 21 futures firms. Track simulated payouts and review the plan assumptions before starting. Rules can change. No money changes hands.
+- Revisit entries, stops and targets, compare actual trades with skipped setups and create a PNG or MP4 recap.
+- Choose five offline practice days, connect a personal data account or import supported local files. Price archives and credentials stay outside the source tree.
 
 ## Download
 
-| Download | Requirements | Guide |
+| Toptick 3.2.43 | Install | Verify |
 | --- | --- | --- |
-| **[Windows Setup](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.24-preview.1/Toptick-Setup.exe)** · Recommended for Windows | Windows 10 or 11, x64 | [Install or resume a download](Windows/README.md) |
-| **[Windows Portable](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.24-preview.1/Toptick-Portable.exe)** | Windows 10 or 11, x64 | [Keep the app in one folder](Windows/README.md#portable-with-automatic-updates) |
-| **[Mac DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.24/Toptick-3.2.24.dmg)** · 1.83 GB | Apple silicon, macOS 14 or newer | [Install and verify on Mac](Mac/README.md) |
+| [Mac](Mac/README.md) · Apple silicon, macOS 14+ | [Download DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/Toptick-3.2.43.dmg) | [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/SHA256SUMS-Mac.txt) |
+| [Windows](Windows/README.md) · x64 preview 1 | [Download Setup](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.43-preview.1/Toptick-3.2.43-preview.1-Setup-x64.exe) · [Portable ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.43-preview.1/Toptick-Portable-Windows-x64.zip) | [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.43-preview.1/SHA256SUMS-Windows.txt) |
 
-Keep **5 GB free**. Both Windows starters download about 2 GB on first use. Use the installers above instead of GitHub’s **Code → Download ZIP**.
+[Application source](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/Toptick-3.2.43-source.zip) · [Windows Opus source](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/Toptick-3.2.43-Windows-Opus-source.zip) · [Release history](https://github.com/PopetoNM/Toptick/releases)
 
-<details>
-<summary>Windows download interrupted?</summary>
+**Already have Toptick?** Keep your old installation and backups. This edition uses a separate **Toptick Personal** profile. Your previous replays depend on their original data. Earlier releases and their update channels have been retired.
 
-Reopen the same Setup file and choose **Retry** to resume. If you prefer a ZIP, get the [small starter ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.24-preview.1/Toptick-Windows-Starters.zip), choose **Extract All**, [verify the file](Windows/README.md#check-the-download) and run **Toptick-Setup.exe**.
-
-</details>
-
-[Can’t find Toptick after restarting Windows?](Windows/README.md#if-toptick-disappears-after-closing)
-
-## Build status
-
-The downloads above remain on **3.2.24** for Mac and **3.2.24-preview.1** for Windows. The next builds under test are **3.2.41** for Mac and **3.2.41-preview.1** for Windows Setup and Portable. They include release-time Data Wick levels, clearer ruler counts and Windows update recovery changes. These builds are still private.
+The Mac app is ad hoc signed and has no Apple notarization. Windows packages have no Authenticode signature. Check the linked hashes before opening a file. You can also [build from source](app/README.md#build-from-a-fresh-extraction).
 
 ## Try a replay
 
@@ -34,7 +33,7 @@ The downloads above remain on **3.2.24** for Mac and **3.2.24-preview.1** for Wi
 *The screenshots use generated candles and a simulated account. No orders go to a broker.*
 
 1. Click the Toptick logo to open **Sessions**. Choose **New session** (or **New challenge** in Prop mode), then **Classic**. To practice against a drawdown limit, choose **Prop challenge** instead.
-2. Select **MNQ + MES · 1 minute**. Try **December 7, 2026 at 09:29 New York time**, just before the cash open. This bundled history is synthetic and works offline.
+2. Select **MNQ + MES · 1 minute**. Choose an available practice day shortly before the New York cash open.
 3. Choose **Start session** or **Start challenge**. Click the chart and press **Space** to play or pause. Press **→** to advance one bar. Type `5m` and press **Enter** to switch intervals.
 4. Draw a **Long** or **Short** position, then choose **Place order**. Review the quantity, entry, stop and target. Confirm to submit the simulated order.
 
@@ -56,6 +55,8 @@ The downloads above remain on **3.2.24** for Mac and **3.2.24-preview.1** for Wi
 
 Open **Indicators** and search by name or abbreviation. Try **Awesome Oscillator** for momentum or **SMT Divergence** on a paired MNQ and MES chart. Star a study to find it again.
 
+**[News / Data Wick](docs/Replay.md#data-wick)** draws two horizontal lines at the release high and low. Each ends where price first touches or sweeps that level after the release window.
+
 <details>
 <summary>See the indicator library</summary>
 
@@ -71,25 +72,8 @@ Open **Journal → Taken** and select a trade. Compare **Entry** and **Exit**, g
 
 ## Updates and market data
 
-| What you want | Where to go |
-| --- | --- |
-| Get app updates | On Mac or installed Windows, use **Toptick → Automatic App Updates**. When an update is ready, quit normally and let it finish before reopening. [Windows Portable has its own launcher controls](Windows/README.md#portable-with-automatic-updates). |
-| Refresh prices and news | Open **Toptick → Market Data Updates…** to enable weekly checks or choose **Check now**. Delayed NQ minute candles and completed USD news work without a key. |
-| Add individual Nasdaq-100 trades | Create a personal key with [London Strategic Edge](https://londonstrategicedge.com/data/), then use **Connect LSE** in Market Data Updates. [See the setup steps and data limits](docs/Replay.md#optional-tick-data). |
-
-## New in 3.2.24 for Mac and Windows
-
-- **Original** shows the drawings saved with the trade. **Latest** includes your later edits.
-- **After exit** lets you replay the candles you have already seen. Your recorded exit and P&L stay fixed.
-- Draw directly in the journal or in **Jump to trade**. Your edits sync to the session chart.
-
-## Learn more
-
-- [Compare markets, add indicators and practice with order flow](docs/Replay.md)
-- [Review skipped setups and make a trade video](docs/Replay.md#review-a-skipped-setup)
-- [Fix installation and update errors](docs/Help.md)
-- [Report a problem or suggest a feature](CONTRIBUTING.md)
+Choose **Practice offline** to start without an account. For personal history, use a [London Strategic Edge](https://londonstrategicedge.com/docs/data-access) account or [import your own authorized data](app/README.md#use). Weekly data refresh and app updates are separate settings.
 
 ## Credits
 
-The [Windows release notes](https://github.com/PopetoNM/Toptick/releases/tag/windows-v3.2.24-preview.1) list the video encoder and open-source components. Car edits use photographs from Wikimedia Commons. Keep the [photographer credits and licences](https://github.com/PopetoNM/Toptick/releases/download/v3.2.24/Car-Credits.txt) with shared edits and follow the applicable ShareAlike terms.
+Toptick is an independent simulator by Plamen. It has no brokerage connection. The app code is [AGPL-3.0-only](LICENSE). See [third-party notices](app/NOTICE.md), [media terms](app/media/REEL-NOTICES.md), [credits](app/media/Car-Credits.txt) and [earlier release information](docs/Components.md). Personal market data is subject to separate provider terms.

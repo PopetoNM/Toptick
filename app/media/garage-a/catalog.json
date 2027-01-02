@@ -1,0 +1,182 @@
+[
+  {
+    "brand": "Ferrari",
+    "model": "F40",
+    "file": "f40.jpg",
+    "author": "Will ainsworth (photo), Bob Castle (retouching)",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:F40_Ferrari_20090509.jpg"
+  },
+  {
+    "brand": "Ferrari",
+    "model": "812 GTS",
+    "file": "812-gts.jpg",
+    "author": "Renek78 (photo), TKOIII (crop)",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Ferrari_812_GTS_in_Kuala_Lumpur,_Malaysia_(cropped).jpg"
+  },
+  {
+    "brand": "Ferrari",
+    "model": "Daytona SP3",
+    "file": "daytona-sp3.jpg",
+    "author": "Prova MO",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Ferrari_Daytona_SP3_front_side_at_CF_2022.jpg"
+  },
+  {
+    "brand": "Ferrari",
+    "model": "SF90 Stradale",
+    "file": "sf90-stradale.jpg",
+    "author": "Calreyn88",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:2023_Ferrari_SF90_2.jpg"
+  },
+  {
+    "brand": "Lamborghini",
+    "model": "Aventador S",
+    "file": "aventador-s.jpg",
+    "author": "Calreyn88",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Lamborghini_Aventador_S_(44554).jpg"
+  },
+  {
+    "brand": "Lamborghini",
+    "model": "Huracán STO",
+    "file": "huracan-sto.jpg",
+    "author": "MrWalkr",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:2021_Lamborghini_Huracan_STO_Blue.jpg"
+  },
+  {
+    "brand": "Lamborghini",
+    "model": "Diablo GT",
+    "file": "diablo-gt.jpg",
+    "author": "MrWalkr",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:2000_Lamborghini_Diablo_GT_Orange.jpg"
+  },
+  {
+    "brand": "Lamborghini",
+    "model": "Countach",
+    "file": "countach.jpg",
+    "author": "Calreyn88",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Lamborghini_Countach_16.jpg"
+  },
+  {
+    "brand": "Maserati",
+    "model": "MC20",
+    "file": "mc20.jpg",
+    "author": "Mr.choppers",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:2023_Maserati_MC20_in_Digital_Mint,_rear_right.jpg"
+  },
+  {
+    "brand": "Maserati",
+    "model": "MCXtrema",
+    "file": "mcxtrema.jpg",
+    "author": "Calreyn88",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Maserati_MCXtrema.jpg"
+  },
+  {
+    "brand": "Maserati",
+    "model": "MC12",
+    "file": "mc12.jpg",
+    "author": "Calreyn88",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Maserati_MC12_Blue_Carbon.jpg"
+  },
+  {
+    "brand": "Maserati",
+    "model": "GranCabrio Trofeo",
+    "file": "grancabrio-trofeo.jpg",
+    "author": "Matti Blume",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Maserati_GranCabrio_Trofeo,_Motortreff_Bella_Italia_2024,_Munich_(P1190427).jpg"
+  },
+  {
+    "brand": "Pagani",
+    "model": "Utopia",
+    "file": "utopia.jpg",
+    "author": "MrWalkr",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Silver_Pagani_Utopia_FOS25.jpg"
+  },
+  {
+    "brand": "Pagani",
+    "model": "Zonda S Roadster",
+    "file": "zonda-s-roadster.jpg",
+    "author": "Calreyn88",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Pagani_Zonda_S_Roadster_2.jpg"
+  },
+  {
+    "brand": "Pagani",
+    "model": "Huayra",
+    "file": "huayra.jpg",
+    "author": "Calreyn88",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:2013_Pagani_Huayra.jpg"
+  },
+  {
+    "brand": "Pagani",
+    "model": "Imola Roadster",
+    "file": "imola-roadster.jpg",
+    "author": "Calreyn88",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:2024_Pagani_Huayra_Imola_2.jpg"
+  },
+  {
+    "brand": "McLaren",
+    "model": "Speedtail",
+    "file": "speedtail.jpg",
+    "author": "MrWalkr",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:McLaren_Speedtail_HCC22.jpg"
+  },
+  {
+    "brand": "McLaren",
+    "model": "720S",
+    "file": "720s.jpg",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:2018_McLaren_720S_V8_S-A_4.0.jpg"
+  },
+  {
+    "brand": "McLaren",
+    "model": "Senna",
+    "file": "senna.jpg",
+    "author": "MrWalkr",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:McLaren_Senna_Monaco.jpg"
+  },
+  {
+    "brand": "McLaren",
+    "model": "Artura",
+    "file": "artura.jpg",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:McLaren_Artura_IAA_2021_1X7A0137.jpg"
+  }
+]

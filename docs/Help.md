@@ -4,31 +4,18 @@
 
 ## Download problems
 
-- **A browser download stopped halfway on Windows.** Use [Windows Setup](../Windows/README.md#install-with-automatic-updates). It downloads the large files in parts and resumes interrupted transfers. Keep the starter in its original folder and choose **Retry**.
-- **There is no installer inside the ZIP.** If the folder is called `Toptick-main`, you downloaded the repository. Use the [app downloads](../README.md). If you have the full portable ZIP, extract the whole folder and open **Toptick.exe**.
-- **macOS cannot verify the developer.** Check the [Mac download and signature instructions](../Mac/README.md#if-macos-cannot-verify-the-developer) before opening the app.
-- **A checksum differs.** Stop, delete that download and get the file and its matching checksum again from the same official release. Leave system protections enabled.
+Get [3.2.43 for Mac or Windows](../README.md#download) and compare the checksum before running it. Prior releases have been withdrawn. Old links may return 404. Keep your earlier installation and back up your saved sessions before making changes.
 
 ## Update error codes
 
-| Code | Next step |
-| --- | --- |
-| TT-101 | Check the internet connection and retry. |
-| TT-102 | Verification failed. Retry with a fresh download from the official release. |
-| TT-103 | Free at least 5 GB of disk space. |
-| TT-104 | Check that Toptick can write to its update folder. |
-| TT-105 | Quit all copies of Toptick, then retry. |
-| TT-106 | Check the system requirements and use a writable installation folder. On Mac, install in Applications before launching. |
-| TT-107 | Reopen Toptick and check for updates again. |
-
-After an app update downloads, quit Toptick normally and let installation finish before reopening it. On Windows Portable, always start from **Toptick-Portable.exe**. Market data updates run separately.
+This version keeps a separate profile. Previous update channels have been retired. An update error does not imply lost replays. Keep your current installation and note any TT code. See [Windows recovery](../Windows/README.md#if-toptick-disappears-after-closing) and [Mac guidance](../Mac/README.md#automatic-updates-and-recovery).
 
 ## A chart or session looks different
 
-- **No NQ dates appear.** Use **Market Data Updates…** to download the delayed NQ feed. Choose the bundled **MNQ + MES** feed to practice offline.
+- **No NQ dates appear.** Connect a personal data account under **Settings → Markets** or choose **Practice offline** to use generated MNQ and MES prices.
 - **The replay stops early.** Check **End date** and the evaluation status in the trophy panel. A weekend end date can stop at the previous available session.
-- **A session is missing.** Check **Sessions → Deleted** and confirm you are using the same operating system account. Keep your saved data in place while troubleshooting.
+- **A session is missing.** Confirm that you opened the same edition, then check **Sessions → Deleted** and confirm you are using the same operating system account. Keep your saved data in place while troubleshooting.
 
 ## Report a problem
 
-[Open a bug report](https://github.com/PopetoNM/Toptick/issues/new?template=bug.yml) or use **#bug-reports** in the Toptick Discord. Include the platform, app version, steps, expected result and actual result. For replay issues, add the instrument, timeframe, date and time zone. Share the TT code or download filename if relevant. Remove private notes, keys and account details from screenshots.
+[Open a bug report](https://github.com/PopetoNM/Toptick/issues/new?template=bug.yml). Include the platform, app version, steps, expected result and actual result. For replay issues, add the instrument, timeframe, date and time zone. Share the TT code or download filename if relevant. Remove private notes, keys and account details from screenshots.

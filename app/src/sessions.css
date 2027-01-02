@@ -1,0 +1,1402 @@
+/* Optimizer lives above the replay canvases, below the app's toast and modal. */
+#dashboard {
+  --surface: #111b26;
+  --field: #1b2936;
+  --edge: #253442;
+  --quiet: #a3b4c5;
+  --fg: #eff6fc;
+  --accent: var(--mint, #48f5c4);
+  --gain: #51e2b9;
+  --loss: #ff8191;
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  color-scheme: dark;
+  color: var(--fg);
+  background: #0a111a;
+  font:
+    500 13px/1.45 Inter,
+    -apple-system,
+    sans-serif;
+  letter-spacing: -0.012em;
+  font-variant-numeric: tabular-nums;
+}
+#dashboard[hidden] {
+  display: none;
+}
+#dashboard .ses-shell {
+  display: grid;
+  height: 100%;
+  grid-template-columns: 52px 210px minmax(0, 1fr);
+  grid-template-rows: 54px minmax(0, 1fr);
+  --pad: clamp(20px, 2.45vw, 42px);
+  --gap: clamp(14px, 1.25vw, 22px);
+  --inset: clamp(16px, 1.4vw, 24px);
+}
+#dashboard .ses-shell.is-collapsed {
+  grid-template-columns: 52px minmax(0, 1fr);
+}
+#dashboard .ses-shell.is-compact {
+  --pad: 18px;
+  --gap: 12px;
+  --inset: 14px;
+}
+#dashboard .ses-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#dashboard .ses-flex {
+  flex: 1;
+  min-width: 0;
+}
+#dashboard h1,
+#dashboard h2,
+#dashboard h3,
+#dashboard p,
+#dashboard dl,
+#dashboard dd {
+  margin: 0;
+}
+#dashboard h2 {
+  font-size: 19px;
+  font-weight: 620;
+  letter-spacing: -0.035em;
+}
+#dashboard h3 {
+  font-size: 15px;
+  font-weight: 605;
+  letter-spacing: -0.025em;
+}
+#dashboard button,
+#dashboard summary,
+#dashboard select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 33px;
+  padding: 0 12px;
+  gap: 7px;
+  border-radius: 7px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 520;
+  letter-spacing: -0.012em;
+  transition:
+    background-color 0.12s,
+    color 0.12s,
+    box-shadow 0.12s;
+}
+#dashboard summary {
+  list-style: none;
+}
+#dashboard summary::-webkit-details-marker {
+  display: none;
+}
+#dashboard svg {
+  display: block;
+  flex-shrink: 0;
+}
+#dashboard button:hover,
+#dashboard summary:hover,
+#dashboard details[open] > summary {
+  color: white;
+  background: #ffffff0d;
+}
+#dashboard :is(button, summary, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#dashboard .ses-square,
+#dashboard .ses-dots summary,
+#dashboard .ses-settings summary {
+  width: 32px;
+  height: 32px;
+  color: #b6b9c1;
+  padding: 0;
+}
+#dashboard .ses-primary {
+  background: var(--accent);
+  color: #08131e;
+  font-weight: 630;
+  box-shadow:
+    inset 0 1px 0 #ffffff26,
+    0 1px 3px #0002;
+}
+#dashboard .ses-primary:hover {
+  background: #a2ffe4;
+}
+#dashboard .ses-secondary,
+#dashboard .ses-style summary,
+#dashboard select {
+  background: var(--field);
+  color: #e8eaef;
+  box-shadow: inset 0 0 0 1px #ffffff08;
+}
+#dashboard .ses-secondary:hover,
+#dashboard .ses-style summary:hover,
+#dashboard select:hover {
+  background: #233645;
+}
+#dashboard button:active,
+#dashboard summary:active {
+  filter: brightness(0.9);
+}
+#dashboard .ses-caption {
+  font-size: 12px;
+  color: var(--quiet);
+}
+#dashboard .is-gain {
+  color: var(--gain);
+}
+#dashboard .is-loss {
+  color: var(--loss);
+}
+
+/* App navigation */
+#dashboard .ses-rail,
+#dashboard .ses-sidebar {
+  display: flex;
+  flex-direction: column;
+  grid-row: 1 / -1;
+  border-right: 1px solid var(--edge);
+  background: var(--surface);
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+#dashboard .ses-rail {
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 12px;
+  background: #08131e;
+}
+#dashboard .ses-rail button {
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  color: var(--quiet);
+  border-radius: 9px;
+}
+#dashboard .ses-rail button:hover {
+  color: white;
+}
+#dashboard .ses-rail .ses-brand {
+  width: 100%;
+  height: 54px;
+  border-radius: 0;
+  color: #fff;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--edge);
+}
+#dashboard .ses-rail button:not(.ses-brand) svg {
+  width: 19px;
+  height: 19px;
+}
+#dashboard .ses-rail .ses-nav span {
+  display: none;
+}
+#dashboard .ses-sidebar {
+  gap: 4px;
+  padding: 0 12px 10px;
+}
+#dashboard .ses-side-title {
+  padding: 0 0 0 10px;
+  height: 54px;
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 630;
+  letter-spacing: -0.035em;
+  flex: none;
+}
+#dashboard .ses-sidebar .ses-nav {
+  height: 37px;
+  justify-content: flex-start;
+  color: var(--quiet);
+  gap: 11px;
+  font-size: 13px;
+}
+#dashboard .ses-nav svg {
+  width: 17px;
+  height: 17px;
+}
+#dashboard .ses-nav:hover {
+  color: #fff;
+  background: #1a2a37;
+}
+#dashboard .ses-shell .ses-nav[aria-current] {
+  color: var(--accent);
+  background: #153633;
+  font-weight: 600;
+}
+#dashboard .ses-resume {
+  width: 100%;
+  gap: 12px;
+  height: auto;
+  padding: 12px 10px;
+  justify-content: flex-start;
+  text-align: left;
+}
+#dashboard .ses-resume svg {
+  color: var(--accent);
+}
+#dashboard .ses-resume span,
+#dashboard .ses-resume small,
+#dashboard .ses-card-title h3 {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#dashboard .ses-resume small {
+  font-size: 11.5px;
+  color: var(--quiet);
+  margin-top: 3px;
+}
+#dashboard .ses-data {
+  height: 43px;
+  font-size: 11.5px;
+  color: var(--quiet);
+  border-top: 1px solid var(--edge);
+  border-radius: 0;
+  justify-content: flex-start;
+  padding: 8px 0 0 10px;
+}
+#dashboard .ses-led {
+  width: 6px;
+  height: 6px;
+  background: #47cdaa;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #47cdaa10;
+}
+#dashboard .ses-header {
+  padding: 0 17px 0 22px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--edge);
+  gap: 7px;
+  position: relative;
+  z-index: 4;
+}
+#dashboard .ses-crumb {
+  gap: 7px;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+#dashboard .ses-crumb button {
+  padding: 0;
+  font-size: 13px;
+}
+#dashboard .ses-crumb button:hover {
+  background: transparent;
+}
+#dashboard .ses-crumb b {
+  font-weight: 560;
+  color: var(--fg);
+}
+#dashboard .ses-crumb svg {
+  width: 14px;
+  height: 14px;
+  color: #64676d;
+}
+#dashboard .ses-crumb span,
+#dashboard .ses-count {
+  display: inline-grid;
+  place-items: center;
+  background: #222427;
+  font-size: 11px;
+  font-weight: 550;
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: #acb1bc;
+}
+#dashboard .ses-crumb span {
+  background: #307dfb20;
+  color: #78aafa;
+}
+#dashboard .ses-divider {
+  width: 1px;
+  height: 19px;
+  background: var(--edge);
+  margin: 0 4px;
+}
+#dashboard .ses-menu {
+  position: relative;
+  flex-shrink: 0;
+}
+#dashboard .ses-menu[open] {
+  z-index: 3;
+}
+#dashboard .ses-popup {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  background: #152332;
+  padding: 5px;
+  min-width: 154px;
+  border: 1px solid #324655;
+  border-radius: 10px;
+  box-shadow: 0 14px 36px #0009;
+}
+#dashboard .ses-popup button {
+  justify-content: space-between;
+  padding: 0 10px;
+  gap: 16px;
+  height: 32px;
+  width: 100%;
+  color: #d6dae2;
+  font-size: 12px;
+}
+#dashboard .ses-popup button:hover {
+  background: #203141;
+}
+#dashboard .ses-popup svg {
+  color: var(--accent);
+}
+#dashboard .ses-dots .ses-popup button {
+  justify-content: flex-start;
+  gap: 10px;
+}
+#dashboard .ses-dots .ses-popup svg {
+  color: var(--quiet);
+}
+#dashboard .ses-style summary svg:last-child,
+#dashboard .ses-mode summary svg:last-child {
+  opacity: 0.8;
+  width: 13px;
+  height: 13px;
+}
+
+/* Mode banner */
+#dashboard .ses-scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #36393f transparent;
+  min-width: 0;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+}
+#dashboard .ses-content {
+  margin: 0 auto;
+  max-width: 1770px;
+  padding: var(--pad) var(--pad) 50px;
+}
+#dashboard .ses-hero {
+  isolation: isolate;
+  position: relative;
+  border-radius: 15px;
+  border: 1px solid #292c32;
+  margin-bottom: clamp(26px, 2.6vw, 42px);
+  padding: clamp(27px, 2.55vw, 43px) clamp(30px, 3.05vw, 54px);
+  overflow: hidden;
+  --center: 69%;
+  background: linear-gradient(105deg, #17181b 0%, #131519 43%, #11141c 74%, #141518);
+}
+#dashboard .ses-art {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  width: clamp(540px, 66%, 940px);
+  height: 100%;
+  top: 0;
+  left: var(--center);
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse 20% 45% at 50% 50%, #559aff73, transparent),
+    radial-gradient(ellipse 24% 85% at 43% 62%, #24d6ff40, transparent),
+    radial-gradient(ellipse 27% 68% at 59% 59%, #8054ff4a, transparent),
+    radial-gradient(ellipse 43% 94% at 50% 74%, #1756ff66, transparent);
+}
+#dashboard .ses-art::before,
+#dashboard .ses-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, #bedaff38 0.8px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(ellipse 46% 78% at center, #000a, transparent);
+  -webkit-mask-image: radial-gradient(ellipse 46% 78% at center, #000a, transparent);
+}
+#dashboard .ses-art::after {
+  inset: auto 0 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 14%,
+    #25c9ff 38%,
+    #93bdff,
+    #9c68ff 63%,
+    transparent 85%
+  );
+}
+#dashboard .ses-art > svg:first-child {
+  position: absolute;
+  height: 115%;
+  width: 100%;
+}
+#dashboard .ses-art .ses-mark {
+  width: clamp(104px, 10.1vw, 165px);
+  color: #f7fbff;
+  filter: drop-shadow(0 10px 24px #153bc266) drop-shadow(0 0 18px #98dcff3b);
+}
+#dashboard .ses-art .ses-mark path:nth-child(2) {
+  fill: #c4f1ff;
+}
+#dashboard .ses-art .ses-mark path:nth-child(3) {
+  fill: #d3d9ff;
+}
+#dashboard .ses-intro {
+  width: min(385px, 48%);
+}
+#dashboard .ses-mode {
+  width: max-content;
+}
+#dashboard .ses-mode .ses-popup {
+  left: 0;
+  right: auto;
+}
+#dashboard .ses-mode summary {
+  height: 27px;
+  gap: 6px;
+  font-size: 11.5px;
+  border-radius: 6px;
+  background: #ffffff0b;
+  box-shadow: inset 0 0 0 1px #ffffff0c;
+  color: #d5d9df;
+  padding: 0 9px;
+}
+#dashboard .ses-mode summary svg:first-child {
+  width: 14px;
+  color: var(--accent);
+}
+#dashboard h1 {
+  font-size: clamp(25px, 2.25vw, 37px);
+  font-weight: 620;
+  letter-spacing: -0.046em;
+  line-height: 1.15;
+  margin: 17px 0 9px;
+}
+#dashboard .ses-intro p {
+  color: var(--quiet);
+  font-size: clamp(13px, 1vw, 14px);
+  font-weight: 440;
+  line-height: 1.55;
+  max-width: 355px;
+}
+#dashboard .ses-intro > .ses-row {
+  margin-top: 24px;
+}
+#dashboard .ses-intro > .ses-row button {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+#dashboard .is-compact .ses-hero {
+  padding: 22px 28px;
+  margin-bottom: 24px;
+}
+#dashboard .is-compact h1 {
+  font-size: 26px;
+  margin: 12px 0 6px;
+}
+#dashboard .is-compact .ses-intro > .ses-row {
+  margin-top: 15px;
+}
+
+/* Session list */
+#dashboard .ses-list-head {
+  flex-wrap: wrap;
+  margin: 0 0 17px;
+  min-height: 34px;
+}
+#dashboard .ses-count {
+  min-width: 22px;
+  background: var(--field);
+  color: #b8bdc6;
+}
+#dashboard .ses-segment {
+  background: #142230;
+  border-radius: 8px;
+  padding: 3px;
+  gap: 1px;
+}
+#dashboard .ses-segment button {
+  height: 27px;
+  padding: 0 14px;
+  font-size: 12px;
+  border-radius: 6px;
+  color: var(--quiet);
+}
+#dashboard .ses-segment button[aria-pressed='true'] {
+  background: #2a4051;
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 #ffffff09,
+    0 1px 4px #0002;
+}
+#dashboard .ses-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+}
+#dashboard .session-card,
+#dashboard .ses-box,
+#dashboard .ses-table,
+#dashboard .ses-empty {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  padding: var(--inset);
+  min-width: 0;
+}
+#dashboard .session-card {
+  transition: border-color 0.15s;
+}
+#dashboard .session-card:hover {
+  border-color: #395368;
+}
+#dashboard .session-card.is-current {
+  border-color: #306057;
+}
+#dashboard .ses-card-title b {
+  color: var(--accent);
+  font-weight: 550;
+}
+#dashboard .ses-card-title {
+  gap: 11px;
+}
+#dashboard .ses-card-title .ses-caption {
+  font-size: 11.5px;
+  margin-top: 2px;
+}
+#dashboard .ses-type {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--accent);
+  background: #163632;
+}
+#dashboard .ses-type svg {
+  width: 19px;
+  height: 19px;
+}
+#dashboard .ses-type.ses-prop {
+  background: #29223c;
+  color: #b398ff;
+}
+#dashboard .ses-dots {
+  margin-right: -6px;
+}
+#dashboard .ses-dots summary svg {
+  width: 19px;
+  height: 19px;
+}
+#dashboard .ses-pnl-label {
+  justify-content: space-between;
+  color: var(--quiet);
+  margin-top: 21px;
+  font-size: 12px;
+}
+#dashboard .ses-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+}
+#dashboard .ses-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+#dashboard .ses-status:not(.is-gain, .is-loss)::before {
+  background: var(--accent);
+}
+#dashboard .ses-pnl {
+  margin: 3px 0 18px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#dashboard .ses-pnl strong {
+  font-size: clamp(23px, 1.9vw, 29px);
+  font-weight: 590;
+  line-height: 1.35;
+  letter-spacing: -0.043em;
+}
+#dashboard .ses-pnl span {
+  font-size: 11px;
+  background: var(--field);
+  font-weight: 560;
+  border-radius: 5px;
+  padding: 3px 7px;
+}
+#dashboard .ses-pnl.is-gain span {
+  background: #34c69b18;
+}
+#dashboard .ses-pnl.is-loss span {
+  background: #ff758318;
+}
+#dashboard .ses-time {
+  color: var(--quiet);
+  gap: 5px;
+  font-size: 11px;
+}
+#dashboard .ses-time svg {
+  width: 14px;
+  height: 14px;
+}
+#dashboard .ses-progress {
+  margin: 9px 0 17px;
+  height: 4px;
+  background: var(--edge);
+  border-radius: 4px;
+}
+#dashboard .ses-progress span {
+  height: 100%;
+  background: var(--accent);
+  display: block;
+  border-radius: inherit;
+}
+#dashboard .session-card dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 19px;
+  font-size: 12px;
+}
+#dashboard .session-card dt {
+  color: var(--quiet);
+}
+#dashboard .session-card dd {
+  color: #e4e6eb;
+  font-size: 13px;
+  font-weight: 545;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+#dashboard .ses-continue {
+  width: 100%;
+  height: 35px;
+}
+#dashboard .ses-continue:hover {
+  background: #223645;
+}
+#dashboard .ses-continue svg {
+  width: 15px;
+  height: 15px;
+}
+#dashboard .is-compact .ses-pnl-label {
+  margin-top: 13px;
+}
+#dashboard .is-compact .ses-pnl {
+  margin-bottom: 10px;
+}
+#dashboard .is-compact .ses-progress {
+  margin-bottom: 12px;
+}
+#dashboard .is-compact .session-card dl {
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+/* Analysis, journal, trades and calendar */
+#dashboard .ses-empty {
+  min-height: 215px;
+  padding: 40px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+#dashboard .ses-empty > svg {
+  width: 27px;
+  height: 27px;
+  color: var(--accent);
+  margin-bottom: 13px;
+}
+#dashboard .ses-empty p {
+  color: var(--quiet);
+  margin: 6px auto 16px;
+}
+#dashboard .ses-picker {
+  position: relative;
+  max-width: 100%;
+  z-index: 3;
+}
+#dashboard .ses-picker summary {
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  padding: 0 12px;
+  height: 37px;
+  gap: 10px;
+  max-width: 100%;
+}
+#dashboard .ses-picker summary b {
+  max-width: 28vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 570;
+}
+#dashboard .ses-picker summary span,
+#dashboard .ses-picker small {
+  color: var(--quiet);
+  font-size: 11.5px;
+}
+#dashboard .ses-picker summary svg:first-child {
+  color: var(--accent);
+}
+#dashboard .ses-picker[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+#dashboard .ses-choices {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(385px, 76vw);
+  background: #101d29;
+  box-shadow: 0 18px 62px #02050877;
+  border: 1px solid #2b3c4e;
+  border-radius: 13px;
+  padding: 6px;
+  max-height: 53vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+#dashboard .ses-choices button {
+  display: flex;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  width: 100%;
+  height: auto;
+  text-align: left;
+}
+#dashboard .ses-choices button:hover {
+  background: #1b2c3b;
+}
+#dashboard .ses-choices [aria-pressed='true'] {
+  background: #153633;
+  color: var(--accent);
+}
+#dashboard .ses-choices button span {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+#dashboard .ses-choices b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 580;
+}
+#dashboard .ses-breakdown dl {
+  margin: 12px 0 17px;
+  color: var(--quiet);
+  font-size: 12px;
+}
+#dashboard .ses-breakdown dl > div {
+  padding: 10px 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-top: 1px solid var(--edge);
+}
+#dashboard .ses-breakdown dd {
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+}
+#dashboard .ses-journal textarea {
+  margin-top: 8px;
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 425;
+  padding: 10px 12px;
+  line-height: 1.55;
+  resize: vertical;
+  min-height: 60px;
+  height: 66px;
+  background: #0c1621;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+#dashboard .ses-journal textarea::placeholder {
+  color: #8c9fb1;
+}
+#dashboard .ses-side {
+  font-weight: 570;
+  font-size: 11px;
+  border-radius: 5px;
+  padding: 2px 6px;
+  letter-spacing: 0;
+}
+#dashboard .ses-side.is-long {
+  color: var(--gain);
+  background: #36d2a91a;
+}
+#dashboard .ses-side.is-short {
+  color: var(--loss);
+  background: #f062811a;
+}
+#dashboard .ses-be {
+  color: #c4a4ff;
+}
+#dashboard .ses-review {
+  color: var(--accent);
+  font-size: 12px;
+  background: #153633;
+  padding: 0 10px;
+  height: 30px;
+}
+#dashboard .ses-review:hover {
+  background: #21514d;
+}
+
+/* Performance by quote currency */
+#dashboard .ses-group {
+  margin: 28px 0 12px;
+}
+#dashboard .ses-performance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(232px, 27%);
+  gap: var(--gap);
+}
+#dashboard .ses-breakdown .ses-caption {
+  margin-top: 5px;
+}
+#dashboard .ses-breakdown dl {
+  margin-bottom: 0;
+}
+#dashboard .ses-outcomes {
+  display: flex;
+  height: 6px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #8797b0;
+  margin: 18px 0;
+}
+#dashboard .ses-outcomes span:first-child {
+  background: var(--gain);
+}
+#dashboard .ses-outcomes span:last-child {
+  background: var(--loss);
+}
+#dashboard .ses-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+  color: var(--quiet);
+  font-size: 12px;
+}
+#dashboard .ses-stats strong {
+  margin: 4px 0;
+  display: block;
+  color: var(--fg);
+  font-size: clamp(19px, 1.65vw, 26px);
+  letter-spacing: -0.04em;
+  font-weight: 590;
+  overflow-wrap: anywhere;
+}
+#dashboard .ses-stats small {
+  font-size: 11px;
+}
+#dashboard .ses-curve {
+  margin: 12px 0 6px;
+  display: flex;
+  height: clamp(168px, 22vh, 275px);
+  gap: 12px;
+}
+#dashboard .ses-curve > div:has(span:only-child) {
+  justify-content: center;
+}
+#dashboard .ses-axis {
+  justify-content: space-between;
+  font-size: 11px;
+}
+#dashboard .ses-curve > div {
+  padding: 6px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  color: var(--quiet);
+  font-size: 11px;
+}
+#dashboard .ses-curve svg {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+}
+#dashboard .ses-summary {
+  margin: 18px 0;
+  flex-wrap: wrap;
+  min-height: 34px;
+  color: var(--quiet);
+  font-size: 12px;
+}
+#dashboard .ses-summary h3 {
+  color: var(--fg);
+}
+#dashboard .ses-table {
+  margin-top: var(--gap);
+  padding: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#dashboard table {
+  width: 100%;
+  white-space: nowrap;
+  font-size: 12px;
+  border-spacing: 0;
+  border-collapse: collapse;
+  text-align: left;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#dashboard th,
+#dashboard td {
+  padding: 14px clamp(10px, 1.15vw, 20px);
+  border-bottom: 1px solid var(--edge);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+#dashboard th {
+  background: #142230;
+  font-weight: 540;
+  color: var(--quiet);
+}
+#dashboard tr:last-child td {
+  border-bottom: none;
+}
+#dashboard tbody tr:hover {
+  background: #ffffff04;
+}
+#dashboard td:last-child,
+#dashboard th:last-child {
+  text-align: right;
+}
+#dashboard .ses-ledger small {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--quiet);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#dashboard .ses-ledger b {
+  font-weight: 610;
+}
+#dashboard .ses-ledger .ses-side {
+  margin: 0 4px;
+}
+#dashboard .ses-ledger td:first-child {
+  max-width: 230px;
+}
+#dashboard .ses-ledger button {
+  vertical-align: middle;
+}
+#dashboard .ses-ledger .ses-square {
+  margin-right: 4px;
+}
+#dashboard .ses-month {
+  margin-bottom: 12px;
+}
+#dashboard .ses-monthly {
+  display: flex;
+  gap: 8px 18px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--quiet);
+  margin-bottom: 15px;
+}
+#dashboard .ses-monthly strong {
+  font-size: 19px;
+  font-weight: 610;
+  letter-spacing: -0.035em;
+}
+#dashboard .ses-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  padding: 1px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--edge);
+  margin-bottom: 14px;
+}
+#dashboard .ses-calendar > * {
+  background: var(--surface);
+  color: var(--quiet);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  border-radius: 0;
+  height: auto;
+  min-height: clamp(88px, 11vh, 144px);
+  padding: 12px;
+  font-size: 12px;
+  gap: 3px;
+  min-width: 0;
+}
+#dashboard .ses-calendar .ses-weekday {
+  background: #142230;
+  min-height: 0;
+  height: 39px;
+  justify-content: center;
+}
+#dashboard .ses-calendar .ses-outside {
+  background: #0c151f;
+}
+#dashboard .ses-weekday-name {
+  display: none;
+}
+#dashboard .ses-calendar > button {
+  color: var(--fg);
+  background: #152332;
+}
+#dashboard .ses-calendar > button.is-gain {
+  background: #102f2e;
+}
+#dashboard .ses-calendar > button.is-loss {
+  background: #301e2b;
+}
+#dashboard .ses-calendar > button:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+  filter: brightness(1.12);
+}
+#dashboard .ses-calendar b {
+  width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+#dashboard .ses-calendar b span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#dashboard .ses-calendar small {
+  font-size: 11px;
+  color: var(--quiet);
+}
+
+@container (max-width: 995px) {
+  #dashboard .ses-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #dashboard .ses-hero {
+    --center: 74%;
+  }
+  #dashboard .ses-intro {
+    width: 52%;
+  }
+  #dashboard .ses-ledger .ses-review {
+    font-size: 0;
+    gap: 0;
+    width: 32px;
+    padding: 0;
+  }
+  #dashboard .ses-ledger td,
+  #dashboard .ses-ledger th {
+    padding-inline: 9px;
+  }
+}
+@container (max-width: 795px) {
+  #dashboard .ses-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #dashboard .ses-performance,
+  #dashboard .ses-hero {
+    --center: 76%;
+    padding: 24px;
+  }
+  #dashboard .ses-intro {
+    width: 55%;
+  }
+  #dashboard .ses-art {
+    width: 400px;
+  }
+  #dashboard .ses-art .ses-mark {
+    width: 96px;
+  }
+  #dashboard .ses-intro > .ses-row button {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  #dashboard .ses-intro > .ses-row {
+    gap: 7px;
+  }
+  #dashboard .ses-calendar > * {
+    padding: 9px 6px;
+  }
+  #dashboard .ses-calendar b {
+    font-size: 11.5px;
+  }
+}
+@container (max-width: 735px) {
+  #dashboard .ses-table table,
+  #dashboard .ses-table tbody {
+    display: block;
+  }
+  #dashboard .ses-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  #dashboard .ses-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 8px;
+    padding: var(--inset);
+  }
+  #dashboard .ses-table tbody tr + tr {
+    border-top: 1px solid var(--edge);
+  }
+  #dashboard .ses-table tbody td {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    align-self: center;
+  }
+  #dashboard .ses-table td:nth-child(even) {
+    text-align: right;
+  }
+  #dashboard .ses-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11px;
+    margin-bottom: 3px;
+    color: var(--quiet);
+  }
+  #dashboard .ses-table td[data-label='Net P&L'] {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  #dashboard .ses-ledger td:first-child small {
+    white-space: nowrap;
+  }
+  #dashboard .ses-ledger .ses-review {
+    width: auto;
+    padding: 0 8px;
+    gap: 6px;
+    font-size: 12px;
+  }
+}
+@container (max-width: 625px) {
+  #dashboard .ses-grid {
+    grid-template-columns: 1fr;
+  }
+  #dashboard .ses-art {
+    opacity: 0.4;
+  }
+  #dashboard .ses-intro {
+    width: 100%;
+  }
+  #dashboard .ses-calendar > * {
+    padding: 6px 3px;
+    min-height: 70px;
+    font-size: 11px;
+  }
+  #dashboard .ses-calendar b,
+  #dashboard .ses-calendar small {
+    font-size: 10px;
+  }
+  #dashboard .ses-calendar b span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #dashboard .ses-breakdown,
+  #dashboard .ses-stats .ses-box {
+    padding: 14px;
+  }
+}
+@container (max-width: 535px) {
+  #dashboard .ses-calendar:has(button) {
+    grid-template-columns: 1fr;
+  }
+  #dashboard .ses-calendar:has(button) > div {
+    display: none;
+  }
+  #dashboard .ses-calendar .ses-weekday-name {
+    display: inline;
+  }
+  #dashboard .ses-calendar > button {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    min-height: 48px;
+    font-size: 12px;
+  }
+  #dashboard .ses-calendar b {
+    width: auto;
+    margin-left: auto;
+    margin-right: 10px;
+    font-size: 12px;
+    text-align: right;
+  }
+}
+@container (max-width: 450px) {
+  #dashboard .ses-intro > .ses-row,
+  #dashboard .ses-buttons {
+    flex-wrap: wrap;
+  }
+  #dashboard .ses-time {
+    flex-wrap: wrap;
+  }
+  #dashboard .ses-performance .ses-box > .ses-row {
+    flex-wrap: wrap;
+  }
+  #dashboard .ses-picker,
+  #dashboard .ses-picker summary {
+    width: 100%;
+    max-width: 100%;
+  }
+  #dashboard .ses-picker summary span {
+    display: none;
+  }
+  #dashboard .ses-choices {
+    left: 0;
+    right: auto;
+  }
+  #dashboard .ses-ledger .ses-review svg {
+    display: none;
+  }
+  #dashboard .ses-month {
+    gap: 5px;
+  }
+  #dashboard .ses-month .ses-secondary {
+    padding: 0 6px;
+  }
+}
+@media (max-width: 1120px) {
+  #dashboard .ses-shell:not(.is-collapsed) {
+    grid-template-columns: 175px minmax(0, 1fr);
+  }
+  #dashboard .ses-shell:not(.is-collapsed) .ses-rail {
+    display: none;
+  }
+  #dashboard .ses-sidebar {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 880px) {
+  #dashboard .ses-shell:not(.is-collapsed) {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+  #dashboard .ses-sidebar .ses-nav,
+  #dashboard .ses-sidebar .ses-resume,
+  #dashboard .ses-side-title {
+    padding: 0;
+    justify-content: center;
+  }
+  #dashboard .ses-sidebar .ses-nav span,
+  #dashboard .ses-side-title span,
+  #dashboard .ses-sidebar .ses-resume span,
+  #dashboard .ses-sidebar .ses-data {
+    display: none;
+  }
+}
+@media (max-width: 645px) {
+  #dashboard .ses-crumb button,
+  #dashboard .ses-crumb svg,
+  #dashboard .ses-crumb span,
+  #dashboard .ses-divider,
+  #dashboard .ses-header > [data-session='about'] {
+    display: none;
+  }
+  #dashboard .ses-header .ses-style summary {
+    font-size: 0;
+    gap: 0;
+  }
+  #dashboard .ses-style summary svg:last-child {
+    display: none;
+  }
+  #dashboard .ses-content {
+    --pad: 12px;
+    --inset: 13px;
+    --gap: 10px;
+  }
+}
+@media (max-width: 430px) {
+  #dashboard .ses-header .ses-crumb {
+    display: none;
+  }
+}
+@media (max-height: 650px) {
+}
+@media (max-width: 1050px) {
+  #dashboard .ses-header {
+    padding: 0 10px 0 16px;
+    gap: 5px;
+  }
+  #dashboard .ses-header .ses-style summary {
+    padding: 0 9px;
+  }
+}
+@media (max-height: 820px) {
+  #dashboard .ses-shell:not(.is-compact) {
+    --pad: 22px;
+    --inset: 17px;
+  }
+  #dashboard .ses-hero {
+    padding-block: 24px;
+    margin-bottom: 24px;
+  }
+  #dashboard .ses-intro > .ses-row {
+    margin-top: 18px;
+  }
+  #dashboard .ses-pnl-label {
+    margin-top: 16px;
+  }
+  #dashboard .ses-pnl {
+    margin-bottom: 14px;
+  }
+  #dashboard .session-card dl {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+}
+#dashboard .ses-buttons .ses-continue {
+  flex: 1;
+  width: auto;
+}
+#dashboard .ses-buttons .ses-delete {
+  color: var(--quiet);
+  width: 35px;
+  height: 35px;
+}
+#dashboard .ses-buttons .ses-delete:hover {
+  background: #42242b;
+  color: var(--loss);
+}
+#dashboard .ses-bin {
+  display: grid;
+  gap: 12px;
+}
+#dashboard .ses-bin h3 {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

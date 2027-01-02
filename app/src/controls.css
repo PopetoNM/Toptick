@@ -1,0 +1,346 @@
+#tools .rail-group {
+  display: flex;
+  align-items: center;
+  flex: none;
+  width: 100%;
+  justify-content: center;
+  position: relative;
+}
+#tools .rail-group button:first-child {
+  margin-left: -5px;
+  width: 32px;
+}
+#tools .rail-group .more {
+  position: absolute;
+  right: -5px;
+  height: 100%;
+  width: 14px;
+  color: #969da9;
+}
+#tools .rail-group .more svg {
+  width: 12px;
+  stroke-width: 2;
+}
+#tools .rail-group:hover .more {
+  color: white;
+  background: #2c2e30;
+}
+#tools .rail-group .more:hover {
+  background: #404348;
+}
+#toolMenu {
+  position: fixed;
+  z-index: 90;
+  width: 266px;
+  padding: 6px;
+  max-height: calc(100vh - 26px);
+  overflow: auto;
+  border-radius: 12px;
+  background: #18191b;
+  border: 1px solid #383a3f;
+  box-shadow:
+    0 10px 26px #0003,
+    0 2px 6px #0002;
+  scrollbar-width: thin;
+}
+#toolMenu[data-menu='all'] {
+  max-height: calc(100vh - 32px);
+}
+#toolMenu h3,
+#chartSettings h3 {
+  margin: 0;
+  padding: 10px;
+  font-size: 11px;
+  color: #aab0bb;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+#toolMenu h3:not(:first-child) {
+  border-top: 1px solid #303236;
+  margin-top: 6px;
+}
+.tool-item,
+.layerRow,
+.pref-actions {
+  display: flex;
+  align-items: center;
+}
+#toolMenu .tool-choice {
+  width: 100%;
+  height: 34px;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 480;
+}
+#toolMenu .tool-item .tool-choice {
+  width: auto;
+  flex: 1;
+}
+#toolMenu .tool-choice span {
+  flex: 1;
+  text-align: left;
+}
+#toolMenu .tool-choice[aria-pressed='true'],
+#toolMenu .tool-choice:hover {
+  background: #292c31;
+}
+#toolMenu .tool-choice[aria-pressed='true'] svg {
+  color: #82b5ff;
+}
+#toolMenu .tool-choice small {
+  font-size: 11px;
+  color: #a3aab4;
+}
+#toolMenu .pin {
+  color: #717883;
+  width: 32px;
+}
+#toolMenu .pin svg {
+  width: 15px;
+}
+#toolMenu .pin[aria-pressed='true'] svg {
+  color: #f4c161;
+  fill: currentColor;
+}
+#toolMenu .pin:hover {
+  color: white;
+}
+#tools button.active,
+#top .utilities [data-do='link'].active {
+  color: #7cb2ff;
+  background: #26344a;
+}
+#top .utilities [data-do='link'].active svg {
+  color: #83baff;
+}
+#privacy {
+  color: #a1a7b2;
+  padding: 0 4px;
+  min-width: 23px;
+}
+#stats.private .metric span {
+  font-size: 12px;
+  color: #b4bac2;
+}
+#chartSettings h3 {
+  padding: 10px 0;
+}
+#chartSettings h3:first-child {
+  padding-top: 0;
+}
+#chartSettings h3:not(:first-child) {
+  margin-top: 12px;
+  border-top: 1px solid #303236;
+}
+.pref-grid,
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 2px;
+}
+.swatches {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 10px;
+}
+.swatches label {
+  margin: 0 0 6px;
+}
+.swatches input[type='color'],
+#editShape input[type='color'] {
+  padding: 2px 4px;
+  cursor: pointer;
+}
+.pref-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #dfe0e5;
+  cursor: pointer;
+  margin: 3px 0;
+  gap: 8px;
+  min-height: 26px;
+}
+.pref-toggle input[type='checkbox'] {
+  margin: 0;
+  cursor: pointer;
+  border: none;
+  height: 18px;
+  width: 32px;
+  padding: 3px;
+  border-radius: 20px;
+  background: #464950;
+}
+.pref-toggle input:checked {
+  background: #3384ff;
+}
+.pref-toggle input:before {
+  content: '';
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 100ms;
+}
+.pref-toggle input:checked:before {
+  transform: translateX(14px);
+}
+.pref-actions {
+  margin-top: 15px;
+  gap: 8px;
+}
+.pref-actions .blue {
+  margin-left: auto;
+}
+#modal #caption {
+  height: 88px;
+}
+#panel .layerRow {
+  gap: 2px;
+  margin: 6px;
+}
+#panel .layerRow .entry {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  text-align: left;
+  margin: 0;
+  padding: 10px 8px;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+#panel .layerRow .icon {
+  width: 24px;
+  color: var(--dim);
+}
+#favorites:not(.moved) {
+  top: 62px;
+  left: 50%;
+  max-width: calc(100% - 24px);
+}
+#favorites[hidden],
+#toolMenu[hidden] {
+  display: none;
+}
+@container (max-width:860px) {
+  #favorites:not(.moved) {
+    top: 87px;
+  }
+  #top .utilities [data-do='link'] {
+    display: inline-flex !important;
+  }
+}
+@media (max-height: 650px) {
+  #tools button,
+  #dock button {
+    height: 28px;
+  }
+  #tools .rail-group .more {
+    height: 28px;
+  }
+}
+@media (max-width: 1260px) {
+  #tools .rail-group .more {
+    right: -4px;
+    width: 12px;
+  }
+  #tools .rail-group button:first-child {
+    margin-left: -6px;
+    width: 27px;
+  }
+}
+#zone {
+  padding: 0 6px;
+  font-size: 11.5px;
+}
+.chart .legend.compact .change {
+  display: none;
+}
+.chart .legend .quote {
+  pointer-events: none;
+}
+#modal:has(#chartSettings) {
+  max-width: min(94vw, 600px);
+}
+#contextMenu {
+  position: fixed;
+  z-index: 115;
+  background: #22242ae8;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  color: #e8e9ed;
+  border: 1px solid #ffffff20;
+  box-shadow:
+    0 8px 26px #0004,
+    0 1px 5px #0004;
+  border-radius: 11px;
+  padding: 5px;
+  width: 273px;
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  font-variant-numeric: tabular-nums;
+}
+#contextMenu:has([data-context='plan']) {
+  width: min(304px, 100vw - 16px);
+}
+#contextMenu button {
+  width: 100%;
+  justify-content: flex-start;
+  height: 32px;
+  gap: 11px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  font-weight: 450;
+}
+#contextMenu button:hover,
+#contextMenu button:focus-visible {
+  background: #ffffff19;
+  outline: none;
+}
+#contextMenu svg,
+#contextMenu small {
+  color: #b5bac5;
+}
+#contextMenu small {
+  margin-left: auto;
+  font-size: 11px;
+}
+#contextMenu hr {
+  border: none;
+  border-top: 1px solid #ffffff1a;
+  margin: 5px 3px;
+}
+#contextMenu .bid svg {
+  color: #77b1ff;
+}
+#contextMenu .ask svg,
+#contextMenu .danger,
+#contextMenu .danger svg {
+  color: #ff8790;
+}
+#contextMenu .context-style {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 2px 3px;
+}
+#contextMenu .context-style button {
+  width: 29px;
+  height: 29px;
+  padding: 0;
+  justify-content: center;
+}
+#contextMenu .context-style i {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+#contextMenu .context-style [data-context^='dash'] i {
+  width: 24px;
+  height: 0;
+  border-top: 2px solid #e8ebee;
+  border-radius: 0;
+}

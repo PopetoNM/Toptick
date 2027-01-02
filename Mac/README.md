@@ -1,48 +1,17 @@
-# Install Toptick on Mac
+# Toptick 3.2.43 for Mac
 
-**[Download the Mac DMG · 1.83 GB](https://github.com/PopetoNM/Toptick/releases/download/v3.2.24/Toptick-3.2.24.dmg)** · [SHA-256 checksum](https://github.com/PopetoNM/Toptick/releases/download/v3.2.24/Toptick-3.2.24.dmg.sha256) · [Release notes](https://github.com/PopetoNM/Toptick/releases/tag/v3.2.24)
+[Download for Apple silicon](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/Toptick-3.2.43.dmg) · [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/SHA256SUMS-Mac.txt) · [Application source](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/Toptick-3.2.43-source.zip) · [Windows Opus source](https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/Toptick-3.2.43-Windows-Opus-source.zip)
 
-**3.2.24 · Build 44** requires an Apple silicon Mac, macOS 14 or newer and 5 GB of free space. Check **Apple menu → About This Mac** for an Apple M-series chip. Intel Macs are unsupported.
+Requires macOS 14 or newer. This app is ad hoc signed and has no Apple notarization. macOS may block it. Keep Gatekeeper enabled and follow [Apple’s guidance](https://support.apple.com/en-gb/102445). You can also [build locally](../app/README.md#build-from-a-fresh-extraction).
 
-## Installation
-
-1. Download the DMG and checksum above into **Downloads**. Leave both filenames unchanged.
-2. Open **Terminal** and run the following command.
-
-   ```sh
-   cd ~/Downloads && shasum -a 256 -c Toptick-3.2.24.dmg.sha256
-   ```
-
-   Continue only if you see `Toptick-3.2.24.dmg: OK`. If verification fails, discard the incomplete download and get both files again.
-3. Save your work and quit Toptick. Double-click the DMG, then drag **Toptick** onto **Applications**. When upgrading, replace the copy in the same Applications folder.
-4. Eject the disk image and launch **Toptick** from Applications. Verify the version under **Toptick → About Toptick**.
-5. [Start your first replay](../README.md#try-a-replay).
-
-### If macOS cannot verify the developer
-
-This build is locally signed and lacks Apple notarization. If you have verified the download and trust its source, try opening it once, then go to **System Settings → Privacy & Security → Open Anyway**. Authenticate and confirm Toptick. Leave Gatekeeper enabled.
-
-Stop if macOS reports damage, tampering or malware. [Apple’s guidance for downloaded apps](https://support.apple.com/en-gb/102445)
-
-<details>
-<summary>Expected DMG SHA-256</summary>
-
-`b351e261c7d692fe99e2ddb3b2ecf0bf4232f336709ad187e10660dbcd4aac93`
-
-</details>
+1. Download the DMG. In Terminal use `shasum -a 256 ~/Downloads/Toptick-3.2.43.dmg` and compare the entire hash with the DMG entry in the checksum list.
+2. Open the disk image. Copy the entire **Toptick Personal** folder into `~/Applications/`. Keep any older app in its existing folder. Eject the image and open the copy.
+3. Choose **Practice offline** for five generated MNQ and MES days, or [connect your personal data](../app/README.md#use).
 
 ## Automatic updates and recovery
 
-Open **Toptick → Automatic App Updates**. A checkmark enables automatic downloads. A dash means daily checks only. Select the item to enable downloads. Use **Check for App Updates…** to check immediately.
+App update checks start off. This edition has a [separate signed feed](../personal/Toptick-Mac.xml). The earlier feed stays retired. [Market data](../docs/Replay.md#market-data-and-order-flow) has separate settings.
 
-When the update is ready, quit normally, let installation finish and reopen Toptick. Run the app from a writable Applications folder. From 3.2.23, the patch for this build is about 41 KB. If the patch fails, the updater can download the full installer.
+Quit the app before backing up `~/Library/Application Support/Toptick Personal/`. This profile is separate from previous versions. Keep the original application, history and saves together for previous replays.
 
-If an update stalls, check **About Toptick** before retrying. [Look up a TT error code](../docs/Help.md#update-error-codes) or reinstall using the verified DMG above. Keep your saved sessions in place.
-
-## Updates and data
-
-App updates and market downloads have separate controls. **Toptick → Market Data Updates…** manages delayed NQ minutes and completed USD news. [See data sources and limitations](../docs/Replay.md#market-data-and-order-flow).
-
-## Drawings and post-exit replay
-
-Open **Journal**, choose a trade and compare **Original** with **Latest**. Use **After exit** to review later candles without changing your recorded result. [See the trade review](../README.md#review-a-trade).
+[All downloads](../README.md#download) · [Help](../docs/Help.md) · [Review a trade](../README.md#review-a-trade)

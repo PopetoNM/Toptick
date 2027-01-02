@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Connect London Strategic Edge</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #0b1722;
+        color: #edf6fb;
+        font:
+          14px/1.48 'Segoe UI',
+          sans-serif;
+      }
+      h1 {
+        font-size: 21px;
+        font-weight: 600;
+        letter-spacing: -0.4px;
+        margin: 0;
+      }
+      p {
+        margin: 7px 0 17px;
+        color: #b1c3d3;
+      }
+      label {
+        font-weight: 500;
+      }
+      input {
+        background: #07121c;
+        border: 1px solid #42576b;
+        border-radius: 7px;
+        padding: 10px;
+        width: 100%;
+        margin-top: 5px;
+        color: inherit;
+        font: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid #48f5c4;
+        outline-offset: 2px;
+      }
+      footer {
+        margin-top: 22px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+      button {
+        border: none;
+        border-radius: 7px;
+        background: #243748;
+        color: inherit;
+        font: inherit;
+        font-weight: 600;
+        padding: 8px 18px;
+        cursor: pointer;
+      }
+      button:hover {
+        filter: brightness(1.12);
+      }
+      button[type='submit'] {
+        background: #48f5c4;
+        color: #08131e;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Connect London Strategic Edge</h1>
+    <p>
+      Use your personal Global Markets key. Windows encrypts it for this account. Download MNQ and
+      MES candles by week. Weekly updates also check for NQ trades when enabled.
+    </p>
+    <form autocomplete="off">
+      <label
+        >API key<input
+          type="password"
+          maxlength="512"
+          autocomplete="off"
+          spellcheck="false"
+          required
+      /></label>
+      <footer><button type="button">Cancel</button><button type="submit">Connect</button></footer>
+    </form>
+  </body>
+</html>

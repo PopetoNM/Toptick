@@ -1,0 +1,182 @@
+[
+  {
+    "title": "Black Ice",
+    "genre": "Drift phonk",
+    "bpm": 144,
+    "file": "black-ice.mp3"
+  },
+  {
+    "title": "Riva",
+    "genre": "Slowed house",
+    "bpm": 102,
+    "file": "riva.mp3"
+  },
+  {
+    "title": "Private Terminal",
+    "genre": "Luxury trap",
+    "bpm": 140,
+    "file": "private-terminal.mp3"
+  },
+  {
+    "title": "Pacific Gate",
+    "genre": "Synthwave",
+    "bpm": 112,
+    "file": "pacific-gate.mp3"
+  },
+  {
+    "title": "Redline Fever",
+    "genre": "Brazilian funk",
+    "bpm": 132,
+    "file": "redline-fever.mp3"
+  },
+  {
+    "title": "Blind Apex",
+    "genre": "Bass house",
+    "bpm": 128,
+    "file": "blind-apex.mp3"
+  },
+  {
+    "title": "Sable",
+    "genre": "Dark trap",
+    "bpm": 150,
+    "file": "sable.mp3"
+  },
+  {
+    "title": "Club Riviera",
+    "genre": "Disco funk",
+    "bpm": 116,
+    "file": "club-riviera.mp3"
+  },
+  {
+    "title": "Carbon Dust",
+    "genre": "Industrial phonk",
+    "bpm": 136,
+    "file": "carbon-dust.mp3"
+  },
+  {
+    "title": "Silhouette",
+    "genre": "Night garage",
+    "bpm": 134,
+    "file": "silhouette.mp3"
+  },
+  {
+    "title": "Boulevard Noir",
+    "genre": "Cinematic trap",
+    "bpm": 126,
+    "file": "boulevard-noir.mp3"
+  },
+  {
+    "title": "Afterglow",
+    "genre": "Dreamwave",
+    "bpm": 96,
+    "file": "afterglow.mp3"
+  },
+  {
+    "title": "Fast Money",
+    "genre": "Memphis phonk",
+    "bpm": 156,
+    "file": "fast-money.mp3"
+  },
+  {
+    "title": "Sunset Toll",
+    "genre": "Afro house",
+    "bpm": 120,
+    "file": "sunset-toll.mp3"
+  },
+  {
+    "title": "Dead Reckoning",
+    "genre": "Dark drum & bass",
+    "bpm": 174,
+    "file": "dead-reckoning.mp3"
+  },
+  {
+    "title": "Corsa Notte",
+    "genre": "Slowed phonk",
+    "bpm": 104,
+    "file": "corsa-notte.mp3"
+  },
+  {
+    "title": "Penthouse Key",
+    "genre": "Jazz trap",
+    "bpm": 138,
+    "file": "penthouse-key.mp3"
+  },
+  {
+    "title": "Oil Slick",
+    "genre": "Electro breaks",
+    "bpm": 130,
+    "file": "oil-slick.mp3"
+  },
+  {
+    "title": "Monte Carlo",
+    "genre": "French house",
+    "bpm": 124,
+    "file": "monte-carlo.mp3"
+  },
+  {
+    "title": "Night Freight",
+    "genre": "Wave trap",
+    "bpm": 148,
+    "file": "night-freight.mp3"
+  },
+  {
+    "title": "Monsoon",
+    "genre": "Liquid drum & bass",
+    "bpm": 172,
+    "file": "monsoon.mp3"
+  },
+  {
+    "title": "Cold Start",
+    "genre": "Hard techno",
+    "bpm": 148,
+    "file": "cold-start.mp3"
+  },
+  {
+    "title": "Silver Coast",
+    "genre": "Organic house",
+    "bpm": 117,
+    "file": "silver-coast.mp3"
+  },
+  {
+    "title": "Vanta",
+    "genre": "UK drill",
+    "bpm": 142,
+    "file": "vanta.mp3"
+  },
+  {
+    "title": "Pit Lane",
+    "genre": "Garage funk",
+    "bpm": 132,
+    "file": "pit-lane.mp3"
+  },
+  {
+    "title": "Heavy Weather",
+    "genre": "Midtempo bass",
+    "bpm": 98,
+    "file": "heavy-weather.mp3"
+  },
+  {
+    "title": "Velour",
+    "genre": "Downtempo R&B",
+    "bpm": 92,
+    "file": "velour.mp3"
+  },
+  {
+    "title": "Rush Hour",
+    "genre": "Italo disco",
+    "bpm": 122,
+    "file": "rush-hour.mp3"
+  },
+  {
+    "title": "Split Second",
+    "genre": "Rally breaks",
+    "bpm": 152,
+    "file": "split-second.mp3"
+  },
+  {
+    "title": "Last Exit",
+    "genre": "Melodic techno",
+    "bpm": 126,
+    "file": "last-exit.mp3"
+  }
+]

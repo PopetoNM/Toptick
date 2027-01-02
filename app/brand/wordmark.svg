@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="652" height="150" viewBox="0 0 652 150" role="img" aria-label="Toptick">
+<g transform="translate(1 0) scale(6)">
+<path d="M0 8 5 3H24L19 8H15L9 14V8Z" fill="#48F5C4"/>
+<path d="M9 16 15 10H21L9 22 3 16 6 13Z" fill="#9FDFFF"/>
+</g>
+<g transform="translate(157 20)" fill="#F1F8FC" fill-rule="evenodd">
+  <path transform="translate(0 0)" d="M0 22 22 0H100L78 22H60V100H36V22Z"/>
+  <path transform="translate(65 0)" d="M40 23C64 23 80 39 80 62.5S64 102 40 102 0 86 0 62.5 16 23 40 23ZM40 42C29 42 23 50 23 62.5S29 83 40 83 57 75 57 62.5 51 42 40 42Z"/>
+  <path transform="translate(154 0)" d="M0 25H22V34C27 27 35 23 45 23C65 23 79 39 79 62.5S65 102 45 102C35 102 27 98 23 92V127H0ZM39 42C29 42 22 50 22 62.5S29 83 39 83C50 83 56 75 56 62.5S50 42 39 42Z"/>
+  <path transform="translate(235 0)" d="M0 25H12V9L35 2V25H55V43H35V72Q35 82 45 82H55V100H38Q12 100 12 75V43H0Z"/>
+  <path transform="translate(300 0)" d="M0 25H23V100H0ZM0 16V-4H23V16Z"/>
+  <path transform="translate(332 0)" d="M76 54H53C52 47 47 42 39 42C29 42 23 50 23 62.5S29 83 39 83C47 83 52 78 53 71H76C74 90 60 102 39 102C16 102 0 86 0 62.5S16 23 39 23C60 23 74 35 76 54Z"/>
+  <path transform="translate(417 0)" d="M0 0H23V54L48 25H75L46 57 77 100H49L30 72 23 80V100H0Z"/>
+</g>
+</svg>

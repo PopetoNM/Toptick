@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Toptick · Futures replay by Plamen</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <button id="logo" data-do="sessions" title="Toptick sessions">
+        <img src="mark.svg" height="27" width="27" alt="Toptick" />
+      </button>
+      <div id="stats"></div>
+      <button id="privacy" data-do="privacy" aria-label="Toggle P&amp;L"></button>
+      <div class="grow"></div>
+      <button id="grindTimer" type="button" hidden></button>
+      <span id="saved">Local</span>
+      <span id="sessionTitle"></span>
+      <button class="muted" id="leave">End session</button>
+      <button id="trade" data-do="order" class="blue">Trade</button>
+    </header>
+    <main>
+      <nav id="tools" aria-label="Drawing tools"></nav>
+      <section id="workspace">
+        <div id="top"></div>
+        <div id="charts"></div>
+        <div id="tradeLogged" role="status" hidden>
+          <span></span><button data-log-open>Open journal</button>
+          <button data-log-hide aria-label="Dismiss trade notification">×</button>
+        </div>
+        <footer>
+          <div id="progress">
+            <input type="range" id="scrub" min="0" value="0" aria-label="Seek replay" />
+            <button id="day" data-do="editEnd" aria-haspopup="dialog"></button>
+            <button id="timelineEnd" data-do="editEnd" aria-haspopup="dialog">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M7 3v4m10-4v4M3 10h18m-9 5h5" />
+              </svg>
+              <span>Set end date</span>
+            </button>
+          </div>
+          <button id="dateBtn" data-do="seek">Jump to date</button>
+          <div class="grow"></div>
+          <span class="eth" title="All available extended trading hours">ETH</span>
+          <button id="jump" disabled title="Replay clock"></button
+          ><button id="zone" title="Change chart time zone" data-do="timezone">ET</button>
+        </footer>
+        <div id="favorites" class="floating" role="toolbar" aria-label="Favorite drawings"></div>
+        <div
+          id="drawingBar"
+          class="floating"
+          role="toolbar"
+          aria-label="Drawing properties"
+          hidden
+        ></div>
+        <div id="transport" class="floating" role="toolbar" aria-label="Replay"></div>
+      </section>
+      <div id="resizePanel" title="Resize sidebar"></div>
+      <aside id="panel"></aside>
+      <aside id="orderPanel" hidden></aside>
+      <nav id="dock" aria-label="Session tools"></nav>
+    </main>
+    <div id="dashboard" hidden></div>
+    <div id="toolMenu" hidden></div>
+    <div id="message" role="status" hidden></div>
+    <dialog id="modal"></dialog>
+    <div id="startup">Opening local history…</div>
+    <script src="app.js"></script>
+  </body>
+</html>

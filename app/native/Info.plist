@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Toptick</string>
+	<key>CFBundleExecutable</key>
+	<string>MicroReplay</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026–2027 Plamen · Independent futures replay simulator · AGPLv3</string>
+	<key>CFBundleIconFile</key>
+	<string>Replay</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.plamen.Toptick.personal</string>
+	<key>CFBundleName</key>
+	<string>Toptick</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>3.2.43</string>
+	<key>CFBundleVersion</key>
+	<string>63</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>SUAutomaticallyUpdate</key>
+	<false/>
+	<key>SUEnableAutomaticChecks</key>
+	<false/>
+	<key>SUEnableInstallerLauncherService</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://raw.githubusercontent.com/PopetoNM/Toptick/main/personal/Toptick-Mac.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>n5IizJgIhpwfu7slE+v1pAX4jKHVqoqwKn+tycABnQc=</string>
+	<key>SURequireSignedFeed</key>
+	<true/>
+	<key>SUScheduledCheckInterval</key>
+	<integer>86400</integer>
+	<key>SUSendProfileInfo</key>
+	<false/>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
+</dict>
+</plist>

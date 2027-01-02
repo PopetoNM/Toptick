@@ -1,0 +1,21 @@
+{
+  "name": "toptick-local-windows",
+  "version": "3.2.43-preview.1",
+  "description": "Independent futures replay simulator by Plamen",
+  "productName": "Toptick",
+  "private": true,
+  "main": "entry.cjs",
+  "scripts": {
+    "test": "node --test test/*.test.cjs",
+    "stage": "node package.mjs --personal-history",
+    "verify": "node verify.mjs --personal-history",
+    "setup": "node setup.mjs --personal-history && node setup.mjs --personal-history --update",
+    "verify:setup": "node check-setup.mjs --personal-history && node check-setup.mjs --personal-history --update"
+  },
+  "devDependencies": {
+    "@electron/asar": "4.3.4",
+    "electron": "45.8.2",
+    "resedit": "3.1.1"
+  },
+  "license": "AGPL-3.0-only"
+}

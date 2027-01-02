@@ -1,0 +1,80 @@
+.btc-flow {
+  padding: 12px;
+  color: var(--dim);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.btc-flow .btc-caption,
+.btc-flow .btc-deltas {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.btc-flow .btc-deltas {
+  margin: 15px 0 12px;
+}
+.btc-flow .btc-deltas div + div {
+  text-align: right;
+}
+.btc-flow .btc-deltas b {
+  display: block;
+  font-size: 14px;
+  margin-top: 3px;
+  letter-spacing: -0.3px;
+}
+.btc-flow table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+  white-space: nowrap;
+}
+.btc-flow :is(td, th) {
+  font-weight: 500;
+  padding: 6px 0;
+  border-bottom: 1px solid #292b2e;
+}
+.btc-flow th:first-child {
+  text-align: left;
+}
+.btc-flow td {
+  color: var(--ink);
+}
+.btc-flow tbody tr:first-child td {
+  color: var(--aqua);
+}
+.btc-flow tbody tr:nth-child(2) td {
+  color: var(--pink);
+}
+.btc-flow label {
+  margin: 12px 0;
+}
+.btc-flow .btc-status {
+  margin: 12px 0 6px;
+  color: #f4c283;
+  overflow-wrap: anywhere;
+}
+.btc-flow button {
+  background: #23252a;
+  font-size: 11px;
+  height: 26px;
+  padding: 0 10px;
+}
+.btc-flow .btc-note,
+.btc-flow .btc-coverage {
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: #a7afbe;
+  padding-top: 8px;
+}
+.btc-flow .btc-note {
+  border-top: 1px solid #292b2e;
+}
+@container (max-width: 295px) {
+  .btc-flow {
+    font-size: 10px;
+    padding-inline: 8px;
+  }
+  .btc-flow .btc-deltas b {
+    font-size: 12px;
+  }
+}

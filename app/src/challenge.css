@@ -1,0 +1,572 @@
+#modal:has(#firmBrowser) {
+  width: min(1136px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(92vh, 930px);
+  background: #111214;
+  border: 1px solid #393b40;
+  border-radius: 20px;
+  box-shadow: 0 40px 120px #000b;
+  overflow: hidden;
+}
+#modal[open]:has(#firmBrowser) {
+  display: flex;
+  flex-direction: column;
+}
+#modal:has(#firmBrowser)::backdrop {
+  background: #050608c4;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+#modal:has(#firmBrowser) > .heading {
+  flex: none;
+  padding: 0 26px;
+  color: #c5c6cf;
+  font-size: 13px;
+  font-weight: 550;
+  border-color: #292b30;
+}
+#modal:has(#firmBrowser) > .block {
+  padding: 0;
+  min-height: 0;
+  display: flex;
+}
+#firmBrowser {
+  --brand: var(--tt-accent, #73eac4);
+  flex: 1;
+  min-width: 0;
+  padding: 24px 28px 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #f4f4f6;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3b40 transparent;
+  font-variant-numeric: tabular-nums;
+}
+#firmBrowser :where(h2, h3, p) {
+  margin: 0;
+}
+#firmBrowser h2 {
+  font-size: clamp(21px, 2.1vw, 27px);
+  font-weight: 655;
+  letter-spacing: -0.043em;
+  line-height: 1.2;
+}
+#firmBrowser p,
+.fc-selection small {
+  font-size: 12px;
+  line-height: 1.56;
+  color: #a6a8b2;
+  font-weight: 460;
+}
+#firmBrowser button,
+.fc-selection button {
+  font: inherit;
+  color: inherit;
+  height: auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  line-height: 1.32;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  background: transparent;
+}
+#firmBrowser :is(button, input, summary):focus-visible,
+.fc-selection button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+#firmBrowser
+  :is(
+    .fc-heading,
+    .fc-tools,
+    .fc-brand,
+    .fc-brand > div,
+    .fc-switch,
+    .fc-stage,
+    .fc-amount,
+    .fc-row,
+    .fc-legal,
+    .fc-modifiers,
+    .fc-modifiers label
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#firmBrowser .fc-heading,
+.fc-row,
+.fc-amount {
+  justify-content: space-between;
+}
+#firmBrowser .fc-heading p {
+  margin: 5px 0 0;
+  font-size: 13px;
+}
+#firmBrowser .fc-muted,
+.fc-selection button,
+#firmBrowser .fc-tools button {
+  border-color: #35383e;
+  background: #1a1c20;
+  color: #d4d6dc;
+  font-weight: 560;
+}
+#firmBrowser .fc-tools {
+  margin: 22px 0 17px;
+}
+#firmBrowser .fc-tools label {
+  flex: 1;
+  min-width: 90px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #9da1ab;
+  font-size: 13px;
+  margin: 0;
+  padding: 0 13px;
+  border: 1px solid #32353a;
+  border-radius: 10px;
+  background: #1a1c1f;
+}
+#firmBrowser #firmSearch {
+  background: none;
+  height: 38px;
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  border: 0;
+  outline: 0;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+}
+#firmBrowser .fc-tools label:focus-within {
+  border-color: #66dcb7;
+}
+#firmBrowser .fc-tools button {
+  height: 38px;
+}
+#firmBrowser .fc-tools button[aria-pressed='true'] {
+  border-color: #69ddbc55;
+  color: #82e8c8;
+  background: #18302a;
+}
+.fc-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+}
+.fc-company {
+  position: relative;
+  min-width: 0;
+  border: 1px solid #303236;
+  background: linear-gradient(132deg, color-mix(in srgb, var(--brand) 6%, #191a1d), #191a1d 66%);
+  border-radius: 14px;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.fc-company:hover,
+.fc-company:focus-within {
+  border-color: color-mix(in srgb, var(--brand) 72%, #323339);
+  background: color-mix(in srgb, var(--brand) 6%, #191a1d);
+}
+#firmBrowser .fc-company [data-firm] {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 15px 16px 13px;
+  gap: 4px;
+  border-radius: 13px;
+  white-space: normal;
+}
+#firmBrowser .fc-company strong {
+  margin-top: 8px;
+  font-size: 15px;
+  letter-spacing: -0.028em;
+  font-weight: 615;
+  overflow-wrap: anywhere;
+}
+.fc-company span {
+  font-size: 11.5px;
+  font-weight: 470;
+  color: #aaadb6;
+}
+.fc-company small {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  font-size: 11.5px;
+  align-items: center;
+  color: #e3e4e9;
+  padding-top: 10px;
+  margin-top: auto;
+}
+.fc-company small svg {
+  color: var(--brand);
+}
+#firmBrowser .fc-star {
+  position: absolute;
+  right: 9px;
+  top: 10px;
+  color: #81838c;
+  padding: 7px;
+}
+#firmBrowser .fc-star:hover,
+#firmBrowser .fc-muted:hover,
+.fc-selection button:hover,
+#firmBrowser .fc-tools button:hover {
+  background: #303239;
+}
+#firmBrowser .fc-star[aria-pressed='true'] svg {
+  color: var(--brand);
+  fill: currentColor;
+}
+#firmBrowser .fc-empty {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 50px 0;
+}
+#firmBrowser .fc-legal {
+  justify-content: center;
+  color: #999da8;
+  line-height: 1.5;
+  margin: 20px auto 0;
+  font-size: 11.5px;
+  font-weight: 460;
+}
+#firmBrowser .fc-brand {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+#firmBrowser .fc-brand > button {
+  justify-self: start;
+}
+#firmBrowser .fc-brand > span {
+  justify-self: end;
+  color: #aaadb7;
+}
+#firmBrowser .fc-brand > div {
+  justify-content: center;
+}
+#firmBrowser .fc-switch {
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: fit-content;
+  background: #202125;
+  border-radius: 11px;
+  border: 1px solid #323339;
+  padding: 4px;
+}
+#firmBrowser .fc-compare > .fc-switch {
+  margin: 0 auto 15px;
+}
+#firmBrowser .fc-switch button {
+  font-weight: 580;
+  font-size: 12px;
+  padding: 8px 12px;
+  color: #c4c6cf;
+  white-space: normal;
+}
+#firmBrowser .fc-switch button:hover {
+  background: #303238;
+}
+#firmBrowser .fc-switch button[aria-pressed='true'],
+#firmBrowser .fc-price.is-picked .fc-go,
+#firmBrowser .fc-price .fc-go:hover {
+  color: #0a1012;
+  background: color-mix(in srgb, var(--brand) 80%, white);
+  font-weight: 660;
+}
+#firmBrowser .fc-stage,
+#firmBrowser .fc-modifiers {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+#firmBrowser .fc-stage > span {
+  color: #cccdd4;
+}
+#firmBrowser .fc-explain {
+  text-align: center;
+  margin: 8px 0 0;
+}
+#firmBrowser .fc-modifiers {
+  margin-top: 10px;
+  gap: 16px;
+}
+#firmBrowser .fc-modifiers label {
+  margin: 0;
+  cursor: pointer;
+  gap: 6px;
+  color: #d3d4da;
+  font-size: 12px;
+}
+#firmBrowser .fc-modifiers input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--brand);
+  margin: 0;
+}
+.fc-prices {
+  display: grid;
+  margin: 19px auto 0;
+  gap: 12px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  max-width: calc(var(--cols) * 342px);
+  align-items: start;
+}
+.fc-price {
+  min-width: 0;
+  border: 1px solid #36383e;
+  border-radius: 15px;
+  background: #191a1d;
+  padding: 0 14px 14px;
+  box-shadow: 0 4px 12px #0002;
+}
+.fc-price.is-picked,
+.fc-price:focus-within {
+  border-color: color-mix(in srgb, var(--brand) 62%, #252629);
+  background: linear-gradient(177deg, color-mix(in srgb, var(--brand) 9%, #191a1d), #191a1d 35%);
+}
+.fc-amount {
+  padding: 15px 1px 13px;
+  border-bottom: 1px solid #ffffff14;
+}
+#firmBrowser .fc-amount h3 {
+  margin: 0;
+  color: #f5f5f7;
+  font-size: 27px;
+  font-weight: 665;
+  letter-spacing: -0.047em;
+}
+.fc-amount span {
+  font-size: 11px;
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, var(--brand) 70%, white);
+  background: color-mix(in srgb, var(--brand) 9%, transparent);
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+#firmBrowser .fc-row {
+  font-size: 11.7px;
+  color: #a8abb5;
+  line-height: 1.35;
+  min-height: 26px;
+  font-weight: 450;
+  gap: 6px;
+}
+.fc-row b {
+  color: #f3f4f6;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 565;
+}
+.fc-row em {
+  font-style: normal;
+  color: color-mix(in srgb, var(--brand) 72%, white);
+  font-weight: 645;
+}
+.fc-stats {
+  padding: 10px 0;
+}
+.fc-bill {
+  border: 1px solid #ffffff0f;
+  background: #101113;
+  border-radius: 9px;
+  padding: 6px 10px;
+}
+.fc-bill .fc-row:first-child b {
+  color: color-mix(in srgb, var(--brand) 72%, white);
+  font-weight: 660;
+  font-size: 15px;
+}
+.fc-rules summary,
+.fc-notes summary {
+  cursor: pointer;
+  color: #babcc6;
+  font-weight: 535;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  padding: 11px 0;
+  list-style-position: inside;
+}
+.fc-rules > div {
+  margin: 0 0 10px;
+  border-top: 1px solid #33353b;
+  padding-top: 6px;
+}
+#firmBrowser .fc-price .fc-go {
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--brand) 27%, transparent);
+  background: color-mix(in srgb, var(--brand) 8%, transparent);
+  color: color-mix(in srgb, var(--brand) 74%, white);
+  font-weight: 600;
+  min-height: 38px;
+}
+#firmBrowser .fc-notes {
+  margin-top: 10px;
+}
+#firmBrowser .fc-notes p,
+#firmBrowser .fc-notes small {
+  margin: 5px auto;
+  max-width: 800px;
+  overflow-wrap: anywhere;
+  user-select: text;
+  display: block;
+}
+#firmBrowser .fc-notes small {
+  font-size: 11px;
+  color: #b9c9d8;
+}
+#firmBrowser .fc-compare .fc-legal {
+  margin-top: 3px;
+}
+#modal #create.fc-replay .tabs {
+  display: none;
+}
+#modal #create .fc-selection {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px;
+  flex: none;
+  border-bottom: 1px solid #35363c;
+  background: color-mix(in srgb, var(--brand) 5%, transparent);
+}
+.fc-selection > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.fc-selection strong {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+#modal #create #browseChallenge {
+  color: #7be4c4;
+  width: 100%;
+  margin-bottom: 10px;
+}
+#modal #create.fc-replay .setup-body {
+  padding-top: 18px;
+}
+#modal #create.fc-replay #firmPreview {
+  margin-top: 4px;
+}
+@media (max-width: 1020px) {
+  .fc-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fc-prices {
+    grid-template-columns: repeat(auto-fit, minmax(min(239px, 100%), 1fr));
+  }
+}
+@media (max-width: 775px) {
+  .fc-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #firmBrowser {
+    padding: 18px;
+  }
+  #firmBrowser .fc-brand {
+    grid-template-columns: auto 1fr;
+  }
+  #firmBrowser .fc-brand > div {
+    justify-content: flex-start;
+  }
+  #firmBrowser .fc-brand > span {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  #firmBrowser .fc-heading,
+  #firmBrowser .fc-tools {
+    flex-wrap: wrap;
+  }
+  #firmBrowser .fc-tools label {
+    flex-basis: 100%;
+  }
+  .fc-list {
+    grid-template-columns: 1fr;
+  }
+  .fc-selection button {
+    padding: 6px;
+  }
+}
+
+#modal #firmBrowser .fc-brand {
+  display: grid;
+}
+#modal #firmBrowser .fc-variant {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: -7px auto 12px;
+}
+#firmBrowser .fc-variant button {
+  padding: 5px 10px;
+  font-size: 11.5px;
+  border: 1px solid #33353b;
+}
+#firmBrowser .fc-variant button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--brand) 10%, transparent);
+  color: var(--brand);
+  border-color: color-mix(in srgb, var(--brand) 45%, transparent);
+}
+#firmBrowser .fc-modifiers label input[type='checkbox'] {
+  appearance: auto;
+  min-width: 16px;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+}
+#firmBrowser .fc-tools label {
+  flex-direction: row;
+}
+@media (max-height: 820px) {
+  #modal:has(#firmBrowser) {
+    max-height: calc(100vh - 26px);
+  }
+  #modal:has(#firmBrowser) > .heading {
+    height: 44px;
+  }
+  #firmBrowser {
+    padding-block: 16px;
+  }
+  #firmBrowser .fc-brand {
+    margin-bottom: 10px;
+  }
+  #firmBrowser .fc-switch button {
+    padding: 6px 11px;
+  }
+  #firmBrowser .fc-prices {
+    margin-top: 12px;
+  }
+  #firmBrowser .fc-amount {
+    padding: 10px 0;
+  }
+  #firmBrowser .fc-row {
+    min-height: 23px;
+  }
+  #firmBrowser .fc-amount h3 {
+    font-size: 24px;
+  }
+  #firmBrowser .fc-price {
+    padding-bottom: 11px;
+  }
+  #firmBrowser .fc-explain {
+    margin-top: 5px;
+  }
+}
