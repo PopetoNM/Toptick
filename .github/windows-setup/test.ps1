@@ -156,5 +156,25 @@ Await-Test 'new version and update cleanup' {
 }
 Close-Chart
 if ((Get-Content $sessions -Raw | ConvertFrom-Json).last -ne $id) { throw 'Lost replay' }
+
+# Exercise the daily update path after an upgrade. Only the disposable
+# profile's next check changes. Leave the Windows clock and feed untouched.
+$installedHash = (Get-FileHash -LiteralPath $app).Hash
+foreach ($day in 1..3) {
+    $cfg = Get-Content -LiteralPath $checks -Raw | ConvertFrom-Json
+    $cfg.next = 0
+    $cfg | ConvertTo-Json | Set-Content -LiteralPath $checks -Encoding utf8NoBOM
+    Start-Process $shortcut
+    Wait-Chart
+    Await-Test "daily check $day rescheduled without reinstalling" {
+        $state = Get-Content -LiteralPath $checks -Raw | ConvertFrom-Json
+        $state.version -eq $Version -and $state.next -gt ([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() + 80000000)
+    }
+    Close-Chart
+    if ((Get-FileHash -LiteralPath $app).Hash -ne $installedHash -or (Test-Path "$updates\Toptick-Update.exe")) { throw "App changed on day $day" }
+    if ((New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath -ne $app) { throw "Broken shortcut on day $day" }
+    if ((Get-Content $sessions -Raw | ConvertFrom-Json).last -ne $id) { throw "Lost replay on day $day" }
+}
+Write-Host 'PASS three due checks, normal exits and reopens preserved the executable, shortcut and replay'
 Remove-TestInstall
 Write-Host 'PASS installation, shortcuts, feed, update, both archives, restart, replay and uninstall'

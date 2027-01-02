@@ -17,6 +17,15 @@ The starters fetch about 2 GB on first use. Both editions use the same local ses
 3. Choose **Install**. Keep the starter in the same folder until installation finishes.
 4. Choose **Open Toptick**. Next time, open **Start → Toptick**. [Try your first replay](../README.md#try-a-replay).
 
+## If Toptick disappears after closing
+
+1. **Installed with Setup** — press **Win+R** and enter `%LOCALAPPDATA%\Programs\Toptick\Current\Toptick.exe`. If it opens, unpin the broken shortcut and pin the running app again. Setup only creates a Start menu entry by default.
+2. **Portable** — keep `Toptick-Portable.exe` and `Toptick Portable Files` together in a permanent writable folder, outside temporary folders and Downloads. If moving them, close the app first and move both together. Start from the launcher each time.
+3. **If a file is missing** — check **Windows Security → Virus & threat protection → Protection history** and your cleanup settings. Leave security protection on. Record the affected filename and time. If Windows flagged a file, report it before retrying.
+4. **Before repairing**, copy `%APPDATA%\Toptick\Replays` to a safe location with Toptick closed. Keep `Current` and `Previous` in place. If there is no security alert, run the [verified Setup](#check-the-download) again or reopen the verified Portable launcher.
+
+If the problem repeats, [report](../CONTRIBUTING.md) the version, installation type, time of the last successful launch, missing filename and any TT code. Leave your session files and personal information out of public reports.
+
 ## If Setup fails
 
 | What you see | What to do |
@@ -31,7 +40,7 @@ For a TT code, see [update troubleshooting](../docs/Help.md#update-error-codes).
 
 ## Portable with automatic updates
 
-1. Save **Toptick-Portable.exe** in a writable folder. [Verify the launcher](#check-the-download).
+1. Save **Toptick-Portable.exe** in a permanent writable folder outside Downloads. [Verify the launcher](#check-the-download).
 2. Double-click it to download Toptick. If you already have the full portable ZIP from this release, place it beside the launcher first to reuse it offline.
 3. Keep **Toptick Portable Files** beside the launcher. Always open **Toptick-Portable.exe**. Opening an extracted **Toptick.exe** directly starts that copy and skips launcher updates.
 

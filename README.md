@@ -21,6 +21,12 @@ Reopen the same Setup file and choose **Retry** to resume. If you prefer a ZIP, 
 
 </details>
 
+[Can’t find Toptick after restarting Windows?](Windows/README.md#if-toptick-disappears-after-closing)
+
+## Build status
+
+The downloads above remain on **3.2.24** for Mac and **3.2.24-preview.1** for Windows. The next builds under test are **3.2.41** for Mac and **3.2.41-preview.1** for Windows Setup and Portable. They include release-time Data Wick levels, clearer ruler counts and Windows update recovery changes. These builds are still private.
+
 ## Try a replay
 
 ![Toptick with a one-minute MNQ chart, a long position drawing, replay controls and the evaluation panel](docs/images/replay.png)
