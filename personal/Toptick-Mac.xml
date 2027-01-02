@@ -5,15 +5,15 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <title>Toptick for Mac · Personal history</title>
     <sparkle:bundleIdentifier>local.plamen.Toptick.personal</sparkle:bundleIdentifier>
     <item>
-      <title>Toptick 3.2.43</title>
-      <sparkle:version>63</sparkle:version>
-      <sparkle:shortVersionString>3.2.43</sparkle:shortVersionString>
+      <title>Toptick 3.2.44</title>
+      <sparkle:version>64</sparkle:version>
+      <sparkle:shortVersionString>3.2.44</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <pubDate>Sat, 02 Jan 2027 13:31:45 GMT</pubDate>
-      <enclosure url="https://github.com/PopetoNM/Toptick/releases/download/v3.2.43/Toptick-3.2.43.dmg" length="134323426" type="application/octet-stream" sparkle:edSignature="nGjzk3hhOApqad8AcvhUwNDub3UfLybfb7jvLM/4B2AUMkFDCzX+e1uLePAQNRKz5zcLu9ugrrvbAQCATKYCCg=="></enclosure>
+      <pubDate>Sat, 02 Jan 2027 15:01:39 GMT</pubDate>
+      <enclosure url="https://github.com/PopetoNM/Toptick/releases/download/v3.2.44/Toptick-3.2.44.dmg" length="134395249" type="application/octet-stream" sparkle:edSignature="v227sfvIX+8CC/SN3oIPh+kv1OG4h4ME8QiuufppCAhyvSmnHN3ugFxWYDS5Ajo/ktTzRsV2Ki88ra8l491WCg=="></enclosure>
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: Zaens3ejFCKIpMClkljqf9NjZn8hV61B3Tdjilz6O7R2G8tMZJUwHcJVWAHAPV62B5DKfiMCqVJqIbWtjD8nBA==
+edSignature: PHbfkc3re/7co+tt7zURJfkNAXYU1MuuQwQI8THgzNpJkVqCJGI4q9I+bRGl9F9brdfOtm1qz1vUiaAFOeOEBg==
 length: 1131
 -->

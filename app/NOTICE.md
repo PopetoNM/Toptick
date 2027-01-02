@@ -1,4 +1,4 @@
-# Toptick 3.2.43
+# Toptick 3.2.44
 
 Independent desktop futures replay simulator by Plamen, developed with AI assistance.
 Toptick is unaffiliated with TopTick.io and TopTick.com. No exchange, prop firm,
@@ -69,3 +69,7 @@ the original installers. Publisher details identify the independent app.
 
 2 January 2027 · Version 3.2.43 replaces Data Wick cards and shaded ranges
 with two price lines that stop independently on the first subsequent touch.
+
+2 January 2027 · Version 3.2.44 adds searchable chart templates, journal previews
+that follow chart colors, trade analytics and partial exit targets for simulated
+positions. Data Wick is optional and its high and low lines stop at the first sweep.

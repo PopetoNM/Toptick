@@ -11,23 +11,26 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $url = 'https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.43-preview.1'
+          $url = 'https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.44-preview.1'
           New-Item -ItemType Directory -Path packages | Out-Null
           foreach ($kind in 'Setup-x64.exe', 'Update-x64.exe', 'Portable-Windows-x64.zip') {
-            $name = "Toptick-3.2.43-preview.1-$kind"
+            $name = "Toptick-3.2.44-preview.1-$kind"
             $remote = if ($kind -eq 'Portable-Windows-x64.zip') { 'Toptick-Portable-Windows-x64.zip' } else { $name }
-            curl.exe -fsSL --retry 4 "$url/$remote" -o "packages/$name"
+            curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 "$url/$remote" -o "packages/$name"
             if ($LASTEXITCODE -ne 0) { throw "Failed to fetch $remote" }
           }
       - name: Prepare independent media test tools and the exact test harness
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          $previous = 'Toptick-3.2.43-preview.1-Setup-x64.exe'
+          curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 "https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.43-preview.1/$previous" -o "packages/$previous"
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash "packages/$previous").Hash -ne '822abff1b8dd2c3a4979c0b5d6a1f93f9f98b1dc004023c84815fbf4c166a327') { throw 'Unexpected previous installer' }
           foreach ($file in 'verify.cjs', 'expected.json', 'inspect-video.cjs') {
-            curl.exe -fsSL --retry 4 "https://raw.githubusercontent.com/PopetoNM/Toptick/$env:GITHUB_SHA/.github/desktop-check/$file" -o $file
+            curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 "https://raw.githubusercontent.com/PopetoNM/Toptick/$env:GITHUB_SHA/.github/desktop-check/$file" -o $file
             if ($LASTEXITCODE -ne 0) { throw "Failed to fetch $file" }
           }
-          curl.exe -fsSL --retry 4 'https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip' -o tools.zip
+          curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 'https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip' -o tools.zip
           if ($LASTEXITCODE -ne 0 -or (Get-FileHash tools.zip).Hash -ne 'b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd') { throw 'Bad QA tool digest' }
           tar.exe -xf tools.zip
           if ($LASTEXITCODE -ne 0) { throw 'Failed to extract QA tools' }
@@ -38,5 +41,6 @@ jobs:
           $env:TOPTICK_TEST_FFMPEG = (Resolve-Path 'ffmpeg-*/bin/ffmpeg.exe').Path
           $env:TOPTICK_FFPROBE = (Resolve-Path 'ffmpeg-*/bin/ffprobe.exe').Path
           $env:TOPTICK_DISPOSABLE_QA = '1'
+          $env:TOPTICK_REPEAT_INSTALL = '1'
           node verify.cjs packages
           if ($LASTEXITCODE -ne 0) { throw 'Windows verification failed' }

@@ -1,46 +1,17 @@
 import { linkFrames } from './chart-time.js'
 import { tourButton } from './beginner-tour.js'
 import { isExtra } from './markets.js'
-export const light = {
-  borderUp: '#000000',
-  borderDown: '#000000',
-  drawing: '#000000',
-  zone: '#d6d6d6',
-  grid: '#e8e8e8',
-  bg: '#ffffff',
-  axis: '#626b78',
-  up: '#388e3c',
-  down: '#000000',
-  wickUp: '#000000',
-  wickDown: '#000000',
-  ink: '#323b4a',
-  accent: '#285fc1',
-  gain: '#177469',
-  loss: '#ae3943',
-  amber: '#99611a',
-  cross: '#9598a1',
-}
-export const night = {
-  borderUp: '#5096ff',
-  borderDown: '#f07379',
-  drawing: '#e4e6e9',
-  zone: '#555860',
-  grid: '#282a2d',
-  bg: '#0f1011',
-  axis: '#9299a4',
-  up: '#2d82ff',
-  down: '#e4e6e9',
-  wickUp: '#5096ff',
-  wickDown: '#f07379',
-  ink: '#d8dce2',
-  accent: '#6aa6ff',
-  gain: '#32c3a5',
-  loss: '#fa808b',
-  amber: '#edc078',
-  cross: '#9299a4',
-}
-export const themeKey = (s) => (s.dark ? 'nightColors' : 'dayColors')
-export const paletteFor = (s) => ({ ...(s.dark ? night : light), ...s[themeKey(s)] })
+import {
+  applyChartTemplate,
+  chartColors,
+  chartTemplateStyle,
+  light,
+  night,
+  paletteFor,
+} from './chart-templates.js'
+import { tab, page, footer, inspector, updateTemplateButton } from './inspector.js'
+export { light, night, paletteFor, themeKey } from './chart-templates.js'
+
 export const defaultLevels = [0, 0.236, 0.382, 0.5, 0.618, 0.705, 0.79, 1]
 export function parseLevels(raw) {
   const values = [
@@ -60,10 +31,10 @@ export function parseLevels(raw) {
     throw Error('Enter 2–24 different ratios between −100 and 100.')
   return values.sort((a, b) => a - b)
 }
-import { tab, page, footer, inspector } from './inspector.js'
 export function chartPreferences(s, dialog, close, apply, { db, save, preview, mountUpdates }) {
   const palette = paletteFor(s)
   const base = s.dark ? night : light
+  let dark = !!s.dark
   const original = {},
     defaults = {}
   const row = (name, body) => '<div class="setting-row"><span>' + name + '</span>' + body + '</div>'
@@ -164,7 +135,8 @@ export function chartPreferences(s, dialog, close, apply, { db, save, preview, m
         (isExtra(s.active)
           ? ''
           : row(toggle('newsMarkers', 'USD release markers'), '') +
-            row(toggle('dataWicks', 'Show latest data wick with markers'), '')) +
+            row(toggle('dataWicks', 'Automatic data wick', false), '') +
+            '<p class="setting-hint">Shows the latest wick with release markers. You can remove the optional News / Data Wick study separately.</p>') +
         row(
           'Data wick window',
           select(
@@ -210,6 +182,7 @@ export function chartPreferences(s, dialog, close, apply, { db, save, preview, m
         row(toggle('fastDrawingPreview', 'Fast preview from the first scroll or zoom', false), '') +
         '<h3>Chart basic styles</h3>' +
         row('Background', color('bg', 'Background')) +
+        row('Chart text', color('ink', 'Chart text')) +
         row(toggle('gridV', 'Vertical grid lines', false), '') +
         row(toggle('gridH', 'Horizontal grid lines', false), '') +
         row('Grid color', color('grid', 'Grid color')) +
@@ -287,7 +260,7 @@ export function chartPreferences(s, dialog, close, apply, { db, save, preview, m
       '</div>' +
       pages.map(([id, , , content]) => page(id, content)).join('') +
       '</div>' +
-      footer() +
+      footer('<span class="template-name" role="status"></span>') +
       '</form>',
   )
   const form = document.querySelector('#chartSettings')
@@ -298,8 +271,9 @@ export function chartPreferences(s, dialog, close, apply, { db, save, preview, m
   const dispose = mountUpdates?.(form.querySelector('[data-section="updates"]'))
   if (dispose) form.closest('dialog').addEventListener('close', dispose, { once: true })
   const ctrl = (k) => form.elements.namedItem(k)
-  const read = () =>
-    Object.fromEntries(
+  const read = () => ({
+    dark,
+    ...Object.fromEntries(
       Object.keys(original).map((k) => {
         const field = ctrl(k)
         return [
@@ -311,32 +285,43 @@ export function chartPreferences(s, dialog, close, apply, { db, save, preview, m
               : Number(field.value),
         ]
       }),
-    )
-  const write = (values) => {
-    for (const [k, v] of Object.entries({ ...original, ...values })) {
+    ),
+  })
+  const write = (values, preset = false) => {
+    dark = values.dark ?? !!s.dark
+    // Built-ins only touch the visual controls, including when another field
+    // is still being edited. Saved templates restore a complete form.
+    for (const [k, v] of Object.entries(preset ? values : { ...original, ...values })) {
       const field = ctrl(k)
       if (field) field[typeof v === 'boolean' ? 'checked' : 'value'] = v
     }
   }
-  const colors = Object.keys(original).filter((k) => ctrl(k).type === 'color')
-  function settings() {
-    const data = read()
-    const result = { ...s, [themeKey(s)]: Object.fromEntries(colors.map((k) => [k, data[k]])) }
-    const { showFills, favorites, keep, linkFrames: linked, ...options } = data
-    for (const k of colors) delete options[k]
-    Object.assign(result, options, {
-      hideFills: !showFills,
-      ...(s.workspace ? { multiFavorites: favorites } : { noFavorites: !favorites }),
-      stay: keep,
-      snap: data.magnet > 0,
-    })
-    if (linked !== undefined) linkFrames(result, linked)
+  write(original)
+  const initial = read()
+  function settings(data) {
+    const result = applyChartTemplate(s, { style: data })
+    // Applying a color preset must not materialize unrelated defaults in a
+    // session, or discard edits the user made on another page of the form.
+    for (const [key, value] of Object.entries(data)) {
+      if (value === initial[key] || chartColors.includes(key)) continue
+      if (key === 'showFills') result.hideFills = !value
+      else if (key === 'favorites') {
+        if (s.workspace) result.multiFavorites = value
+        else result.noFavorites = !value
+      } else if (key === 'keep') result.stay = value
+      else if (key === 'linkFrames') linkFrames(result, value)
+      else result[key] = value
+    }
+    if (data.magnet !== initial.magnet) result.snap = data.magnet > 0
     return result
   }
-  write(original)
+  const launch = form.querySelector('.template')
+  updateTemplateButton(launch, initial, db)
   let committed = false
   const update = () => {
-    if (form.matches(':valid')) preview(settings())
+    const draft = read()
+    updateTemplateButton(launch, draft, db)
+    if (form.matches(':valid')) preview(settings(draft))
   }
   form.oninput = form.onchange = (event) => {
     if (!event.target.closest('.update-prefs')) update()
@@ -345,10 +330,10 @@ export function chartPreferences(s, dialog, close, apply, { db, save, preview, m
     db,
     save,
     key: 'chart',
-    read: () => (form.reportValidity() ? read() : null),
+    read: (validate = true) => (!validate || form.reportValidity() ? read() : null),
     defaults,
-    apply: (values) => {
-      write(values)
+    apply: (values, preset) => {
+      write(chartTemplateStyle(values), preset)
       update()
     },
     cancel: () => {
@@ -356,13 +341,13 @@ export function chartPreferences(s, dialog, close, apply, { db, save, preview, m
     },
   })
   form.querySelector('#resetColors').onclick = () => {
-    for (const k of colors) ctrl(k).value = base[k]
+    for (const k of chartColors) ctrl(k).value = (dark ? night : light)[k]
     update()
   }
   form.onsubmit = (e) => {
     e.preventDefault()
     committed = true
-    Object.assign(s, settings())
+    Object.assign(s, settings(read()))
     close()
     apply()
   }

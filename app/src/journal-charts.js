@@ -6,7 +6,7 @@ import { calendarDay, journalFeed } from './history.js'
 import { setupView, setupCandles } from './journal-setup.js'
 import { label, frames } from './chart.js'
 import { spreadLabels } from './order-levels.js'
-import { paletteFor } from './preferences.js'
+import { light, night, paletteFor, themeKey } from './preferences.js'
 import { escapeHtml } from './markup.js'
 
 // The storage resolution and the timeframe used to enter are independent.
@@ -69,18 +69,17 @@ function previewLevels(t, planned) {
   }
 }
 
-function previewStyle(view, theme) {
-  if (theme === 'chart') {
-    const p = paletteFor(view)
-    for (const key of Object.keys(p)) p[key] = escapeHtml(p[key])
-    return { p, view }
-  }
-  const dark = theme !== 'light'
+function fixedChart(dark) {
   const up = dark ? '#69dfbc' : '#068269'
   const down = dark ? '#ff8780' : '#d3454c'
   return {
-    view: { dark, gridH: true, gridV: true, borders: false },
-    p: {
+    dark,
+    gridH: true,
+    gridV: true,
+    borders: false,
+    showWicks: true,
+    candleStyle: 'candles',
+    [themeKey({ dark })]: {
       bg: dark ? '#151719' : '#fafbfc',
       grid: dark ? '#282c30' : '#e8ebee',
       axis: dark ? '#a4abb4' : '#596572',
@@ -94,6 +93,39 @@ function previewStyle(view, theme) {
       loss: down,
     },
   }
+}
+
+function luminance(color) {
+  const rgb = Number.parseInt(String(color).slice(1, 7), 16)
+  const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+  return (
+    0.2126 * linear((rgb >> 16) / 255) +
+    0.7152 * linear(((rgb >> 8) & 255) / 255) +
+    0.0722 * linear((rgb & 255) / 255)
+  )
+}
+
+// Snapshots own the interval, prices and drawings. Both the SVG and the full
+// review chart get a fresh palette from the session being inspected.
+export function journalChart(item, theme) {
+  const fixed = theme === 'dark' || theme === 'light'
+  const view = fixed ? fixedChart(theme === 'dark') : item
+  const { dark, gridH, gridV, borders, showWicks, candleStyle } = view
+  const p = paletteFor(view)
+  if (!fixed) {
+    // A custom background can invert the chart's nominal light/dark mode.
+    const bg = luminance(p.bg)
+    const readable = (color) => {
+      const fg = luminance(color)
+      return (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05) >= 4.5
+    }
+    const fallback = readable('#000000') ? light : night
+    for (const key of ['axis', 'ink', 'gain', 'loss', 'amber']) {
+      if (readable(p[key])) continue
+      p[key] = readable(fallback[key]) ? fallback[key] : fallback === light ? '#000000' : '#ffffff'
+    }
+  }
+  return { dark, gridH, gridV, borders, showWicks, candleStyle, [themeKey(view)]: p }
 }
 
 // Keep the full tape up to the exit (or the decision for a plan). Combine
@@ -136,18 +168,25 @@ function candle(b, cx, width, y, p, view) {
   return `${wick}<rect x="${cx - width / 2}" y="${top}" width="${width}" height="${height}" rx=".65" fill="${up ? (hollow ? p.bg : p.up) : p.down}" stroke="${border ? (up ? p.borderUp : p.borderDown) : 'none'}"/>`
 }
 
-export function previewSvg(t, preview, fallback = {}, appearance = {}) {
-  preview ??= { step: t.journal?.tf || fallback.tf?.[t.symbol] || t.journal?.base || fallback.base }
+export function previewSvg(
+  t,
+  preview,
+  item = t.journal?.chart ?? t.entryView?.chart ?? {},
+  appearance,
+) {
+  preview ??= { step: t.journal?.tf || item.tf?.[t.symbol] || t.journal?.base || item.base }
   const { planned, step } = preview
-  const { p, view } = previewStyle(t.journal?.chart || fallback, appearance.previewTheme)
+  const view = journalChart(item, appearance?.previewTheme)
+  const p = view[themeKey(view)]
+  for (const key of Object.keys(p)) p[key] = escapeHtml(p[key])
   const {
     bars,
     entry: index,
     grouped,
   } = thumbnailBars(preview, planned ? t.start : (t.end ?? t.start))
   const { entry, stop, target, exit } = previewLevels(t, planned)
-  const levels = appearance.levels !== false
-  const credit = providerCredit(t.journal?.source || fallback.source)
+  const levels = appearance?.levels !== false
+  const credit = providerCredit(t.journal?.source || item.source)
   const frame = Number.isSafeInteger(step) && step > 0 ? label(step) : ''
   const kind = planned ? (t.status && t.status !== 'faded' ? 'Plan' : 'Faded') : 'Taken'
   const rows = [

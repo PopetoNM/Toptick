@@ -10,7 +10,7 @@ const root = resolve(process.argv[2])
 assert([undefined, '--inspect', '--preflight'].includes(process.argv[3]), 'Unknown test mode')
 const inspect = Boolean(process.argv[3])
 const windows = process.platform === 'win32'
-const prefix = 'Toptick-3.2.43-preview.1-'
+const prefix = 'Toptick-3.2.44-preview.1-'
 const expected = require('./expected.json')
 function hash(path) {
   const fd = fs.openSync(path, 'r')
@@ -41,7 +41,7 @@ function prepareMediaTests(dir, tmp) {
   const source = join(tmp, 'source')
   fs.mkdirSync(source)
   exec(tar, ['-xf', join(dir, 'resources', 'app', 'Toptick-source.zip'), '-C', source])
-  const tree = join(source, 'Toptick-3.2.43')
+  const tree = join(source, 'Toptick-3.2.44')
   // The stereo fixtures import trade-reel.js, which also loads chart dependencies.
   const npm = windows
     ? [join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js')]
@@ -98,15 +98,28 @@ function launch(appDir) {
     $flag=Join-Path (Split-Path $env:TT_QA_PATH) ("ready-"+$p.Id)
     try {
       $until=[datetime]::UtcNow.AddSeconds(50)
-      while(!(Test-Path -LiteralPath $flag) -or !$p.MainWindowHandle) {
+      $stable = [IntPtr]::Zero
+      $null = $p.Handle
+      while($true) {
         $p.Refresh()
-        if ($p.HasExited -or [datetime]::UtcNow -gt $until) {throw 'App did not signal startup'}
+        if ($p.HasExited) {throw "App exited before close request: $($p.ExitCode)"}
+        if ([datetime]::UtcNow -gt $until) {throw 'App did not signal startup with a closable window'}
+        # The renderer can signal readiness before Windows selects the final main window.
+        $hwnd = $p.MainWindowHandle
+        if ((Test-Path -LiteralPath $flag) -and $hwnd -ne [IntPtr]::Zero -and $hwnd -eq $stable) {
+          if ($p.CloseMainWindow()) {break}
+        }
+        $stable = $hwnd
         Start-Sleep -Milliseconds 250
       }
-      $p.Refresh()
-      $null = $p.Handle
-      if(!$p.CloseMainWindow() -or !$p.WaitForExit(25000)) {throw 'Normal exit failed'}
+      if(!$p.WaitForExit(25000)) {throw 'Normal exit timed out after accepted close'}
       if($p.ExitCode -ne 0) {throw "App exit code $($p.ExitCode)"}
+      # Include the renderers in the clean-exit check before starting another copy or installer.
+      $until=[datetime]::UtcNow.AddSeconds(15)
+      while(Get-Process -Name Toptick -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:TT_QA_PATH }) {
+        if ([datetime]::UtcNow -gt $until) {throw 'A Toptick process remained after exit'}
+        Start-Sleep -Milliseconds 150
+      }
     } finally {
       if(!$p.HasExited) { $p.Kill() }
       if(Test-Path -LiteralPath $flag){Remove-Item -LiteralPath $flag}
@@ -151,8 +164,47 @@ try {
     const marker = join(appdata, 'Replays', 'preserve-test.txt')
     fs.mkdirSync(dirname(marker), { recursive: true })
     fs.writeFileSync(marker, 'keep', { flag: 'wx' })
-    for (const name of names.slice(0, 2)) {
-      exec(join(root, name), ['/S'])
+    // Upgrade an actual previous installation before checking a same-version reinstall.
+    const previous = join(root, 'Toptick-3.2.43-preview.1-Setup-x64.exe')
+    assert.equal(hash(previous), '822abff1b8dd2c3a4979c0b5d6a1f93f9f98b1dc004023c84815fbf4c166a327')
+    exec(previous, ['/S'])
+    launch(installed)
+    assert.equal(fs.readFileSync(marker, 'utf8'), 'keep')
+    // Try a repair immediately after the app closes. Check for the installed
+    // app and the profile even on an installer error, then fail that run.
+    const sequence = [names[1], names[0], names[1]]
+    if (process.env.TOPTICK_REPEAT_INSTALL === '1') {
+      for (let i = 0; i < 3; i++) sequence.push(names[0], names[1])
+    }
+    for (const [i, name] of sequence.entries()) {
+      console.log('Installing', i + 1, name)
+      try {
+        exec(join(root, name), ['/S'])
+      } catch (error) {
+        console.log(
+          'Profile preserved',
+          fs.existsSync(marker) && fs.readFileSync(marker, 'utf8') === 'keep',
+        )
+        for (const slot of ['Incoming', 'Previous', 'Current']) {
+          const folder = join(dir, slot)
+          if (!fs.existsSync(folder)) {
+            console.log(slot, 'absent')
+            continue
+          }
+          const files = fs.readdirSync(folder, { recursive: true })
+          console.log(
+            slot,
+            files.length,
+            'entries',
+            'app',
+            fs.existsSync(executable(folder)),
+            'uninstaller',
+            fs.existsSync(join(folder, 'Uninstall.exe')),
+          )
+          if (slot === 'Current' && i > 0) verifyStage(folder, true)
+        }
+        throw error
+      }
       verifyStage(installed, true)
       const shortcut = join(
         process.env.APPDATA,
@@ -177,7 +229,7 @@ try {
       launch(installed)
       assert.equal(fs.readFileSync(marker, 'utf8'), 'keep')
     }
-    console.log('PASS repeated launches and update. Testing Media Foundation')
+    console.log('PASS 3.2.43 to 3.2.44, repeated launches and reinstall. Testing Media Foundation')
     const report = exec(
       process.execPath,
       ['--test', '--test-concurrency=1', require('./inspect-video.cjs')(tree)],

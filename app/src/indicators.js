@@ -260,6 +260,13 @@ function savedSettings(item, palette, prior) {
   return clean
 }
 
+// Removing the optional study must not reveal a second, automatic wick.
+export function removeIndicator(s, items, index) {
+  const [removed] = items.splice(index, 1)
+  if (removed?.type === 'newsWick') s.dataWicks = false
+  return removed
+}
+
 // Old sessions used two global switches. A per-symbol override (even an empty
 // list) takes precedence without changing the other chart or the original flags.
 export function getIndicators(s, symbol) {
@@ -1474,7 +1481,7 @@ export function openIndicators({
     persist((added ? 'Added ' : 'Saved ') + title(items[selected], symbol))
   }
   find('.ip-remove').onclick = () => {
-    const removed = items.splice(selected, 1)[0]
+    const removed = removeIndicator(s, items, selected)
     selected = Math.min(selected, items.length - 1)
     if (category === 'flow' && !isVolume(items[selected]?.type))
       selected = items.findIndex((item) => isVolume(item.type))

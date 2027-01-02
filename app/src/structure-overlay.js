@@ -1,3 +1,5 @@
+import { readableColor, readableGuide } from './contrast.js'
+
 // Pick the last visible point on the actual divergence, including when the
 // second pivot is beyond the right edge or the vertically zoomed price range.
 function visibleTip(x, y, u, v, width, height) {
@@ -20,6 +22,7 @@ export function structureMarkup(
   { xAt, yAt, width, height, spacing, palette, stroke, box, text, svg, rows, reserved = [] },
 ) {
   if (!layers.length) return ''
+  const paper = readableColor(palette.bg, '#ffffff', 1)
   const controls = Array.isArray(reserved) ? reserved : [reserved]
   const occupied = [...controls]
   let zones = '',
@@ -45,8 +48,8 @@ export function structureMarkup(
     occupied.push({ l, r, t, b })
     labels +=
       '<g>' +
-      box(l, t, r, b, palette.bg + 'ed') +
-      text((l + r) / 2, t + 12, value, color, 11, 'middle') +
+      box(l, t, r, b, paper + 'ed') +
+      text((l + r) / 2, t + 12, value, readableColor(color, paper), 11, 'middle') +
       '</g>'
   }
   function caption({ value, x, y, dir, color }) {
@@ -144,7 +147,8 @@ export function structureMarkup(
       const { l, r, t } = slots[i]
       const tx = clamp(x, l + 5, r - 5)
       const ty = clamp(y, t, t + 16)
-      if (Math.hypot(tx - x, ty - y) > 10) leaders += stroke(x, y, tx, ty, color + 'b3', 1, '2 2')
+      if (Math.hypot(tx - x, ty - y) > 10)
+        leaders += stroke(x, y, tx, ty, readableGuide(color, paper, 0xb3, 3), 1, '2 2')
       place(compact ? 'SMT' : value, color, l, r, t)
     }
   }
@@ -161,7 +165,8 @@ export function structureMarkup(
       if (y == null || v == null || Math.min(y, v) > height || Math.max(y, v) < 0) continue
       const tipPoint = type === 'smt' && visibleTip(x, y, u, v, width, height)
       if (type === 'smt' && !tipPoint) continue
-      const color = dir > 0 ? spec.up : spec.down
+      const swatch = dir > 0 ? spec.up : spec.down
+      const color = readableColor(swatch, paper, 3)
       const name =
         type === 'smt' ? 'SMT ' + leader : type === 'sweep' ? 'Sweep' : type.toUpperCase()
       const group =
@@ -176,6 +181,8 @@ export function structureMarkup(
       if (type === 'fvg') {
         const a = Math.max(0, x),
           b = Math.min(width, u + half)
+        const fill = color + (filled ? '0d' : '1b')
+        const inside = readableColor(fill, paper, 1)
         zones +=
           group +
           box(
@@ -183,8 +190,8 @@ export function structureMarkup(
             y,
             b,
             v,
-            color + (filled ? '0d' : '1b'),
-            color + (filled ? '40' : '78'),
+            fill,
+            readableGuide(color, inside, filled ? 0x40 : 0x78, filled ? 1.5 : 2),
             spec.width,
           ) +
           stroke(
@@ -192,7 +199,7 @@ export function structureMarkup(
             (y + v) / 2,
             b,
             (y + v) / 2,
-            color + (filled ? '66' : 'bf'),
+            readableGuide(color, inside, filled ? 0x66 : 0xbf, filled ? 2 : 3),
             spec.width,
             '4 3',
           ) +
@@ -202,10 +209,10 @@ export function structureMarkup(
         lines +=
           group +
           stroke(x, y, u, to, color, spec.width, type === 'sweep' ? '4 3' : '') +
-          svg('circle', { cx: u, cy: to, r: 2.6, fill: color, stroke: palette.bg }) +
+          svg('circle', { cx: u, cy: to, r: 2.6, fill: color, stroke: paper }) +
           '</g>'
-        if (tipPoint) smt.push({ value: name, ...tipPoint, dir, color })
-        else captions.push({ value: name, x: u, y: to, dir, color })
+        if (tipPoint) smt.push({ value: name, ...tipPoint, dir, color: swatch })
+        else captions.push({ value: name, x: u, y: to, dir, color: swatch })
       }
       count++
     }

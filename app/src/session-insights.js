@@ -2,13 +2,22 @@ import { day, round } from './engine.js'
 import { displayTime } from './chart-time.js'
 import { isExtra, market } from './markets.js'
 
+// Leave enough room for the exchange date rollover inside the JS Date range.
+export const validTime = (time) => Number.isSafeInteger(time) && time >= 0 && time < 8.64e12 - 86400
+export const hasEntryTime = (trade) => validTime(trade.start) && trade.start <= trade.end
+
 // Keep the source indices even when views merge sessions, sort or filter rows.
 // Equal timestamps are common for partial closes on a paused replay.
-export function orderedTrades(items, selected) {
+export function orderedTrades(items, selected, incomplete) {
   const rows = []
   items.forEach((item, index) => {
     if (selected !== -1 && index !== selected) return
     item.account.trades.forEach((trade, tradeIndex) => {
+      // Preserve source indices and never ask the exchange clock to format a missing timestamp.
+      if (!validTime(trade?.end)) {
+        incomplete?.push({ ...trade, hidePL: !!item.hidePL, index, tradeIndex })
+        return
+      }
       rows.push({
         ...trade,
         session: item.name,
@@ -30,6 +39,7 @@ export function quantity({ symbol, qty }) {
 }
 
 export function duration(trade) {
+  if (!hasEntryTime(trade)) return 'Duration unavailable'
   const start = displayTime(trade.start, 'UTC', 1, trade.symbol)
   const seconds = trade.instant - start
   if (seconds === 0) return 'Same bar'

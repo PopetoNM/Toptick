@@ -55,6 +55,8 @@ writeFileSync(
     'journal',
     'interval-picker',
     'workspace-design',
+    'analytics',
+    'partials',
     'payouts',
     'session-design',
     'beginner-tour',

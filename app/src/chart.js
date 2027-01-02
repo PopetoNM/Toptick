@@ -24,7 +24,14 @@ import { createLiveProfile, liveRange } from './live-flow.js'
 import { formatVolume, liveMarkup } from './flow-chart.js'
 import { profileMarkup } from './profile-ui.js'
 import { measureSpan, measureLines } from './measure.js'
-import { appearance, labelPoint, nearestHandle, visibleAt } from './drawing-style.js'
+import { readableColor } from './contrast.js'
+import { barInk } from './chart-templates.js'
+import {
+  drawingPaint as appearance,
+  labelPoint,
+  nearestHandle,
+  visibleAt,
+} from './drawing-style.js'
 import {
   createChart,
   BarSeries,
@@ -294,7 +301,7 @@ export function createNewsMarkers(symbol) {
     const items = s.indicators?.[symbol]
     if (
       !study &&
-      s.dataWicks !== false &&
+      s.dataWicks === true &&
       !(Array.isArray(items) && items.some((item) => item?.type === 'newsWick'))
     )
       markup = automatic.markup(s, view)
@@ -483,6 +490,18 @@ export function mount(root, symbol, api) {
   const largerBars = stream(feed, minutes, 3, null, symbol)
   const prefs = api.state(),
     palette = paletteFor(prefs)
+  const ink = (tone) => readableColor(tone, palette.bg)
+  const lineInk = (tone) => readableColor(tone, palette.bg, 3)
+  function applySurface(next) {
+    palette.axis = ink(palette.axis)
+    palette.ink = ink(palette.ink)
+    el.classList.toggle('dark', !!next.dark)
+    el.style.setProperty('--readout', palette.ink)
+    el.style.setProperty('--study-bg', palette.bg + 'eb')
+    el.style.setProperty('--paper', palette.bg)
+    el.style.setProperty('--muted-axis', palette.axis)
+  }
+  applySurface(prefs)
   function cursorStyle(style) {
     el.style.setProperty('--cursor-color', palette.cross)
     el.style.setProperty(
@@ -637,7 +656,6 @@ export function mount(root, symbol, api) {
           },
         }
       }
-    const colors = { upColor: palette.up, downColor: palette.down }
     if (style === 'area')
       main = chart.addSeries(AreaSeries, {
         ...common,
@@ -649,11 +667,11 @@ export function mount(root, symbol, api) {
     else if (style === 'line')
       main = chart.addSeries(LineSeries, { ...common, color: palette.accent, lineWidth: 2 })
     else if (style === 'bars')
-      main = chart.addSeries(BarSeries, { ...common, ...colors, thinBars: false })
+      main = chart.addSeries(BarSeries, { ...common, ...barColors(), thinBars: false })
     else
       main = chart.addSeries(CandlestickSeries, {
         ...common,
-        ...colors,
+        downColor: palette.down,
         wickUpColor: palette.wickUp,
         wickDownColor: palette.wickDown,
         upColor: style === 'hollow' ? palette.bg : palette.up,
@@ -668,6 +686,7 @@ export function mount(root, symbol, api) {
   function previewAppearance(next) {
     if (disposed) return
     Object.assign(palette, paletteFor(next))
+    applySurface(next)
     cursorStyle(next.crossStyle)
     const cursor = { color: palette.cross, style: next.crossStyle ?? LineStyle.Dashed }
     chart.applyOptions({
@@ -696,6 +715,7 @@ export function mount(root, symbol, api) {
         topColor: palette.accent + '55',
         bottomColor: palette.accent + '05',
       })
+    else if (style === 'bars') Object.assign(options, barColors())
     else
       Object.assign(options, {
         upColor: style === 'hollow' ? palette.bg : palette.up,
@@ -709,13 +729,10 @@ export function mount(root, symbol, api) {
       })
     if (list.length) options.priceLineColor = tint(list.at(-1))
     main.applyOptions(options)
-    el.style.setProperty('--paper', palette.bg)
-    el.style.setProperty('--muted-axis', palette.axis)
-    el.style.setProperty('--study-bg', palette.bg + 'eb')
     quoteRow.hidden = next.showLegend === false
     instrument.hidden = next.titleVisible === false
     if (list.length) {
-      badge.style.backgroundColor = tint(list.at(-1))
+      paintBadge(list.at(-1))
       showQuote()
     }
     refresh()
@@ -748,22 +765,29 @@ export function mount(root, symbol, api) {
   const pine = createPineStudies(chart, legend, symbol, prefs, api.openPine)
   quoteRow.hidden = prefs.showLegend === false
   instrument.hidden = prefs.titleVisible === false
-  el.style.setProperty('--readout', prefs.dark ? '#dedfe4' : '#17181b')
-  el.style.setProperty('--study-bg', palette.bg + 'eb')
-  el.style.setProperty('--paper', palette.bg)
-  el.style.setProperty('--muted-axis', palette.axis)
   const {
     reflect,
     update: updateLegend,
     position: positionLegend,
     destroy: destroyLegend,
   } = mountStudyLegend(studies, symbol, api, pine, indicators)
-  const tint = (b) => (b.close >= b.open ? palette.up : palette.down)
+  function barColors() {
+    return { upColor: barInk(palette, true), downColor: barInk(palette, false) }
+  }
+  function tint(b) {
+    return barInk(palette, b.close >= b.open)
+  }
+  function paintBadge(b) {
+    const color = tint(b)
+    badge.style.backgroundColor = color
+    badge.style.color = labelInk(color)
+  }
   function quote(b) {
-    if (lastQuote === b && quoteColor === tint(b)) return
+    const nextColor = ink(tint(b))
+    if (lastQuote === b && quoteColor === nextColor) return
     lastQuote = b
     quoteRow.dataset.time = b.time
-    quoteColor = tint(b)
+    quoteColor = nextColor
     quoteRow.style.setProperty('--quote', quoteColor)
     const delta = b.close - b.open
     const signed = delta > 0 ? '+' : ''
@@ -938,7 +962,8 @@ export function mount(root, symbol, api) {
   })
   function orderLines(account, preview) {
     const p = account.open || account.pending
-    const { entry, stop, target } = tradeDrag?.values || (p ? levelsFor(p) : preview || {})
+    const { entry, stop, target } =
+      (tradeDrag?.partialIndex == null && tradeDrag?.values) || (p ? levelsFor(p) : preview || {})
     const be = isBreakEven(account.open, stop, list.at(-1)?.close)
     const queued = !!account.pending
     const config =
@@ -950,6 +975,10 @@ export function mount(root, symbol, api) {
             ],
             [stop, be ? levelColors.be : levelColors.stop],
             [target, levelColors.target],
+            ...(account.open?.exitTargets ?? []).map(({ price }, i) => [
+              tradeDrag?.partialIndex === i ? tradeDrag.values.target : price,
+              levelColors.target,
+            ]),
           ].filter(([value]) => Number.isFinite(value) && value > 0)
         : []
     const key = JSON.stringify([config, queued, !!preview])
@@ -1073,8 +1102,7 @@ export function mount(root, symbol, api) {
     // A one-minute chart may advance while a five-minute bar is still open.
     if (previous !== b.time && api.windowsLinked?.()) api.align()
     showQuote()
-    badge.style.backgroundColor = tint(b)
-    badge.style.color = s.dark && b.close < b.open ? '#101217' : 'white'
+    paintBadge(b)
     badge.innerHTML = price(b.close) + (s.countdown === false ? '' : '<small></small>')
     updateCountdown()
     quick.hidden =
@@ -1223,16 +1251,16 @@ export function mount(root, symbol, api) {
     function level(value, title, color, weight = 1) {
       const y = yAt(value)
       if (y < 0 || y > height) return
-      out += stroke(start, y, Math.min(width, right + 12), y, color + '99', weight, '4 4')
+      out += stroke(start, y, Math.min(width, right + 12), y, lineInk(color), weight, '4 4')
       if (title && used.every((p) => Math.abs(p - y) > 12)) {
         used.push(y)
         const x = right + 42 < width ? right + 15 : right - 34
-        out += text(x, y + 3, title, color, 10)
+        out += text(x, y + 3, title, ink(color), 10)
       }
     }
     if (active.includes('session')) {
       const o = options.session || {}
-      const color = o.color || palette.accent
+      const color = lineInk(o.color || palette.accent)
       // The NY opening range is defined at 09:30 New York wall time even on UTC feeds.
       const bell = extra ? displayTime(day.time + 9.5 * 3600, 'UTC') : day.time + 15.5 * 3600
       if (o.opening !== false && tf <= 1800 && end > bell) {
@@ -1252,7 +1280,7 @@ export function mount(root, symbol, api) {
                   ? stamp.offsetHeight + 10
                   : 9),
               'NY',
-              color,
+              ink(color),
               10,
             )
         }
@@ -1271,7 +1299,7 @@ export function mount(root, symbol, api) {
     }
     if (active.includes('equal')) {
       const o = options.equal || {}
-      const color = o.color || palette.accent
+      const color = lineInk(o.color || palette.accent)
       const closed = list.length - Number(afterBucket(ts.at(-1), tf, symbol) > end)
       for (const side of ['high', 'low']) {
         const found = equalSwings(list, closed, side, instrumentInfo.tick, o)
@@ -1290,7 +1318,7 @@ export function mount(root, symbol, api) {
             baseline - 10 > legend.offsetTop + legend.offsetHeight ||
             baseline + 2 < legend.offsetTop)
         )
-          out += text(mid, baseline, high ? 'EQH' : 'EQL', color, 10, 'middle')
+          out += text(mid, baseline, high ? 'EQH' : 'EQL', ink(color), 10, 'middle')
       }
     }
     if (active.includes('po3') && width - right > 62) {
@@ -1369,7 +1397,7 @@ export function mount(root, symbol, api) {
       const left = Math.max(x, 0) + 3
       if (u - left > 40 && labels.length) {
         const label = labels.join(' · ')
-        out += text(left, top - 5, u - left < label.length * 6 ? labels[0] : label, color, 10)
+        out += text(left, top - 5, u - left < label.length * 6 ? labels[0] : label, ink(color), 10)
       }
     }
     return '<g class="research trading-sessions">' + out + '</g>'
@@ -1427,7 +1455,7 @@ export function mount(root, symbol, api) {
               'stroke-width': 1.5,
             }) +
             svg('rect', { x: cx - 21, y: dy - 10, width: 42, height: 20, rx: 4, fill: color }) +
-            text(cx, dy + 4, entry ? 'Entry' : 'Exit', '#fff', 11, 'middle'),
+            text(cx, dy + 4, entry ? 'Entry' : 'Exit', labelInk(color), 11, 'middle'),
         )
         return
       }
@@ -1471,13 +1499,13 @@ export function mount(root, symbol, api) {
       if (chartBreak(symbol, ts[i - 1], ts[i], tf)?.kind !== 'gap') continue
       const x = xAt(i) - spacing() / 2
       if (x < 0 || x > width) continue
-      out += stroke(x, 0, x, height, palette.amber + '77', 1, '3 6')
+      out += stroke(x, 0, x, height, lineInk(palette.amber), 1, '3 6')
       if (x > previousX + 100) {
         out += text(
           Math.min(x + 5, width - 88),
           height - 33,
           'Gap · ' + Math.round((delta - tf) / 60) + ' min',
-          palette.amber,
+          ink(palette.amber),
           10,
         )
         previousX = x
@@ -1505,9 +1533,7 @@ export function mount(root, symbol, api) {
   }
   document.fonts?.addEventListener('loadingdone', fontsReady)
   function labelInk(color) {
-    const rgb = parseInt(color.slice(1, 7), 16)
-    const luminance = (rgb >> 16) * 0.299 + ((rgb >> 8) & 255) * 0.587 + (rgb & 255) * 0.114
-    return luminance > 157 ? '#111317' : '#ffffff'
+    return readableColor('', color)
   }
   function badgeAt(
     cx,
@@ -1541,7 +1567,7 @@ export function mount(root, symbol, api) {
         plan.right = Math.max(plan.right, x + w * scale)
       }
     }
-    const ink = style?.textColor || labelInk(color)
+    const ink = readableColor(style?.textColor, color)
     return svg(
       'g',
       {
@@ -1729,8 +1755,11 @@ export function mount(root, symbol, api) {
     function priceText(left, top, tone, anchor) {
       return svg(
         'g',
-        { transform: kit.translate(left, top) },
-        text(0, 0, price(d.a.v), tone, 11, anchor),
+        {
+          transform: kit.translate(left, top),
+          ...(d.type === 'price' ? { class: 'readout' } : {}),
+        },
+        text(0, 0, price(d.a.v), d.type === 'price' ? labelInk(color) : ink(tone), 11, anchor),
       )
     }
     const active = (api.selected() === index || index < 0) && !d.fixed
@@ -1889,7 +1918,8 @@ export function mount(root, symbol, api) {
             ? width
             : Math.max(x, u, cx) + Math.max(52, Math.abs(u - x) * 0.4)
           out +=
-            line(cx, py, end, py, z === 1 ? palette.amber : color) + text(cx + 4, py - 4, z, color)
+            line(cx, py, end, py, z === 1 ? lineInk(palette.amber) : color) +
+            text(cx + 4, py - 4, z, ink(color))
         }
         handles += handle(cx, cy, 'c')
         break
@@ -1940,7 +1970,7 @@ export function mount(root, symbol, api) {
           for (const ratio of levels) {
             const r = Math.abs(distance * ratio)
             out += shape('circle', { cx, cy, r }, d.type === 'circle' ? fill : 'none')
-            if (d.type === 'fibcircles') out += text(cx + r + 3, cy - 3, ratio, color)
+            if (d.type === 'fibcircles') out += text(cx + r + 3, cy - 3, ratio, ink(color))
           }
         }
         break
@@ -1981,15 +2011,15 @@ export function mount(root, symbol, api) {
         for (const z of d.levels || [0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]) {
           const a = xAt(indexOf(d.a.t) + step * z)
           if (a >= 0 && a <= width)
-            out += line(a, 0, a, height) + text(a + 4, height - 12, z, color)
+            out += line(a, 0, a, height) + text(a + 4, height - 12, z, ink(color))
         }
         break
       }
       case 'fan': {
         for (const z of [1 / 8, 1 / 4, 1 / 3, 0.5, 1, 2, 3, 4, 8]) {
           const py = y + (v - y) * z
-          out += trend(x, y, u, py, false, true, z === 1 ? palette.amber : color)
-          out += text(u + 4, py - 4, z < 1 ? '1×' + Math.round(1 / z) : z + '×1', color)
+          out += trend(x, y, u, py, false, true, z === 1 ? lineInk(palette.amber) : color)
+          out += text(u + 4, py - 4, z < 1 ? '1×' + Math.round(1 / z) : z + '×1', ink(color))
         }
         break
       }
@@ -1998,7 +2028,7 @@ export function mount(root, symbol, api) {
           amount = 0
         const first = indexOf(d.a.t)
         if (first < 0) {
-          out = text(12, height - 45, 'VWAP anchor outside loaded bars', color)
+          out = text(12, height - 45, 'VWAP anchor outside loaded bars', ink(color))
           break
         }
         const points = []
@@ -2010,7 +2040,7 @@ export function mount(root, symbol, api) {
         }
         const coords = points.map((p) => p.join(',')).join(' ')
         out = shape('polyline', { points: coords }, 'none')
-        if (points.length) out += text(points[0][0] + 4, points[0][1] - 5, 'VWAP', color)
+        if (points.length) out += text(points[0][0] + 4, points[0][1] - 5, 'VWAP', ink(color))
         handles = handle(x, points[0]?.[1] ?? y, 'horizontal')
         break
       }
@@ -2065,7 +2095,7 @@ export function mount(root, symbol, api) {
           svg('polyline', {
             ...attrs,
             'stroke-dasharray': dash || 'none',
-            stroke: marker ? d.color || '#efae17' : color,
+            stroke: color,
             opacity: marker ? 0.45 : 1,
             'stroke-width': marker ? (d.weight || 1.5) * 10 : d.weight || 2,
           }) + svg('polyline', { ...attrs, stroke: 'transparent', 'stroke-width': 18 })
@@ -2077,17 +2107,17 @@ export function mount(root, symbol, api) {
       case 'gann': {
         out =
           box(x, y, u, v, palette.accent + '0b', color) +
-          line(x, y, u, v, palette.amber) +
+          line(x, y, u, v, lineInk(palette.amber)) +
           line(x, v, u, y, color)
         handles += handle(x, v, 'ab') + handle(u, y, 'ba')
         for (const ratio of [0.25, 0.5, 0.75]) {
           const a = x + (u - x) * ratio,
             b = y + (v - y) * ratio
-          const tone = ratio === 0.5 ? palette.amber : color
+          const tone = ratio === 0.5 ? lineInk(palette.amber) : color
           out += stroke(a, y, a, v, tone, 1, '4 3') + stroke(x, b, u, b, tone, 1, '4 3')
           if (Math.abs(u - x) > 145 && Math.abs(v - y) > 110) {
-            out += text(a, Math.min(y, v) - 5, ratio * 100 + '%', tone, 10, 'middle')
-            out += text(Math.min(x, u) - 4, b + 3, ratio * 100 + '%', tone, 10, 'end')
+            out += text(a, Math.min(y, v) - 5, ratio * 100 + '%', ink(tone), 10, 'middle')
+            out += text(Math.min(x, u) - 4, b + 3, ratio * 100 + '%', ink(tone), 10, 'end')
           }
         }
         break
@@ -2095,12 +2125,17 @@ export function mount(root, symbol, api) {
       case 'fib':
         for (const z of d.levels || defaultLevels) {
           const py = v + (y - v) * z
-          const tone = z === 0.5 ? palette.amber : z > 0.5 && z < 1 ? palette.gain : color
+          const tone =
+            z === 0.5 ? lineInk(palette.amber) : z > 0.5 && z < 1 ? lineInk(palette.gain) : color
           const start = Math.min(x, u)
           out = join(
             out,
             line(d.extendLeft ? 0 : start, py, d.extendRight ? width : Math.max(x, u), py, tone),
-            svg('g', { transform: kit.translate(start + 3, py - 4) }, text(0, 0, String(z), tone)),
+            svg(
+              'g',
+              { transform: kit.translate(start + 3, py - 4) },
+              text(0, 0, String(z), ink(tone)),
+            ),
           )
         }
         break
@@ -2247,7 +2282,7 @@ export function mount(root, symbol, api) {
                   0,
                   i * (size + 4) - half + size * 0.35,
                   l,
-                  hint ? '#2962ff' : paint.textColor,
+                  hint ? ink('#2962ff') : paint.textColor,
                   size,
                   anchor,
                 ),
@@ -2623,7 +2658,7 @@ export function mount(root, symbol, api) {
           left + 7,
           height - 15,
           canSeek(list[picked]) ? timeFormatter(t) : 'History only',
-          'white',
+          labelInk(palette.accent),
         )
     }
     if (!hidden && isPath(tool) && draft)

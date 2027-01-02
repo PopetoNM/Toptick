@@ -406,6 +406,11 @@ export function orderExits(o, fill = o.limit ?? o.stopEntry) {
 
 export const executableLimit = (o, mark) => o.limit != null && (o.limit - mark) * o.dir >= 0
 
+function validateMark(mark, symbol) {
+  if (!Number.isFinite(mark) || mark <= 0 || tick(mark, symbol) !== mark)
+    throw Error('A valid market price is required.')
+}
+
 // Accept a limit at the displayed quote or better immediately. A resting order
 // must wait for new replay data and may never consume the already visible wick.
 export function submitEntry(a, o, mark, time) {
@@ -413,8 +418,7 @@ export function submitEntry(a, o, mark, time) {
   requireTrading(a, time)
   if (a.open || a.pending) throw Error('Close or cancel the current order first.')
   validateOrder(a, o, time)
-  if (!Number.isFinite(mark) || mark <= 0 || tick(mark, o.symbol) !== mark)
-    throw Error('A valid market price is required.')
+  validateMark(mark, o.symbol)
   if (!Number.isSafeInteger(time) || time < 0 || time < a.lastBarTime)
     throw Error('Invalid or stale replay time.')
   if (o.stopEntry != null && (o.stopEntry - mark) * o.dir <= 0)
@@ -441,6 +445,8 @@ function enter(a, o, entry, start) {
     start,
     ...orderExits(o, entry),
   }
+  // Only a filled position can own reduce-only orders.
+  delete a.open.exitTargets
   if (o.entryView) {
     const { planNotes, ...view } = o.entryView
     a.open.entryView = { ...view, initialStop: a.open.stop, initialTarget: a.open.target }
@@ -449,14 +455,26 @@ function enter(a, o, entry, start) {
   }
   book(a, start, -o.qty * a.r.fee)
 }
-function close(a, t, price, why, qty = a.open.qty) {
-  const { basis, ...p } = a.open
+// A manual reduction cancels the farthest limits first, reserving a contract
+// for the final TP if present. Never change a previously submitted array.
+function clipTargets(targets, available) {
+  const kept = []
+  for (const { price, qty } of targets) {
+    if (available <= 0) break
+    kept.push({ price, qty: Math.min(qty, available) })
+    available -= qty
+  }
+  return kept
+}
+function close(a, t, price, why, { qty = a.open.qty, price: filledLimit } = {}) {
+  const { basis, exitTargets, ...p } = a.open
   const total = tradeValue(a.open, price)
   const gross = qty === p.qty ? total : round((total * qty) / p.qty, p.symbol)
   const fee = round(qty * a.r.fee, p.symbol)
   book(a, t, gross - fee)
   a.trades.push({
     ...p,
+    ...(filledLimit && { target: filledLimit }),
     qty,
     exit: price,
     end: t,
@@ -472,6 +490,12 @@ function close(a, t, price, why, qty = a.open.qty) {
     // difference with the remaining position so realized + unrealized reconciles.
     p.qty -= qty
     p.basis = round(price * point[p.symbol] * p.qty - p.dir * (total - gross), p.symbol)
+    if (exitTargets?.length) {
+      const remaining = filledLimit
+        ? exitTargets.slice(1)
+        : clipTargets(exitTargets, p.qty - (p.target ? 1 : 0))
+      if (remaining.length) p.exitTargets = remaining
+    }
     a.open = p
   }
 }
@@ -578,8 +602,7 @@ export function executeMarket(a, order, mark, time) {
   const { symbol, dir, qty, sl = 0, tp = 0 } = order
   const o = { symbol, dir, qty, sl, tp }
   validateOrder(a, o, time)
-  if (!Number.isFinite(mark) || mark <= 0 || tick(mark, symbol) !== mark)
-    throw Error('A valid market price is required.')
+  validateMark(mark, symbol)
   const p = a.open
   if (!Number.isSafeInteger(time) || time < 0 || time < a.lastBarTime || time < p?.start)
     throw Error('Invalid or stale replay time.')
@@ -588,6 +611,8 @@ export function executeMarket(a, order, mark, time) {
   const closed = p && !adding ? Math.min(qty, p.qty) : 0
   let opened = qty - closed
   if (opened && (dir > 0 ? sl : tp) >= mark) throw Error('Stop and target prices must be positive.')
+  if (adding && tp)
+    validateFinalTarget(p, tick(mark + tp * dir, symbol), p.exitTargets, p.qty + qty)
 
   setOrderTime(a, time)
   // An add or reversal must not trade through a protection at this quote.
@@ -596,7 +621,9 @@ export function executeMarket(a, order, mark, time) {
     if (!a.open) return { action: 'close', closed: p.qty, opened: 0, price: mark, time }
   }
   if (closed) {
-    close(a, time, mark, opened ? 'Reverse' : closed === p.qty ? 'Flatten' : 'Reduce', closed)
+    close(a, time, mark, opened ? 'Reverse' : closed === p.qty ? 'Flatten' : 'Reduce', {
+      qty: closed,
+    })
     // The closing leg alone can finish an evaluation. Never reopen it.
     if (!a.r.classic && !a.open) {
       check(a, time)
@@ -642,6 +669,59 @@ export function executeMarket(a, order, mark, time) {
   return { action, closed, opened, price: mark, time }
 }
 
+export function reducePosition(a, mark, qty, time) {
+  const p = a.open
+  if (!p) throw Error('There is no open position to reduce.')
+  if (!Number.isSafeInteger(qty) || qty < 1 || qty > p.qty)
+    throw Error('Enter a whole quantity from 1 to ' + p.qty + '.')
+  return executeMarket(a, { symbol: p.symbol, dir: -p.dir, qty }, mark, time)
+}
+
+function validateFinalTarget(p, target, exits = p.exitTargets, size = p.qty) {
+  if (!target || !exits?.length) return
+  if ((target - exits.at(-1).price) * p.dir <= 0)
+    throw Error('Each exit limit must be closer than the final take profit.')
+  if (exits.reduce((total, row) => total + row.qty, 0) >= size)
+    throw Error('Leave at least one unit for the final take profit or remove it.')
+}
+
+// Replace the entire ladder atomically. The replay clock has already consumed
+// the displayed wick, so only a new print can fill a resting limit.
+export function setExitTargets(a, mark, targets) {
+  const p = a.open
+  requireTrading(a, a.lastBarTime ?? p?.start)
+  if (!p || p.exitNext || a.pending) throw Error('There is no editable position.')
+  validateMark(mark, p.symbol)
+  if (!Array.isArray(targets)) throw Error('Provide a list of exit limits.')
+  const exits = []
+  const prices = new Set()
+  let available = p.qty
+  for (const row of targets) {
+    const { price, qty } = row ?? {}
+    if (!Number.isSafeInteger(qty) || qty < 1)
+      throw Error('Each exit quantity must be a positive whole number.')
+    if (qty > available) throw Error('Exit quantities exceed the open position size.')
+    if (!Number.isFinite(price) || price <= 0 || tick(price, p.symbol) !== price)
+      throw Error('Use positive exit prices in increments of ' + market(p.symbol).tick + '.')
+    if ((price - mark) * p.dir <= 0)
+      throw Error(
+        p.dir > 0 ? 'Sell limits must be above market.' : 'Buy limits must be below market.',
+      )
+    if (prices.has(price)) throw Error('Combine exit quantities at the same price.')
+    prices.add(price)
+    available -= qty
+    exits.push({ price, qty })
+  }
+  exits.sort((x, y) => (x.price - y.price) * p.dir)
+  validateFinalTarget(p, p.target, exits)
+  if (exits.length) p.exitTargets = exits
+  else delete p.exitTargets
+  // Old saves may predate the clock and the quote used for sparse session settlement.
+  a.lastBarTime ??= p.start
+  if (a.r.prop) a.lastMark ??= mark
+  return true
+}
+
 // With no position or working order, only the first close can change the
 // trailing floor. Empty days never count toward the evaluation minimum.
 export function skipFlat(a, from, to) {
@@ -679,6 +759,50 @@ function closeAtCutoff(a, t, price) {
   endSession(a)
   check(a, t)
 }
+
+function processExits(a, b, touchedLimit, touchedStop) {
+  const t = b.time
+  const d = a.open.dir
+  // The opposite wick may predate an intrabar entry. Only the close confirms a reversal.
+  let first = touchedLimit || touchedStop ? a.open.entry : b.open
+  const worse = d > 0 ? Math.min : Math.max
+  const bad = touchedStop ? worse(first, b.close) : d > 0 ? b.low : b.high
+  const good = touchedLimit ? b.close : d > 0 ? b.high : b.low
+
+  // A known opening fill precedes either wick. Otherwise resolve ambiguous
+  // candles against the position and reprice both risk limits after each fill.
+  while (a.open) {
+    const p = a.open
+    const breach = riskPrice(a, riskFloor(a, t), -d)
+    const ceiling = riskCeiling(a, t)
+    const profit = ceiling === Infinity ? null : riskPrice(a, ceiling, d)
+    if (profit != null && (first - profit) * d >= 0) return liquidate(a, t, first, true)
+    if (p.exitNext) return close(a, t, b.open, 'Flatten')
+
+    const partial = p.exitTargets?.[0]
+    const target = partial?.price ?? p.target
+    const hit = target != null && (good - target) * d >= 0
+    const gap = hit && (first - target) * d >= 0
+    if (!gap) {
+      const stop = p.stop != null && (bad - p.stop) * d <= 0
+      const atLimit = (bad - breach) * d <= 0
+      if (stop && (!atLimit || (p.stop - breach) * d >= 0))
+        return close(a, t, worse(p.stop, first), 'Stop')
+      if (atLimit) return liquidate(a, t, worse(breach, first))
+      if (profit != null && (good - profit) * d >= 0 && (!hit || (target - profit) * d >= 0))
+        return liquidate(a, t, profit, true)
+      if (!hit) return
+    }
+
+    if (!gap) first = target
+    close(a, t, first, gap ? 'Target gap' : 'Target', partial)
+    // The commission alone can breach the floor before a second limit fills
+    // at this same opening price. Intraday trailing still uses the bar close.
+    if (a.open && !a.r.classic && markedEquity(a, unrealized(a, first)) <= riskFloor(a, t))
+      return liquidate(a, t, first)
+  }
+}
+
 // Limits, stops and legacy queued market orders become eligible on the next bar.
 export function processBar(a, b, endDay = false, endRange = false, reason = 'Data boundary') {
   if (a.status !== 'In progress') return
@@ -719,35 +843,7 @@ export function processBar(a, b, endDay = false, endRange = false, reason = 'Dat
       a.pending = null
     }
   }
-  const p = a.open
-  if (p) {
-    const d = p.dir
-    const breach = riskPrice(a, riskFloor(a, t), -d)
-    const ceiling = riskCeiling(a, t)
-    const profit = ceiling === Infinity ? null : riskPrice(a, ceiling, d)
-    // A wick opposite an intrabar entry may predate the fill. Only the close confirms
-    // a reversal. Neither a protective stop nor the account floor applies before entry.
-    const first = touchedLimit || touchedStop ? p.entry : b.open
-    const worse = d > 0 ? Math.min : Math.max
-    const bad = touchedStop ? worse(first, b.close) : d > 0 ? b.low : b.high
-    const good = touchedLimit ? b.close : d > 0 ? b.high : b.low
-    const stop = p.stop != null && (bad - p.stop) * d <= 0
-    const target = p.target != null && (good - p.target) * d >= 0
-    const atLimit = (bad - breach) * d <= 0
-    if (profit != null && (first - profit) * d >= 0) liquidate(a, t, first, true)
-    else if (p.exitNext) close(a, t, b.open, 'Flatten')
-    else if (target && (first - p.target) * d >= 0) close(a, t, b.open, 'Target gap')
-    else if (stop && (!atLimit || (p.stop - breach) * d >= 0))
-      close(a, t, worse(p.stop, first), 'Stop')
-    else if (atLimit) liquidate(a, t, worse(breach, first))
-    else if (
-      profit != null &&
-      (good - profit) * d >= 0 &&
-      (!target || (p.target - profit) * d >= 0)
-    )
-      liquidate(a, t, profit, true)
-    else if (target) close(a, t, p.target, 'Target')
-  }
+  if (a.open) processExits(a, b, touchedLimit, touchedStop)
   if (sessionClose || endRange) {
     if (a.open) close(a, t, b.close, sessionClose ? 'Session close' : reason)
     a.pending = null
@@ -770,6 +866,7 @@ export function amend(a, mark, stop, target) {
     throw Error('The stop must be on the loss side of the current price.')
   if (target && (target - mark) * p.dir <= 0)
     throw Error('The target must be on the profit side of the current price.')
+  validateFinalTarget(p, target)
   p.stop = stop || null
   p.target = target || null
 }

@@ -162,15 +162,16 @@ test('dense tapes retain wick extremes, exclude every print after exit and do no
   assert.equal(previewCandles(t, 1, null), null)
 })
 
-test('dark is the default, chart uses saved colors and settings, simplified mode retains only fills', () => {
+test('chart follows current colors by default, dark is explicit, simplified mode retains only fills', () => {
   const chart = { dark: true, nightColors: { bg: '#141318', up: '#33ffff' }, showWicks: false }
   const t = { ...trade, stop: 95, target: 110, journal: { chart, source: 'NQ-1' } }
-  const dark = previewSvg(t, preview)
+  const dark = previewSvg(t, preview, chart, { previewTheme: 'dark' })
   assert.match(dark, /fill="#151719"/)
   assert.match(dark, /stroke="#282c30"/)
   assert.ok(dark.includes(lseCredit))
   assert.equal(dark, previewSvg(t, preview, {}, { previewTheme: 'dark', levels: true }))
-  const custom = previewSvg(t, preview, {}, { previewTheme: 'chart' })
+  const custom = previewSvg(t, preview, chart, { previewTheme: 'chart' })
+  assert.equal(previewSvg(t, preview, chart), custom)
   assert.match(custom, /fill="#141318"/)
   assert.match(custom, /fill="#33ffff"/)
   assert.doesNotMatch(custom, /stroke-width="1.45"/)

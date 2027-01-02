@@ -1,4 +1,4 @@
-# Toptick 3.2.43
+# Toptick 3.2.44
 
 An independent desktop simulator by Plamen for replay, drawings, indicators, simulated trading, prop challenges, journaling, linked charts, images and video. Unaffiliated with TopTick.io and TopTick.com. No brokerage connection, real orders, login or paid plan is needed to practice offline. Licensed under [GNU AGPL v3 only](LICENSE), with [separate terms for media and dependencies](NOTICE.md). No warranty. No price archive, order book, news snapshot or shared access key is included.
 
@@ -12,9 +12,13 @@ An independent desktop simulator by Plamen for replay, drawings, indicators, sim
 - [Personal data licence](https://londonstrategicedge.com/licence.md) allows a locally run tool using each person's own key. Do not redistribute exports, shared caches, resampled candles or sample rows. Do not host this service for other users. Individual charts and results need the credit “Data: London Strategic Edge”. Company, hosted and commercial use need separate review. Check rights for your imports too.
 - **Data & controls** opens software notices and the chart-provider link. In the trade editor choose **Credits** for PNG or MP4 attribution. Keep photo credits and ShareAlike terms. See [media terms](media/REEL-NOTICES.md). Use audio you have rights to synchronize and publish. The 30 original tracks are [CC BY 4.0](licenses/CC-BY-4.0.txt). The editor supplies attribution for the chosen track. Custom audio remains yours to clear.
 
-## Data Wick
+## Charts and trade review
 
-Under **Indicators → Price action**, choose **News / Data Wick**. The high and low of each selected release window extend separately until a later price touches or crosses them. Only replayed prices count. A rewind can reopen either line. Use the news calendar for release details and impact filters.
+- Search 20 curated light and dark chart templates in **Chart settings → Template**. Choose **Save as…** to reuse your own settings.
+- Under **Appearance → Journal → Charts**, choose **Follow chart** to match the chart colors, or select a fixed light or dark preview.
+- Open **Analytics** to review closed trades, fees, profit factor and peak-to-trough drawdown by quote currency.
+- On a simulated position, choose **Add partial exits** to set targets for closing portions of the position at different prices.
+- **Indicators → Price action → News / Data Wick** shows only release highs and lows. Each line ends at its first later touch or sweep. Removing the study turns off the optional automatic wick. Calendar pins remain independent.
 
 ## Build from a fresh extraction
 

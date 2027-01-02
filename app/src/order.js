@@ -24,7 +24,7 @@ import { cashLabel, formatPrice, isExtra, market } from './markets.js'
 
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 const units = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
-function size(symbol, qty) {
+export function size(symbol, qty) {
   if (!isExtra(symbol)) return qty + ' ' + symbol
   return units.format(qty * point[symbol]) + ' ' + symbol.slice(0, 3)
 }
@@ -78,6 +78,7 @@ function template(symbol, source) {
     <div id="orderLevels"></div>
     <div class="order-actions">
       <button id="orderBracket" type="button"></button>
+      <button id="orderPartials" type="button" aria-haspopup="dialog">Partials</button>
       <button id="orderFlatten" type="button"></button>
     </div>
   </div>
@@ -193,6 +194,7 @@ export function mountOrder({
   origin,
   close,
   bracket,
+  partials,
   flatten,
   refresh,
   beginPick,
@@ -247,6 +249,7 @@ export function mountOrder({
     update()
   }
   $('Bracket').onclick = () => bracket()
+  $('Partials').onclick = () => partials()
   // A pointer click must not leave the next Space armed to submit another order.
   // Keyboard activation has zero detail and keeps its native button focus.
   $('Submit').onclick = (event) => {
@@ -407,7 +410,11 @@ export function mountOrder({
     $('Levels').textContent =
       (open ? 'Entry ' + price(p.entry) : trigger) + ' · SL ' + stop + ' · TP ' + target
     $('Bracket').hidden = open ? !!p.exitNext : planned == null
-    $('Bracket').textContent = open ? 'Edit stop & target' : 'Edit order'
+    $('Bracket').textContent = open ? 'Stop & target' : 'Edit order'
+    $('Partials').hidden = !open || !!p.exitNext
+    $('Partials').textContent = p.exitTargets?.length
+      ? 'Partials · ' + p.exitTargets.length
+      : 'Partials'
     $('Flatten').textContent = open ? 'Close position' : 'Cancel order'
     $('Flatten').title = open
       ? 'Close all ' + size(p.symbol, p.qty) + ' at market now'

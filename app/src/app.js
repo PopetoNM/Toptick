@@ -147,6 +147,8 @@ import {
   account,
   metrics,
   submitEntry,
+  reducePosition,
+  setExitTargets,
   processBar,
   atCutoff,
   skipFlat,
@@ -176,6 +178,7 @@ import { mountSessionDesign, sessionFields } from './session-design.js'
 import { showSessions } from './sessions.js'
 import { createContextMenu } from './context-menu.js'
 import { duplicateDrawing, isPosition, pricePlan } from './geometry.js'
+import { changeExit, mountPartialExits } from './partials.js'
 import { mountOrder } from './order.js'
 const icons = {
   LayoutGrid,
@@ -780,6 +783,7 @@ const api = {
   },
   openPine,
   studyDialog: dialog,
+  chartSettings: () => optionsDialog('settings'),
   studiesChanged() {
     chrome()
     if (panel === 'flow') side()
@@ -1730,9 +1734,82 @@ function submitOrder(order, origin) {
     return false
   }
 }
+function partialExits() {
+  const account = s.account
+  const p = account.open
+  if (!p || p.exitNext || loading) return
+  const quote = mark(p.symbol)
+  const targets = p.exitTargets
+  const timestamp = now()
+  dialog('Partial exits · ' + esc(p.symbol), '<section class="partial-exits"></section>')
+  const root = modal.querySelector('.partial-exits')
+  function ensureCurrent() {
+    if (
+      loading ||
+      !modal.open ||
+      !root.isConnected ||
+      s.account !== account ||
+      account.open !== p ||
+      p.exitNext ||
+      targets !== p.exitTargets ||
+      quote !== mark(p.symbol) ||
+      timestamp !== now()
+    )
+      throw Error('The position changed. Reopen Partial exits to review the current order.')
+  }
+  function finish(message) {
+    modal.close()
+    show(message)
+    save()
+    render()
+  }
+  mountPartialExits(root, {
+    account,
+    mark: quote,
+    hidden: s.hidePL,
+    saveLimits(rows) {
+      ensureCurrent()
+      setExitTargets(account, quote, rows)
+      finish(rows.length ? 'Exit limits saved' : 'Exit limits canceled')
+    },
+    reduce(qty) {
+      ensureCurrent()
+      const before = account.trades.length
+      const result = reducePosition(account, quote, qty, timestamp)
+      finish(
+        account.status !== 'In progress'
+          ? account.reason || account.status
+          : 'Closed ' +
+              result.closed +
+              ' · ' +
+              p.symbol +
+              ' @ ' +
+              formatPrice(p.symbol, result.price),
+      )
+      reviewExit(before)
+    },
+  })
+}
 function orderAction(name, p, values, source) {
   const a = s.account
   if (loading || !p || (a.open || a.pending) !== p) return
+  if (name === 'partials' && a.open === p) return partialExits()
+  if (name === 'move-partial' || name === 'remove-partial') {
+    if (a.open !== p || !values || (name === 'move-partial' && !Number.isFinite(values.price)))
+      return
+    try {
+      changeExit(
+        a,
+        mark(p.symbol),
+        values.index,
+        name === 'move-partial' ? values.price : undefined,
+      )
+    } catch (e) {
+      return show(e.message)
+    }
+    save()
+    return render()
+  }
   if (name === 'edit') return action('bracket')
   if (name === 'close' && a.pending) {
     a.pending = null
@@ -1785,6 +1862,7 @@ function setOrder(visible, source) {
         origin: source && entryView(source, active()),
         flatten: () => action('flatten'),
         bracket: () => action('bracket'),
+        partials: partialExits,
       })
     : null
   $('#trade').classList.toggle('open', visible)
@@ -2344,7 +2422,7 @@ function optionsDialog(k) {
       dialog,
       () => modal.close(),
       () => {
-        if (hidden !== s.hide) clearDrawingInteraction()
+        if (hidden !== !!s.hide) clearDrawingInteraction()
         preview(s)
         chrome()
         render()
@@ -2449,6 +2527,7 @@ function reviewExit(before) {
     hideMenu()
     leaveLabelSelection()
     reflectTrade(item, index, catalog, {
+      look: db.dashboard,
       editing: reviewTools(item),
       save,
       gallery: () => sessions('Journal'),
@@ -2813,6 +2892,7 @@ function openJournal(drawing, index, fade = false, view = focused()) {
   hideMenu()
   if (index != null) {
     reflectTrade(item, index, catalog, {
+      look: db.dashboard,
       editing: reviewTools(item),
       save,
       gallery: () => sessions('Journal'),
@@ -2852,7 +2932,16 @@ function sessions(initial = 'Backtest') {
     showUpdates,
     mountUpdates,
     jumpOpen: (item) =>
-      jumpToEntry(item, item.account.open, catalog, hideSessions, reviewTools(item)),
+      jumpToEntry(
+        item,
+        item.account.open,
+        catalog,
+        hideSessions,
+        reviewTools(item),
+        undefined,
+        true,
+        db.dashboard,
+      ),
     reviewPlan: (item, setup, done, preview) => {
       const drawing = setupDrawing(item, setup)
       reflectPosition(item, drawing, null, item.at, save, null, {
@@ -2868,6 +2957,7 @@ function sessions(initial = 'Backtest') {
     },
     reflect: (item, index, done) =>
       reflectTrade(item, index, catalog, {
+        look: db.dashboard,
         editing: reviewTools(item),
         save,
         done,
@@ -3479,7 +3569,7 @@ function about() {
             ' bars</b></div>',
         )
         .join('') +
-      '<p class="sub">Order Flow follows the replay clock. Its VP and TPO can run independently. Settings lets you keep drawn profiles visible or copy settings to the second chart. Open Ladder for estimated volume by price. Open Trades to choose a delta or volume study. Settings → Markets downloads delayed ES and NQ minutes for replay. MNQ estimates use the selected candle source. Micro futures and full-size contracts have independent histories. NQ and ES use delayed one-minute candles. The separate NQ 1s replay uses NASDAQ100 ticks from London Strategic Edge. By update advances one recorded second. Fills are simulated from one-second OHLC bars. Import signed trade CSVs for executed sides. Binance spot uses reported taker volume. N, I, L, Y and Z jump to New York, Asia, London, market open and the next session. Use Screens for linked layouts or a second window. Each exit is logged automatically. Press J to review a selected position or the latest trade. Use 1–5 to grade and N to write. Enable Open after exit in Journal to pause and review when flat.</p><p class="sub">Type 15, 2h or 1D on the chart and press Enter to change interval. Lowercase m means minutes, uppercase M means months. Escape cancels. Space plays or pauses. → advances a bar. Shift + → skips ten. T, H, V, R and F select drawing tools. Open a sidebar arrow for more tools. Star one to pin it. Drag or click two points. Press Enter to finish a path. Hold Shift for a level line. Click once to place a 1:1 long or short. Drag the entry, width, target and stop separately. Right-click for quick actions or double-click to edit. Click a line or its label to type. Enter saves, Shift + Enter starts a new line and Esc cancels. Use ⌥T, ⌥H, ⌥V, ⌥R or ⌥F to switch tools while a drawing is selected. Shift + click or Shift + drag with the cursor to measure. Click again to finish. Esc clears the ruler. ⌥Drag or ⌘D duplicates a drawing. Use the four-square button to save or reuse styles. Buy and Sell preview simulated orders. Market orders fill at the visible price. An opposite order reduces, closes or reverses the position. Drag a TP or SL handle to set a price. The × closes or cancels, and ⇄ reverses without carrying over the bracket. Esc returns to the cursor. Select a drawing to move or delete it. Double-click a toolbar grip to reset its position.</p><p class="sub">Simulation only. Futures flatten at session close. All markets flatten at data breaks or the end of the archive. Stops fill first on ambiguous candles. Fees apply per side. No queue, spread or slippage model. Prop challenges use custom rules or dated firm presets. Pass a preset, then use Challenge to activate a simulated funded account and request a simulated payout. No money changes hands.</p><p class="sub">TradingView Lightweight Charts™<br>Copyright (с) 2025 TradingView, Inc. <a id="chartProvider" href="https://www.tradingview.com/">tradingview.com</a></p><p class="sub">Toptick 3.2.43 · Independent replay simulator by Plamen. No affiliation with TopTick.io or TopTick.com. © 2026–2027 Plamen. Free software under GNU AGPL v3 only, without warranty. Original music under CC BY 4.0. Photos and data have separate terms.</p><button class="muted" id="openLicenses">Open licenses &amp; credits</button> <button class="muted" id="showSource">Show source code</button>',
+      '<p class="sub">Order Flow follows the replay clock. Its VP and TPO can run independently. Settings lets you keep drawn profiles visible or copy settings to the second chart. Open Ladder for estimated volume by price. Open Trades to choose a delta or volume study. Settings → Markets downloads delayed ES and NQ minutes for replay. MNQ estimates use the selected candle source. Micro futures and full-size contracts have independent histories. NQ and ES use delayed one-minute candles. The separate NQ 1s replay uses NASDAQ100 ticks from London Strategic Edge. By update advances one recorded second. Fills are simulated from one-second OHLC bars. Import signed trade CSVs for executed sides. Binance spot uses reported taker volume. N, I, L, Y and Z jump to New York, Asia, London, market open and the next session. Use Screens for linked layouts or a second window. Each exit is logged automatically. Press J to review a selected position or the latest trade. Use 1–5 to grade and N to write. Enable Open after exit in Journal to pause and review when flat.</p><p class="sub">Type 15, 2h or 1D on the chart and press Enter to change interval. Lowercase m means minutes, uppercase M means months. Escape cancels. Space plays or pauses. → advances a bar. Shift + → skips ten. T, H, V, R and F select drawing tools. Open a sidebar arrow for more tools. Star one to pin it. Drag or click two points. Press Enter to finish a path. Hold Shift for a level line. Click once to place a 1:1 long or short. Drag the entry, width, target and stop separately. Right-click for quick actions or double-click to edit. Click a line or its label to type. Enter saves, Shift + Enter starts a new line and Esc cancels. Use ⌥T, ⌥H, ⌥V, ⌥R or ⌥F to switch tools while a drawing is selected. Shift + click or Shift + drag with the cursor to measure. Click again to finish. Esc clears the ruler. ⌥Drag or ⌘D duplicates a drawing. Use the four-square button to save or reuse styles. Buy and Sell preview simulated orders. Market orders fill at the visible price. An opposite order reduces, closes or reverses the position. On an open position choose Partials to set exit limits or reduce at market. The nearest targets fill first. Drag a TP or SL handle to set a price. The × closes or cancels, and ⇄ reverses without carrying over the bracket. Esc returns to the cursor. Select a drawing to move or delete it. Double-click a toolbar grip to reset its position.</p><p class="sub">Simulation only. Futures flatten at session close. All markets flatten at data breaks or the end of the archive. Stops fill first on ambiguous candles. Fees apply per side. No queue, spread or slippage model. Prop challenges use custom rules or dated firm presets. Pass a preset, then use Challenge to activate a simulated funded account and request a simulated payout. No money changes hands.</p><p class="sub">TradingView Lightweight Charts™<br>Copyright (с) 2025 TradingView, Inc. <a id="chartProvider" href="https://www.tradingview.com/">tradingview.com</a></p><p class="sub">Toptick 3.2.44 · Independent replay simulator by Plamen. No affiliation with TopTick.io or TopTick.com. © 2026–2027 Plamen. Free software under GNU AGPL v3 only, without warranty. Original music under CC BY 4.0. Photos and data have separate terms.</p><button class="muted" id="openLicenses">Open licenses &amp; credits</button> <button class="muted" id="showSource">Show source code</button>',
   )
   for (const action of ['chartProvider', 'openLicenses', 'showSource']) {
     $('#' + action).onclick = (event) => {
@@ -3993,6 +4083,8 @@ function action(k, anchor, orderSource) {
       selected = null
       break
 
+    case 'partials':
+      return partialExits()
     case 'bracket': {
       const p = s.account.open || s.account.pending
       if (!p || p.exitNext) return
@@ -4013,7 +4105,11 @@ function action(k, anchor, orderSource) {
           '<div class="row">' +
           field('stopPrice', 'Stop loss', stop || 0, 0, step) +
           field('takePrice', 'Take profit', target || 0, 0, step) +
-          '</div><p class="sub">Use 0 to remove a level. A limit moved through market fills immediately.</p><div id="error" class="fall"></div><button class="blue wide" data-do="updateBracket">Apply changes</button>',
+          '</div><p class="sub">Use 0 to remove a level. A limit moved through market fills immediately.</p>' +
+          (s.account.open
+            ? '<button type="button" class="px-switch" data-do="partials">Partial exits · manage separately</button>'
+            : '') +
+          '<div id="error" class="fall"></div><button class="blue wide" data-do="updateBracket">Apply changes</button>',
       )
       return
     }

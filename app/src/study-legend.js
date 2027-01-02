@@ -1,6 +1,7 @@
 import { createElement, Eye, EyeOff, Settings, Braces, Trash2, Ellipsis, ChevronUp } from 'lucide'
 import { button, popover, closePopover } from './inspector.js'
-import { getIndicators, indicatorTitle, editIndicator } from './indicators.js'
+import { getIndicators, removeIndicator, indicatorTitle, editIndicator } from './indicators.js'
+import { isExtra } from './markets.js'
 import { paletteFor } from './preferences.js'
 import { liveOptions } from './live-flow.js'
 import { flowChoices } from './flow-study.js'
@@ -257,12 +258,24 @@ export function studyRows(ctx) {
       { filtered: tf >= 86400 || !visibleStudy({ visibility: state.sessions.visibility }, tf) },
     )
   const items = getIndicators(s, symbol)
+  if (
+    s.dataWicks === true &&
+    !isExtra(symbol) &&
+    s.newsMarkers !== false &&
+    tf <= 3600 &&
+    !items.some((i) => i.type === 'newsWick')
+  ) {
+    const off = () => {
+      s.dataWicks = false
+    }
+    add('automatic-wick', 'Data Wick · latest', {}, () => api.chartSettings?.(), off, off)
+  }
   const palette = paletteFor(s)
   items.forEach((item, index) => {
     const edit = (ctx) => editIndicator({ ...ctx, index })
     const status = visibleStudy(item, tf) ? ctx.indicators?.status(item) : ''
     function write(remove, hidden) {
-      if (remove) items.splice(index, 1)
+      if (remove) removeIndicator(s, items, index)
       else items[index] = { ...item, hidden }
       ;(s.indicators ??= {})[symbol] = items
     }

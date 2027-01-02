@@ -1,6 +1,6 @@
-f89eaf826c50fb4bb2d9fb3962aac8a59a37d604238f47d8f21b407a16e1a028  Toptick-3.2.43-Credits.txt
-e74c6b47e87515d7719fec2be542bde4252c33aae56724c0990372eb0e5ea29b  Toptick-3.2.43-Licenses.txt
-fd3f30d79e8731eb396120660cf0fd66bb03d65e229d8e7d52c8b7fc70217292  Toptick-3.2.43-Windows-Opus-source.zip
-8d76872f1be84a5a22ec5fe3e492726e871f720767a6f553ae790da4157a41ba  Toptick-3.2.43-source.zip
-b2b736e08d39575a60ea4db16782fc9e01fef26af17580c1b5009fff47d18902  Toptick-3.2.43.dmg
-00b41f8157e1410e8ef14b0e3409a2d339a339be98494dda34c8bf73dea691ce  Toptick-Mac.xml
+f89eaf826c50fb4bb2d9fb3962aac8a59a37d604238f47d8f21b407a16e1a028  Toptick-3.2.44-Credits.txt
+4e8afd1c1fcc61a73359203060b5f403ef1505d24e9552f19741d47ffba9ef50  Toptick-3.2.44-Licenses.txt
+c5aecb2d0a772c8894e51441e4cfae29c9b9df297b936eb5b4fb4cb63a1fa048  Toptick-3.2.44-Windows-Opus-source.zip
+eaadb79ad34c943095eb996a45bf2c00a8b647ec10d16107efb4c5cab21df4d9  Toptick-3.2.44-source.zip
+4a1f3afb51a1f9b4f715aace297f38d950922557dee842e5a814cfbf9fbdb747  Toptick-3.2.44.dmg
+bb32afbeea799e53c69fac6e4bc042e0ad7632dbcd35f40b99914d2ec7beaf31  Toptick-Mac.xml

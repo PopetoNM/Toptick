@@ -4,7 +4,7 @@
 
 ## Download problems
 
-Get [3.2.43 for Mac or Windows](../README.md#download) and compare the checksum before running it. Prior releases have been withdrawn. Old links may return 404. Keep your earlier installation and back up your saved sessions before making changes.
+Get [3.2.44 for Mac or Windows](../README.md#download) and compare the checksum before running it. The 3.2.43 profile carries over. Legacy downloads through 3.2.24 have been withdrawn. Old links may return 404. Keep your earlier installation and back up your saved sessions before making changes.
 
 ## Update error codes
 
