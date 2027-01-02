@@ -1,0 +1,63 @@
+name: Verify the Mac disk image against the signed build
+on:
+  push:
+    branches: ['release/toptick-3.2.44']
+    paths: ['.github/workflows/complete-image.yml']
+permissions: {}
+jobs:
+  verify:
+    if: github.repository_id == '1507141442' && github.actor_id == '135855990' && github.ref == 'refs/heads/release/toptick-3.2.44'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch verified data shared between editions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api repos/PopetoNM/Toptick/releases/507715776 --jq '[.tag_name,.draft]|@tsv')" = $'v3.2.44\ttrue'
+          gh release download v3.2.44 --pattern mac-transfer.bin --repo PopetoNM/Toptick
+          gh release download windows-v3.2.44-preview.1 --pattern Toptick-Portable-Windows-x64.zip --repo PopetoNM/Toptick
+          sha256sum -c <<'END'
+          abbdfbd5e72d7869b48890e169884343f0eed9477970f8223c886b67a1481ecb  mac-transfer.bin
+          f2bfd0634bb507a3e634a44e2abe5750464b15544255012c2d3b4068ed433438  Toptick-Portable-Windows-x64.zip
+          END
+      - name: Restore exact bytes of the Mac disk image
+        run: |
+          python3 - abbdfbd5e72d7869b48890e169884343f0eed9477970f8223c886b67a1481ecb Toptick-Portable-Windows-x64.zip Toptick-3.2.44.dmg <<'PYCODE'
+          import sys,hashlib,zipfile,struct,json
+          from pathlib import Path
+          from functools import lru_cache
+          def read(p,expected):
+           b=Path(p).read_bytes()
+           assert hashlib.sha256(b).hexdigest()==expected
+           return b
+          delta=read('mac-transfer.bin',sys.argv[1])
+          n=struct.unpack_from('>I',delta,0)[0]
+          rec=json.loads(delta[4:4+n])
+          literal=delta[4+n:]
+          with zipfile.ZipFile(sys.argv[2]) as z:
+           @lru_cache(maxsize=100)
+           def content(k):
+            if k is None:return literal
+            assert k.startswith('resources/app/')
+            return z.read(k)
+           digest=hashlib.sha256()
+           with open(sys.argv[3],'xb') as f:
+            for k,o,n in rec:
+             part=content(k)[o:o+n]
+             assert len(part)==n and f.tell()+n<=134394306
+             f.write(part);digest.update(part)
+           assert digest.hexdigest()=='8d78cc7288c9cd3ae352dd13fec25273821b06516a695f9c597e7c3d22f27ba6'
+           print('PASS reproduced exact signed DMG',digest.hexdigest())
+          PYCODE
+      - name: Attach only the previously tested image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo '8d78cc7288c9cd3ae352dd13fec25273821b06516a695f9c597e7c3d22f27ba6  Toptick-3.2.44.dmg' | sha256sum -c -
+          test "$(gh api repos/PopetoNM/Toptick/releases/507715776 --jq '[.tag_name,.draft]|@tsv')" = $'v3.2.44\ttrue'
+          if ! gh api repos/PopetoNM/Toptick/releases/507715776 --jq '.assets[].name' | grep -Fxq 'Toptick-3.2.44.dmg'; then
+            gh release upload v3.2.44 Toptick-3.2.44.dmg --repo PopetoNM/Toptick
+          fi

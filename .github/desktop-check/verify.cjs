@@ -151,7 +151,13 @@ try {
     const marker = join(appdata, 'Replays', 'preserve-test.txt')
     fs.mkdirSync(dirname(marker), { recursive: true })
     fs.writeFileSync(marker, 'keep', { flag: 'wx' })
-    for (const name of names.slice(0, 2)) {
+    // Upgrade an actual previous installation before checking a same-version reinstall.
+    const previous = join(root, 'Toptick-3.2.43-preview.1-Setup-x64.exe')
+    assert.equal(hash(previous), '822abff1b8dd2c3a4979c0b5d6a1f93f9f98b1dc004023c84815fbf4c166a327')
+    exec(previous, ['/S'])
+    launch(installed)
+    assert.equal(fs.readFileSync(marker, 'utf8'), 'keep')
+    for (const name of [names[1], names[0], names[1]]) {
       exec(join(root, name), ['/S'])
       verifyStage(installed, true)
       const shortcut = join(
@@ -177,7 +183,7 @@ try {
       launch(installed)
       assert.equal(fs.readFileSync(marker, 'utf8'), 'keep')
     }
-    console.log('PASS repeated launches and update. Testing Media Foundation')
+    console.log('PASS 3.2.43 to 3.2.44, repeated launches and reinstall. Testing Media Foundation')
     const report = exec(
       process.execPath,
       ['--test', '--test-concurrency=1', require('./inspect-video.cjs')(tree)],
