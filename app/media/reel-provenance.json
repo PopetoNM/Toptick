@@ -1,0 +1,370 @@
+{
+  "checked": "2027-01-01",
+  "catalogs": {
+    "garage-a": "9e0ee73f09af05cc2b8761fe75cc45830d884876629970fde6b8b726b44e7cda",
+    "garage-b": "7b17ae1a6a04b9d7b0b4eedb9e380a4c5607db21c2564e754c12336d7f1a1449",
+    "soundtracks": "366ede1ea3032f29caec5d666cf2652d54fedfa2a3d603245fa12077f2e06792"
+  },
+  "photos": {
+    "f40.jpg": {
+      "pageId": 7756294,
+      "revision": 1238519093,
+      "sourceSha1": "b3175959d1437a22fea00c80f758559132b7d293",
+      "sha256": "b9074a1656f6929bc6cea950fba292bc527cd9767471785116a339c34c523163",
+      "prior": "Bob Castle removed a road sign and cropped the sky.",
+      "changes": "Resized and JPEG-optimized."
+    },
+    "812-gts.jpg": {
+      "pageId": 203163808,
+      "revision": 1315173972,
+      "sourceSha1": "45983d47eecad853c943cea43b8b47e743b5387d",
+      "sha256": "11965d98128bfc6e39eb89a8337e1a893bcff8b3b3da02028a511a0c4094ad64",
+      "originalPageId": 90857417,
+      "prior": "TKOIII cropped the photo.",
+      "changes": "Resized and JPEG-optimized."
+    },
+    "daytona-sp3.jpg": {
+      "pageId": 123495932,
+      "revision": 1066455518,
+      "sourceSha1": "8c1d900500221f963611bf2c0d0dde471f4dd46e",
+      "sha256": "ba02e2a48075316def63ad6792dfdf2fdfa267dcf2fa04c0e8fefec8ddac382f",
+      "changes": "Cropped vertically, resized and JPEG-optimized."
+    },
+    "sf90-stradale.jpg": {
+      "pageId": 153742808,
+      "revision": 1111087513,
+      "sourceSha1": "f0df31fd603d477ca5ae3c711d85032e35ed4ad2",
+      "sha256": "16ed0931566963682a49168b973e2f411ce28f1d47a0ac2b7cab57cfc2c185da",
+      "changes": "Resized and JPEG-optimized."
+    },
+    "aventador-s.jpg": {
+      "pageId": 173471575,
+      "revision": 1326356634,
+      "sourceSha1": "b65823e11df72cb6c1829b91607cb75f98b5312f",
+      "sha256": "236472b9c52f141367ff01482e368d7fc4650e247da2285e3240d7a91433e9a6",
+      "changes": "Resized and JPEG-optimized."
+    },
+    "huracan-sto.jpg": {
+      "pageId": 125659824,
+      "revision": 966037583,
+      "sourceSha1": "a74060b0db13a65f000959e5dadf9f5f8e45ee6d",
+      "sha256": "c5db4d1645260730f50d0a6e3f7ebeedd99615ea0878f87146239329bff64d21",
+      "changes": "Resized and JPEG-optimized."
+    },
+    "diablo-gt.jpg": {
+      "pageId": 136673050,
+      "revision": 1257029390,
+      "sourceSha1": "c449948dc1d2ab2d153556eda8b2cd81ba2e9510",
+      "sha256": "34177caec51afc1c718e76480aec54ef4701f5b88332ff8db8d91d8bc91b1419",
+      "prior": "MrWalkr rotated, cropped and brightened the photo.",
+      "changes": "Resized and JPEG-optimized."
+    },
+    "countach.jpg": {
+      "pageId": 156184651,
+      "revision": 1318891951,
+      "sourceSha1": "7b21369ad26bb6b606d7b67e7681f52b911e7a4f",
+      "sha256": "29ae01f0e6c58d05ab3ddb4d8957e3375bbf5553d425fbf7d991e75f38fea501",
+      "changes": "Cropped vertically, resized and JPEG-optimized."
+    },
+    "mc20.jpg": {
+      "pageId": 140191068,
+      "revision": 1179458816,
+      "sourceSha1": "a8ec101447e7614b32900602b4eb25209724b57d",
+      "sha256": "59a554a1cacf9b7e0aa5df71d2d01eb989f3bac71e8211bb3884ae1c23ff77fb",
+      "changes": "Resized and JPEG-optimized."
+    },
+    "mcxtrema.jpg": {
+      "pageId": 204544411,
+      "revision": 1313307371,
+      "sourceSha1": "a83c3742a7d4ec0425cffdc7dbb23311873515b8",
+      "sha256": "6d271fb672a9955a769391083e760e3f1c4b63a411202273c5d092e313d8cfb0",
+      "changes": "Resized and JPEG-optimized."
+    },
+    "mc12.jpg": {
+      "pageId": 130491204,
+      "revision": 1017639629,
+      "sourceSha1": "ff6550e01e1238faaac21d53d92e204f5c505c9a",
+      "sha256": "6f1752904d58cd3be4011a37471ab3b04f1ea02472b4c1616f6fcc265e38ce19",
+      "changes": "Resized and JPEG-optimized."
+    },
+    "grancabrio-trofeo.jpg": {
+      "pageId": 150639054,
+      "revision": 1312455027,
+      "sourceSha1": "c9c59a20610634f2fb92f833977823acfd746da1",
+      "sha256": "c4690df0aba860f9247ccb62dc1dc178d32a0bf7f2dd4bf8b115de591417a421",
+      "title": "Maserati GranCabrio Trofeo, Motortreff Bella Italia 2024",
+      "sourceNotice": "CC-BY-SA 2.0+ Matti Blume",
+      "changes": "Cropped vertically, resized and JPEG-optimized."
+    },
+    "utopia.jpg": {
+      "pageId": 171061795,
+      "revision": 1259755371,
+      "sourceSha1": "78624a447f38ed53d93d5125d29ef98f51f39e5e",
+      "sha256": "2bb95e2c641e9999422cc35a216c5cfc9c59bb71eceb17e7cd6fa16c2457cfc9",
+      "changes": "Cropped vertically, resized and JPEG-optimized."
+    },
+    "zonda-s-roadster.jpg": {
+      "pageId": 158943129,
+      "revision": 1239717137,
+      "sourceSha1": "da27d187594f029c80cd924fd78d8b6ba7277149",
+      "sha256": "fc867f9fc97cb6537f38e5255478e2c983ed1da3181f4c2739b64c18160894ea",
+      "changes": "Resized and JPEG-optimized."
+    },
+    "huayra.jpg": {
+      "pageId": 175395377,
+      "revision": 1167802715,
+      "sourceSha1": "a75123703967b11e8f66e2baba1223248c7bca4d",
+      "sha256": "afc97173aef8aaca6445ecfcf656d9b56d401f75ae35910907342cac1ac799c7",
+      "changes": "Cropped vertically, resized and JPEG-optimized."
+    },
+    "imola-roadster.jpg": {
+      "pageId": 158941711,
+      "revision": 1239650936,
+      "sourceSha1": "85d34b17194b6208d02615f814471e7a2adbc7ae",
+      "sha256": "285d46e54fbf54109589c8f227c13de01d8f8c181444ab4a1acbc3c3631d066a",
+      "changes": "Resized and JPEG-optimized."
+    },
+    "speedtail.jpg": {
+      "pageId": 144996552,
+      "revision": 1184137639,
+      "sourceSha1": "364c0ea6fe077959de7a6b075399862b86779dbd",
+      "sha256": "e315045559819da736f6f731905757179a251340c2918cfb1be3465a1be80932",
+      "prior": "MrWalkr brightened and cropped the photo.",
+      "changes": "Resized and JPEG-optimized."
+    },
+    "720s.jpg": {
+      "pageId": 85850985,
+      "revision": 967833651,
+      "sourceSha1": "6ffe16a598dcadf061fe4bcb24e3908b1531c55a",
+      "sha256": "d65bab3fe12074c5d6160843ea590df798a56eff6f7e07353d01db99f68ff7c5",
+      "changes": "Resized and JPEG-optimized."
+    },
+    "senna.jpg": {
+      "pageId": 196905331,
+      "revision": 1275160984,
+      "sourceSha1": "35b9b63b619dc332964fbbf7291160f6efd55027",
+      "sha256": "e2abff37e111a853a4069fe4450dbe6cc45251689adb1ad7cc29eddd9f0a806a",
+      "changes": "Cropped vertically, resized and JPEG-optimized."
+    },
+    "artura.jpg": {
+      "pageId": 109986912,
+      "revision": 1309341100,
+      "sourceSha1": "05eb07fb931ea5b63492fbd4b06b74ac886e07a0",
+      "sha256": "f9964c8a21670ad09469b82864601544e6c5ee6815aebb604f37ee0b2ed5cc12",
+      "changes": "Cropped vertically, resized and JPEG-optimized."
+    },
+    "veyron.jpg": {
+      "pageId": 18197309,
+      "revision": 1272679713,
+      "sourceSha1": "2032004e1c49a1dcbcea052e4a93e188934731e1",
+      "sha256": "0ed9567046aa2f624e70e5abf07c5e5a2ab1510db372f4a80a5c96259081b20a",
+      "title": "Bugatti Veyron 16.4 Super Sport",
+      "flickr": "https://www.flickr.com/photos/supermac/5900125439/",
+      "changes": "Cropped and JPEG-optimized for landscape display."
+    },
+    "chiron.jpg": {
+      "pageId": 173078238,
+      "revision": 1125530428,
+      "sourceSha1": "834cbcf0e69e4df4ea8f3fe96e0155d08c9339af",
+      "sha256": "d3b4dc23ce38fefa40edf52cbb71f46e66cfbb038e235c7d30e540697b4a6090",
+      "title": "Bugatti Chiron",
+      "flickr": "https://www.flickr.com/photos/andrewbasterfield/36559710091/",
+      "originalPageId": 61860248,
+      "prior": "TKOIII cropped the photo.",
+      "changes": "Cropped and JPEG-optimized for landscape display."
+    },
+    "divo.jpg": {
+      "pageId": 77134760,
+      "revision": 1296697952,
+      "sourceSha1": "8aa016e9c0fd56b94d0feb068f12e21e7f0339f8",
+      "sha256": "1205d7096fb31ab5a40a4dbc8a6ff166af98bdbdd3cf0190105492812359ce1f",
+      "title": "Bugatti Divo, GIMS 2019",
+      "sourceNotice": "CC-BY-SA 4.0 Matti Blume",
+      "changes": "JPEG-optimized for landscape display."
+    },
+    "bolide.jpg": {
+      "pageId": 193451038,
+      "revision": 1249339781,
+      "sourceSha1": "6b9d760b9bb0ea23fd7fdece297ec14775c8e055",
+      "sha256": "68009717ac39ace623b9d00d8503aebf81ec549c9109083e7b57513971d42f7e",
+      "changes": "Cropped and JPEG-optimized for landscape display."
+    },
+    "venom-650r.jpg": {
+      "pageId": 204464970,
+      "revision": 1312420532,
+      "sourceSha1": "901f3f818b9b620489a945ebedd0a0bf9c6c37cb",
+      "sha256": "dc35d75ae4fd7d18fbcbd8eb5eb593a754ff868488d91919175ac5c1906e21b3",
+      "title": "Cars - Hennessey Venom 650R",
+      "flickr": "https://www.flickr.com/photos/schenphotography/6142011193",
+      "originalPageId": 37912961,
+      "prior": "TKOIII cropped the photo.",
+      "changes": "Cropped and JPEG-optimized for landscape display."
+    },
+    "venom-gt.jpg": {
+      "pageId": 38022888,
+      "revision": 1309428906,
+      "sourceSha1": "a8620b5f510277551e15294ec63731a8751af4c2",
+      "sha256": "463e0b1e58fa9f59ba899bc6b85529a5fa09e3c9b7cb250bbe8e764e7c320e11",
+      "title": "Hennessey Venom GT",
+      "flickr": "https://www.flickr.com/photos/gfreeman23/16040233465/",
+      "changes": "Cropped and JPEG-optimized for landscape display."
+    },
+    "venom-f5.jpg": {
+      "pageId": 122831556,
+      "revision": 763455740,
+      "sourceSha1": "c6a12e036887acd92fb81b52bff7a5afb3d51ae9",
+      "sha256": "4d7d84390176dba96f5e5a142e0c511f2373a93d18e65f8178d6c51c559327fa",
+      "changes": "Cropped and JPEG-optimized for landscape display."
+    },
+    "blackbird.jpg": {
+      "pageId": 204465178,
+      "revision": 1323297866,
+      "sourceSha1": "0060fbd73c782a68987a7bb4b634ae4ef05d0a59",
+      "sha256": "057a898f54faea40cd7482028ac5c0a96a445995cb31a9efa292f1d7a6742347",
+      "originalPageId": 199068040,
+      "prior": "TKOIII cropped the photo.",
+      "changes": "JPEG-optimized for landscape display."
+    },
+    "911-gt2-rs.jpg": {
+      "pageId": 87110642,
+      "revision": 1226321764,
+      "sourceSha1": "cd5bbfda2538b4e47dd7609ada211c1b1cb00278",
+      "sha256": "1b6b0db8adf49e19f04e60da3827456b970f15c19f63b2f290ed673e6ba6b3ca",
+      "title": "Mile 13",
+      "flickr": "https://www.flickr.com/photos/cptspock/5875585092/",
+      "originalPageId": 15976189,
+      "prior": "U1Quattro cropped the photo.",
+      "changes": "JPEG-optimized for landscape display."
+    },
+    "918-spyder.jpg": {
+      "pageId": 150579571,
+      "revision": 1239725405,
+      "sourceSha1": "be3201815a2a0b11da34db18643792910cbe97e1",
+      "sha256": "587e8a9d3f9fc351078058d7fe31d7e43f18bec6edb0a7bdd148a001e0e83386",
+      "title": "goodwood_edited-54",
+      "flickr": "https://www.flickr.com/photos/michele_brl/53863380698/",
+      "changes": "Cropped and JPEG-optimized for landscape display."
+    },
+    "carrera-gt.jpg": {
+      "pageId": 30558851,
+      "revision": 1178728262,
+      "sourceSha1": "6794addfc540b4bd92c6eb9aa2008f4d1955d32d",
+      "sha256": "b22223b2003d07fc29156bc9df02e5ab5acaa4cd3c8fa943776e6d2843a68670",
+      "title": "Porsche Carrera GT @ Silverstone",
+      "flickr": "https://www.flickr.com/photos/82932964@N00/4550942696",
+      "changes": "Cropped and JPEG-optimized for landscape display."
+    },
+    "959.jpg": {
+      "pageId": 25334951,
+      "revision": 1321623623,
+      "sourceSha1": "80e6368af0eee24a16806fc129f891f46b7e8b3d",
+      "sha256": "2c24f1a217541b9c213437d8b00f38ab48e584fd794f38c8fc3c4739c964321b",
+      "credit": "© M 93 / Wikimedia Commons / CC BY-SA 3.0 (DE)",
+      "changes": "Cropped and JPEG-optimized for landscape display."
+    },
+    "valkyrie.jpg": {
+      "pageId": 171054110,
+      "revision": 1272707780,
+      "sourceSha1": "c8b747e7405f598f0551322ded2dd95c9281a2e8",
+      "sha256": "4170ae1d6dda479fdb129902edce303a21526b990010f10f54e44674ddf0fc7f",
+      "changes": "JPEG-optimized for landscape display."
+    },
+    "vulcan.jpg": {
+      "pageId": 49614770,
+      "revision": 960244323,
+      "sourceSha1": "ebb78d252026340a08710ed7b0a71529589a1093",
+      "sha256": "610f284a1f809bdfa51ca3940dff1da3e797f32e3a17de1af1b8bea22f88ba6d",
+      "title": "Aston Martin Vulcan",
+      "flickr": "https://www.flickr.com/photos/kdecherf/27701406352/",
+      "changes": "Cropped and JPEG-optimized for landscape display."
+    },
+    "vantage-gte.jpg": {
+      "pageId": 72409907,
+      "revision": 1042052203,
+      "sourceSha1": "a04d1ab1ce45b73cd202bcaf2ae2217850dbcbbd",
+      "sha256": "8ddc66113128aeaa51e593945eec14f822a861aa831431539723bdb89ad30b06",
+      "changes": "JPEG-optimized for landscape display."
+    },
+    "db12.jpg": {
+      "pageId": 145009650,
+      "revision": 1067195851,
+      "sourceSha1": "f76e7236d83d053a81de52a12f5ae3e5954a050f",
+      "sha256": "a19ab967b8673b9bf30eed6d26855e9e8c315ad9ecc5b8df7ccc1c7d613f7c14",
+      "changes": "Cropped and JPEG-optimized for landscape display."
+    },
+    "jesko.jpg": {
+      "pageId": 152786353,
+      "revision": 969989468,
+      "sourceSha1": "639b63cdd750523b78628cd13232a2af5869a2f8",
+      "sha256": "e6772101a91629859d18f5525be55ebcf98eb562c4f8cee66d3fee2a760835f4",
+      "prior": "MrWalkr rotated, cropped and brightened the photo.",
+      "changes": "JPEG-optimized for landscape display."
+    },
+    "agera-rst.jpg": {
+      "pageId": 135602281,
+      "revision": 798613833,
+      "sourceSha1": "1cf58c0ed83046343dbca609820d8206bcc8a21b",
+      "sha256": "07ee0a14b8aaa6b0dedd21beea570a1331729bd2bf1c83a288216e128f8cce1b",
+      "prior": "MrWalkr cropped and rotated the photo.",
+      "changes": "JPEG-optimized for landscape display."
+    },
+    "one-1.jpg": {
+      "pageId": 167002432,
+      "revision": 1293688297,
+      "sourceSha1": "3fd6c490bf00eaf011fa097bbbbc972fd56046ef",
+      "sha256": "707fafb067453aeaeb9365619376b67c8590aef8bea86f8af48aa6f82cb7b066",
+      "title": "2014 Koenigsegg One 1 LC25",
+      "changes": "Original JPEG unchanged. The editor crops and overlays it for export."
+    },
+    "regera.jpg": {
+      "pageId": 107509474,
+      "revision": 1275406890,
+      "sourceSha1": "ecd861ccdae566bee4ff670cc875ba8be227947b",
+      "sha256": "013de7126d426f211850d0c879b2617118935d6e51fec85f51ac796c69d8d839",
+      "title": "Goodwood Festival of Speed 2021",
+      "flickr": "https://www.flickr.com/photos/andrewbasterfield/51307678668/",
+      "changes": "JPEG-optimized for landscape display."
+    }
+  },
+  "generatorSha256": "3fe07589df5358c8a2e11431d5b2af1c232ee00fcaabbfd5c245782709868866",
+  "tracks": {
+    "black-ice.mp3": "eb3d0b97353efd60177022fed3de8f21029a98457529549fa84af46d2372e3e8",
+    "riva.mp3": "275351bb28a77d6ff08202454b87f23b7c6a21e07fd43fa24bdf169de4b9d8ef",
+    "private-terminal.mp3": "42baff790e90e831072ff21887ddeda8972ec1106e3f7fd3e58ecabca9d16f04",
+    "pacific-gate.mp3": "e4926fd8b28b724f0e97668d5479277d3291d79fb6f26ad30410c09df2fdcded",
+    "redline-fever.mp3": "d5e7b2eea242f2b3b21a0a5e337546c27a31ec3d87ee1d75bdfbbfae995dd3d9",
+    "blind-apex.mp3": "08bb20fdba6de5e148e8f2122753b3d3fdd324ed0393c374e18aac42b81ad530",
+    "sable.mp3": "bfbcfff8650fb1a351816bb0fbdc517bdb829dc1d7316d35f5bb54b7f53a6c2e",
+    "club-riviera.mp3": "5fdf968b055e994b94b97e1c952c2cad5ee142666c510d8cf2602e99400d4ee2",
+    "carbon-dust.mp3": "5457d9cbea1050128ef7f6aefbc8789e50907f11ab1d65a8627f4dc730560436",
+    "silhouette.mp3": "78b090b55c6f0b86f1fc362d61adde3762da12bde147f65c731fa9d49e7bcee2",
+    "boulevard-noir.mp3": "19443930b78f8e943a7cf1ea6856e895e5ab6eb67358c5f5c38198e36eb14719",
+    "afterglow.mp3": "90426e375b738704c429d603b7f404ce42812a098c5ff423907c1bc2a6fd2975",
+    "fast-money.mp3": "c5fdf008432512947475b89496088481cefb4a0cb023c13cd88bd91db3061520",
+    "sunset-toll.mp3": "3c9c3a93ab4d3d818b64b529a9a986402d50e1aaf30638c379e204f24b40d033",
+    "dead-reckoning.mp3": "271dedcab13d9092ea0b0af19f6a1543cb86d4dc8e1957f097506066e6eccd32",
+    "corsa-notte.mp3": "5c80dc80efc6996de4cc58d13926d7d09d123fcd64b92ad17daa742f6aa0ffe5",
+    "penthouse-key.mp3": "77e09019c46e11038fbc94c95af61ff1ae0b6b5e08ccb98d48d4246c15b4787f",
+    "oil-slick.mp3": "df09b9456da1ae52d05a3887c7a90efd818ff5992fdd3acb3e615a8446ef8295",
+    "monte-carlo.mp3": "1fc5d614d6350fa04887c801a8c8090be9627b08595c0480cc0190a6baa5f830",
+    "night-freight.mp3": "4469aa4d2d6f435d6c56511321baa0ed163504766d614c0f160db4a92406b750",
+    "monsoon.mp3": "7be5643e74b35ceeb637c96cf8d8a9b7975eb066bc10340e3320e37a9e1918f9",
+    "cold-start.mp3": "84dad16fbf1359a153cc86bec845f50e4014d62f1578cb4c9c590002622b516a",
+    "silver-coast.mp3": "d874acad24f6eb2fa9d8686a04c21a0e88e01c99e57488610fe6e8f22a84a42d",
+    "vanta.mp3": "8fd302045f9daafddf057da5788ad2bcc575fbaad3ed6f2e93608162d9c719bd",
+    "pit-lane.mp3": "c5b5cd1641d8e193e82d5ba72358fcc94df1ccaaefe48adbf0d6512e91ef6cb9",
+    "heavy-weather.mp3": "af9dba8f6425dc85b8592e07469ff697a60220e2daf786bbff6b7b19eb894e3c",
+    "velour.mp3": "889676e1e99b90290000e4fe5daead2bd577cb34d27f56b3b7cfe67a0332036a",
+    "rush-hour.mp3": "330222bf238eecf1d0e60ac155678278eec9e7328cd5bccc31e9e94ee04506fa",
+    "split-second.mp3": "e5f08bf9e855619f9c2ebb5c834dc36e05917e74aad6ebd7120b8fc8710e344b",
+    "last-exit.mp3": "2a8d9b9ae5c6dac81423fd8d1d70bed66bd9c53d9ab3d6061e0f0f00579806fa"
+  },
+  "musicLicense": {
+    "spdx": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "Toptick",
+    "notice": "© 2026 Plamen",
+    "scope": "Original compositions, scores and recordings for every entry in tracks",
+    "effective": "2027-01-02"
+  }
+}

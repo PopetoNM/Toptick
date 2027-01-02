@@ -1,0 +1,182 @@
+[
+  {
+    "brand": "Bugatti",
+    "model": "Veyron Super Sport",
+    "file": "veyron.jpg",
+    "author": "Supermac1961",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Bugatti_Veyron_16.4_Super_Sport_-_Flickr_-_Supermac1961.jpg"
+  },
+  {
+    "brand": "Bugatti",
+    "model": "Chiron",
+    "file": "chiron.jpg",
+    "author": "Andrew Basterfield",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Bugatti_Chiron_(36559710091)_(cropped).jpg"
+  },
+  {
+    "brand": "Bugatti",
+    "model": "Divo",
+    "file": "divo.jpg",
+    "author": "Matti Blume",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Bugatti_Divo,_GIMS_2019,_Le_Grand-Saconnex_(GIMS0029).jpg"
+  },
+  {
+    "brand": "Bugatti",
+    "model": "Bolide",
+    "file": "bolide.jpg",
+    "author": "Calreyn88",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:2024_Bugatti_Bolide_gfos25_1.jpg"
+  },
+  {
+    "brand": "Hennessey",
+    "model": "Venom 650R",
+    "file": "venom-650r.jpg",
+    "author": "Schen",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Cars_-_Hennessey_Venom_650R_(cropped).jpg"
+  },
+  {
+    "brand": "Hennessey",
+    "model": "Venom GT",
+    "file": "venom-gt.jpg",
+    "author": "Axion23",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Hennessey_Venom_GT_(16040233465).jpg"
+  },
+  {
+    "brand": "Hennessey",
+    "model": "Venom F5",
+    "file": "venom-f5.jpg",
+    "author": "MrWalkr",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:2022_Hennessey_Venom_F5.jpg"
+  },
+  {
+    "brand": "Hennessey",
+    "model": "Blackbird",
+    "file": "blackbird.jpg",
+    "author": "HJUdall",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:27_Hennessey_Blackbird_(cropped).jpg"
+  },
+  {
+    "brand": "Porsche",
+    "model": "911 GT2 RS",
+    "file": "911-gt2-rs.jpg",
+    "author": "Jasen Miller",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Jeff_Zwart_Porsche_997_GT2_RS_PPIHC_2011_(Mile_13)_(cropped).jpg"
+  },
+  {
+    "brand": "Porsche",
+    "model": "918 Spyder",
+    "file": "918-spyder.jpg",
+    "author": "Michele Borioli",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Goodwood_edited-54_(53863380698).jpg"
+  },
+  {
+    "brand": "Porsche",
+    "model": "Carrera GT",
+    "file": "carrera-gt.jpg",
+    "author": "James Temple",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Porsche_Carrera_GT_@_Silverstone.jpg"
+  },
+  {
+    "brand": "Porsche",
+    "model": "959",
+    "file": "959.jpg",
+    "author": "M 93",
+    "license": "CC BY-SA 3.0 DE",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/",
+    "url": "https://commons.wikimedia.org/wiki/File:Porsche_959_%E2%80%93_Frontansicht_(2),_21._M%C3%A4rz_2013,_D%C3%BCsseldorf.jpg"
+  },
+  {
+    "brand": "Aston Martin",
+    "model": "Valkyrie",
+    "file": "valkyrie.jpg",
+    "author": "MrWalkr",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:2023_Aston_Martin_Valkyrie_FOS25.jpg"
+  },
+  {
+    "brand": "Aston Martin",
+    "model": "Vulcan",
+    "file": "vulcan.jpg",
+    "author": "Kevin Decherf",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Aston_Martin_Vulcan_(27701406352).jpg"
+  },
+  {
+    "brand": "Aston Martin",
+    "model": "Vantage GTE",
+    "file": "vantage-gte.jpg",
+    "author": "John Chapman",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Aston_Martin_Vantage_GTE_Martin_Silverstone_2018_Village.jpg"
+  },
+  {
+    "brand": "Aston Martin",
+    "model": "DB12",
+    "file": "db12.jpg",
+    "author": "Alexander-93",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Aston_Martin_DB12_1X7A1921.jpg"
+  },
+  {
+    "brand": "Koenigsegg",
+    "model": "Jesko",
+    "file": "jesko.jpg",
+    "author": "MrWalkr",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:2023_Koenigsegg_Jesko_Driving_LC24.jpg"
+  },
+  {
+    "brand": "Koenigsegg",
+    "model": "Agera RST",
+    "file": "agera-rst.jpg",
+    "author": "MrWalkr",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Agera_RST_Koenigsegg.jpg"
+  },
+  {
+    "brand": "Koenigsegg",
+    "model": "One:1",
+    "file": "one-1.jpg",
+    "author": "MrWalkr",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:2014_Koenigsegg_One_1_LC25.jpg"
+  },
+  {
+    "brand": "Koenigsegg",
+    "model": "Regera",
+    "file": "regera.jpg",
+    "author": "Andrew Basterfield",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Goodwood_Festival_of_Speed_2021_(51307678668).jpg"
+  }
+]
