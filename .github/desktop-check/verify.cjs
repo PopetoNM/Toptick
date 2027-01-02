@@ -180,7 +180,7 @@ try {
     console.log('PASS repeated launches and update. Testing Media Foundation')
     const report = exec(
       process.execPath,
-      ['--test', '--test-concurrency=1', 'windows/test/movie-ffmpeg.test.cjs'],
+      ['--test', '--test-concurrency=1', require('./inspect-video.cjs')(tree)],
       {
         cwd: tree,
         timeout: 480000,
@@ -189,7 +189,8 @@ try {
     )
     assert.match(report, /(?:#|ℹ) pass 22/)
     assert.match(report, /(?:#|ℹ) skipped 0/)
-    console.log('PASS Windows Media Foundation matrix')
+    console.log(report)
+    console.log('PASS measured Windows Media Foundation matrix')
     const copied = join(tmp, 'uninstall.exe')
     fs.copyFileSync(join(installed, 'Uninstall.exe'), copied)
     exec(copied, ['/S', '_?=' + installed])

@@ -41,7 +41,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          foreach ($file in 'verify.cjs', 'expected.json') {
+          foreach ($file in 'verify.cjs', 'expected.json', 'inspect-video.cjs') {
             curl.exe -fsSL --retry 4 "https://raw.githubusercontent.com/PopetoNM/Toptick/$env:GITHUB_SHA/.github/desktop-check/$file" -o $file
             if ($LASTEXITCODE -ne 0) { throw "Failed to fetch $file" }
           }
