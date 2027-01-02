@@ -1,0 +1,460 @@
+/* The chart and detached window share one progress ring and one clock. */
+#grindTimer {
+  --grind: var(--tt-accent, #65dfbd);
+  --track: color-mix(in srgb, var(--grind) 20%, #14222b);
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--track);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--grind) 6%, transparent);
+  color: var(--grind);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 580;
+}
+#grindTimer:not([data-state='Tracking']) {
+  --grind: #a4b2c2;
+}
+#grindTimer:hover {
+  background: var(--track);
+}
+#grindTimer i,
+.grind-dial {
+  display: grid;
+  place-items: center;
+  background: conic-gradient(currentColor var(--progress), var(--track) 0);
+  border-radius: 50%;
+}
+#grindTimer i {
+  width: 16px;
+  height: 16px;
+}
+#grindTimer i::after {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 4px solid #14222b;
+  background: currentColor;
+  box-sizing: border-box;
+}
+#grindTimer:not([data-state='Tracking']) i::after {
+  background: linear-gradient(90deg, currentColor 35%, transparent 35% 65%, currentColor 65%);
+}
+.screen-two #grindTimer:not([data-grind-peer]) {
+  display: none;
+}
+@media (max-width: 1090px) {
+  #grindTimer {
+    padding: 0 6px;
+  }
+  #grindTimer span {
+    display: none;
+  }
+}
+@media (max-width: 1040px) {
+  body > header:has(#grindTimer) #stats .metric {
+    gap: 5px;
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 870px) {
+  body > header:has(#grindTimer),
+  body > header:has(#grindTimer) #stats {
+    gap: 4px;
+  }
+  body > header:has(#grindTimer) #trade {
+    min-width: 68px;
+  }
+  body > header:has(#grindTimer) #leave {
+    padding-inline: 7px;
+  }
+}
+
+/* Activity strip. Follow the selected workspace theme, accent and text size. */
+#dashboard .grind-panel {
+  display: flex;
+  align-items: center;
+  gap: var(--inset);
+  padding: var(--inset);
+  margin-bottom: clamp(20px, 2vw, 32px);
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  background: var(--surface);
+  container-type: inline-size;
+}
+#dashboard .ses-shell .ses-hero:has(+ .grind-panel) {
+  margin-bottom: var(--gap);
+}
+#dashboard .grind-panel button {
+  background: var(--field);
+  color: var(--fg);
+  border: 1px solid var(--edge);
+  font-size: calc(12px + var(--tt-step));
+}
+#dashboard .grind-panel button:hover,
+#dashboard .grind-panel button:focus-visible {
+  border-color: var(--line);
+  background: var(--tint);
+  color: var(--accent);
+}
+#dashboard .grind-panel button svg {
+  color: var(--accent);
+}
+.grind-summary {
+  --track: color-mix(in srgb, var(--accent) 12%, var(--field));
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1.5fr 0.62fr;
+  align-items: center;
+  min-width: 0;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.grind-summary > div {
+  padding-inline: clamp(12px, 2.3cqi, 36px);
+}
+.grind-summary > div + div {
+  border-left: 1px solid var(--edge);
+}
+.grind-summary small,
+.grind-summary strong {
+  display: block;
+}
+.grind-summary small {
+  color: var(--quiet);
+  font-size: calc(12px + var(--tt-step, 0px));
+  font-weight: 490;
+}
+.grind-summary strong {
+  margin-top: 2px;
+  font-size: calc(20px + var(--tt-step, 0px));
+  letter-spacing: -0.035em;
+  font-weight: 625;
+  color: var(--fg);
+}
+.grind-summary .grind-today,
+.grind-history {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(12px, 1.7cqi, 24px);
+}
+.grind-summary .grind-today {
+  padding-left: 0;
+  justify-content: flex-start;
+}
+.grind-today span {
+  color: var(--accent);
+  font-size: calc(11px + var(--tt-step, 0px));
+}
+.grind-dial {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  color: var(--accent);
+}
+.grind-dial strong {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 14px;
+}
+.grind-dial svg {
+  color: var(--accent);
+}
+.grind-bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  flex: 1;
+  gap: 4px;
+  max-width: 270px;
+  color: var(--quiet);
+  text-align: center;
+  font-size: 10px;
+}
+.grind-bars i {
+  display: flex;
+  align-items: flex-end;
+  height: 40px;
+  width: clamp(7px, 1.1cqi, 14px);
+  margin: 0 auto 5px;
+  background: var(--field);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.grind-bars b {
+  width: 100%;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 54%, transparent);
+}
+.grind-bars .grind-fill {
+  min-height: 3px;
+}
+.grind-bars span:is([aria-current], :hover) {
+  color: var(--accent);
+}
+.grind-bars span:is([aria-current], :hover) b {
+  background: var(--accent);
+}
+.grind-summary .grind-lifetime {
+  padding-right: 0;
+}
+@container (max-width: 855px) {
+  #dashboard .grind-panel button {
+    width: 34px;
+    padding: 0;
+  }
+  #dashboard .grind-panel button span {
+    display: none;
+  }
+  .grind-summary {
+    grid-template-columns: 1fr 1.4fr 0.6fr;
+  }
+  .grind-summary strong {
+    font-size: 16px;
+  }
+  .grind-dial {
+    width: 46px;
+    height: 46px;
+  }
+  .grind-dial strong {
+    width: 38px;
+    height: 38px;
+    font-size: 11px;
+  }
+}
+@container (max-width: 660px) {
+  .grind-summary {
+    grid-template-columns: 1.4fr 1fr;
+    row-gap: 13px;
+  }
+  .grind-summary .grind-history {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    padding: 0;
+    border: 0;
+  }
+  .grind-history .grind-bars {
+    max-width: 65%;
+  }
+  .grind-bars i {
+    height: 24px;
+  }
+}
+@container (max-width: 345px) {
+  .grind-summary .grind-dial {
+    display: none;
+  }
+  .grind-bars {
+    gap: 1px;
+    font-size: 9px;
+  }
+}
+
+/* Native dialog keeps chart shortcuts and dashboard navigation out of the form. */
+#grindDialog {
+  --accent: var(--tt-accent, #65dfbd);
+  --fg: #f3f5f8;
+  --quiet: #adb2bf;
+  --surface: #1b1c21;
+  --field: #292b32;
+  --edge: #34363f;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  max-width: min(94vw, 528px);
+  max-height: calc(100vh - 28px);
+  overflow: hidden;
+  font-size: 13px;
+  box-shadow: 0 24px 90px #0009;
+}
+#grindDialog form {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 32px);
+}
+#grindDialog :is(.grind-heading, .grind-actions, .grind-option, li) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.grind-heading,
+.grind-actions {
+  flex: none;
+  padding: 13px 20px;
+}
+#grindDialog h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 630;
+  letter-spacing: -0.035em;
+}
+.grind-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 20px;
+  scrollbar-width: thin;
+  container-type: inline-size;
+}
+#grindDialog .grind-summary {
+  background: #101115;
+  border-radius: 11px;
+  padding: 15px;
+  margin-bottom: 5px;
+}
+#grindDialog .grind-dial strong {
+  background: #101115;
+}
+#grindDialog .grind-option,
+#grindDialog .grind-option label {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 550;
+}
+#grindDialog .grind-option {
+  justify-content: space-between;
+  padding: 14px 0;
+}
+#grindDialog .grind-option + .grind-option,
+#grindDialog details,
+.grind-actions {
+  border-top: 1px solid var(--edge);
+}
+#grindDialog .grind-option small,
+#grindDialog [role='status'] {
+  display: block;
+  margin-top: 3px;
+  color: var(--quiet);
+  font-size: 11.5px;
+  font-weight: 460;
+  line-height: 1.45;
+}
+#grindDialog .grind-minutes {
+  position: relative;
+  color: var(--quiet);
+}
+#grindDialog .grind-minutes span {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-size: 11px;
+}
+#grindDialog input {
+  border-color: #434650;
+  background: var(--field);
+  color: var(--fg);
+  margin: 0;
+  padding: 0 31px 0 10px;
+  width: 95px;
+  height: 33px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+#grindDialog input:disabled {
+  opacity: 0.56;
+}
+#grindDialog [role='switch'] {
+  width: 34px;
+  height: 20px;
+  padding: 3px;
+  background: #494c58;
+  border-radius: 20px;
+  border: none;
+  flex: none;
+  cursor: pointer;
+}
+#grindDialog [role='switch']::before {
+  content: '';
+  display: block;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border-radius: 50%;
+}
+#grindDialog [role='switch']:checked {
+  background: var(--accent);
+}
+#grindDialog [role='switch']:checked::before {
+  background: #16191c;
+  transform: translateX(14px);
+}
+#grindDialog summary {
+  padding: 16px 0;
+  cursor: pointer;
+}
+#grindDialog ul {
+  padding: 0 0 14px;
+  margin: 0;
+}
+#grindDialog li {
+  padding: 6px 0;
+  color: var(--quiet);
+  font-size: 12px;
+}
+#grindDialog li span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#grindDialog li b {
+  color: var(--fg);
+  margin-left: auto;
+  font-weight: 540;
+  white-space: nowrap;
+}
+#grindDialog li small {
+  color: var(--accent);
+  font-size: 11px;
+}
+#grindDialog .grind-actions {
+  gap: 7px;
+}
+#grindDialog [role='status'] {
+  margin: 0 auto 0 0;
+}
+#grindDialog button:hover {
+  background: var(--field);
+}
+#grindDialog button[type='submit'] {
+  padding: 0 14px;
+  color: #14171b;
+  background: var(--accent);
+  font-weight: 610;
+  height: 34px;
+}
+#grindDialog button[type='submit']:hover {
+  filter: brightness(1.09);
+}
+#grindDialog :focus-visible,
+#grindTimer:focus-visible {
+  outline: 2px solid var(--tt-accent, #65dfbd);
+  outline-offset: -2px;
+}
+.grind-notice {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  position: fixed;
+  z-index: 20;
+  top: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 18px;
+  border: 1px solid color-mix(in srgb, var(--tt-accent, #65dfbd) 45%, transparent);
+  border-radius: 10px;
+  background: #171a20;
+  font-size: 13px;
+  color: var(--tt-accent, #65dfbd);
+  box-shadow: 0 8px 36px #0005;
+  pointer-events: none;
+}

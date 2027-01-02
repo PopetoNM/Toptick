@@ -1,0 +1,235 @@
+.interval-bar,
+.interval-strip,
+.interval-slots {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+#top .interval-strip {
+  gap: 0;
+}
+#top .interval-slots .period {
+  flex: none;
+}
+#top .interval-strip :is(.interval-back, .interval-next) {
+  flex: none;
+  min-width: 19px;
+  width: 19px;
+  padding: 0;
+}
+#top .interval-strip button[hidden] {
+  display: none;
+}
+#top .interval-strip button:disabled {
+  opacity: 0.35;
+}
+.interval-slots {
+  position: relative;
+  overscroll-behavior-x: contain;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.interval-slots::-webkit-scrollbar {
+  display: none;
+}
+#top .interval-bar select[hidden],
+.interval-picker [hidden] {
+  display: none;
+}
+#top .interval-hold,
+#top .interval-toggle {
+  flex: none;
+  min-width: 24px;
+  padding: 0 4px;
+  color: #d5dbe2;
+  gap: 3px;
+}
+#top .interval-hold[aria-pressed='true'] {
+  background: #193967;
+  color: #97c6ff;
+}
+#top .interval-toggle span {
+  display: none;
+}
+#top .interval-toggle[aria-expanded='true'] {
+  background: #293643;
+}
+#top .interval-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+@container (max-width:965px) {
+  .screen-two #top .interval-toggle span {
+    display: inline;
+  }
+  .screen-two .interval-strip {
+    display: none;
+  }
+}
+.interval-picker {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  width: min(368px, 100vw - 16px);
+  max-width: none;
+  color: #edf2f8;
+  background: #161e27;
+  border: 1px solid #394451;
+  border-radius: 14px;
+  box-shadow:
+    0 16px 48px #0005,
+    0 4px 10px #0003;
+}
+.interval-picker[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.interval-picker::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.interval-picker form {
+  margin: 0;
+  padding: 13px 15px 0;
+}
+.interval-title,
+.interval-search {
+  display: flex;
+  align-items: center;
+}
+.interval-title {
+  justify-content: space-between;
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+.interval-title strong {
+  font-weight: 600;
+}
+.interval-picker button {
+  color: inherit;
+  background: transparent;
+}
+.interval-title button,
+.interval-search button {
+  height: 25px;
+  padding: 0 5px;
+  color: #b1bfcc;
+}
+.interval-title button[aria-pressed='true'] {
+  color: var(--mint);
+}
+.interval-search {
+  height: 37px;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid #394552;
+  background: #0d141c;
+  border-radius: 8px;
+  color: #91a1b2;
+}
+.interval-search:focus-within {
+  border-color: #549c91;
+}
+.interval-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  color: var(--ink);
+}
+.interval-search input::placeholder {
+  color: #8e9ba8;
+}
+.interval-picker output {
+  display: block;
+  color: #bbc7d3;
+  font-size: 12px;
+  line-height: 1.55;
+  padding: 9px 0;
+}
+.interval-picker .interval-add {
+  justify-content: flex-start;
+  background: #1f3b39;
+  color: var(--mint);
+  width: 100%;
+  margin: 10px 0;
+  padding: 0 10px;
+  height: 34px;
+  font-size: 13px;
+}
+.interval-grid {
+  padding: 0 15px 15px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.interval-grid:empty {
+  display: none;
+}
+.interval-picker h3 {
+  margin: 15px 0 7px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #9daab9;
+}
+.interval-grid section > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.interval-cell {
+  display: flex;
+  align-items: center;
+  border: 1px solid #354250;
+  border-radius: 7px;
+  background: #1b2530;
+}
+.interval-cell:has([data-interval][aria-pressed='true']) {
+  background: #1b3c38;
+  border-color: #469988;
+  color: #74f6d5;
+}
+.interval-cell button {
+  padding: 0;
+  height: 32px;
+}
+.interval-cell [data-interval] {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+.interval-cell [data-star],
+.interval-cell [data-remove] {
+  width: 23px;
+  color: #8395a6;
+}
+.interval-cell [data-star][aria-pressed='true'] {
+  color: #e4edf6;
+}
+.interval-cell [data-star][aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.interval-cell [data-remove] {
+  color: #ff928f;
+}
+.interval-picker button:hover {
+  background: #ffffff12;
+  color: white;
+}
+.interval-picker button:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: -2px;
+}
+@container (max-width:965px) {
+  #top .screens span {
+    display: none;
+  }
+}

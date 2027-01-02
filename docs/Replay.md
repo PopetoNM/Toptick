@@ -42,22 +42,13 @@ Open **Indicators**, search for `AO` and add **Awesome Oscillator**. Star it for
 
 ## Market data and order flow
 
-- **MNQ and MES** use bundled synthetic Alltra candles. You can replay them offline.
-- **Full-size NQ** is separate. Use **Toptick → Market Data Updates… → Check now**. Wait for the NQ minute count, then choose a date in that range. The first request covers up to 28 recent days with a delay of at least 24 hours. Gaps and missing volume are possible. One NQ contract is $20 per point and $5 per tick.
-- **Optional NQ ticks** require your own [London Strategic Edge key](https://londonstrategicedge.com/data/). Choose **Connect LSE** under Market Data Updates. Tick direction is estimated. This feed has no historical bid/ask quotes or CME order book.
-- **Weekly downloads** refresh enabled market feeds and completed USD news. Reopen an active NQ session to apply downloaded changes. The lightning bolt opens the news calendar.
+- **Practice offline** generates five paired MNQ and MES days. For personal MNQ and MES history, connect your own London Strategic Edge account and choose a week.
+- **Settings → Markets** offers NQ and ES downloads and local foreign exchange and Bitcoin imports. **Settings → Updates** controls weekly checks for NQ minutes and calendar events.
 - **Volume Delta and CVD** are under **Indicators → Order flow**. Import signed NQ or MNQ executions under **Order Flow → Trades** or use Binance taker volume on Bitcoin. **Reported only** leaves gaps where reported data is unavailable. Candle estimates infer direction from price and volume.
 
 ### Optional tick data
 
-You can replay bundled markets and refresh delayed minute candles without a key. For individual Nasdaq-100 trades, each user connects a personal provider account.
-
-1. In **Toptick → Market Data Updates…**, select **Get free key** to open [London Strategic Edge](https://londonstrategicedge.com/data/). Sign in or create an account, check your **Global Markets** access and generate a personal API key.
-2. Return to **Toptick → Market Data Updates… → Connect LSE**. Enter the key in the desktop prompt. Keep it out of issue reports and screenshots.
-3. Let the first sync finish, then choose **NQ · 1 second** and a date within the saved range. Leave weekly checks enabled to refresh completed days automatically while the app runs.
-4. To stop using the provider, disconnect in Market Data Updates. Downloaded history and existing replays stay on your device.
-
-The provider supplies continuous Nasdaq-100 trade data. One-second candles combine trades within each second. Fills are simulated and trade direction is estimated.
+Connect your personal [London Strategic Edge account](https://londonstrategicedge.com/docs/data-access) to use NQ trades. Check **Global Markets** access and generate a personal key. Choose **Enter key** inside Toptick. After the download completes, select a date inside its range. NQ trade direction is estimated. Prices may differ from exchange data. See [setup, quotas and attribution](../app/README.md#use).
 
 ## Review a skipped setup
 

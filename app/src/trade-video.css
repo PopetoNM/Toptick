@@ -1,0 +1,554 @@
+#tradeVideo {
+  --edge: #313338;
+  --mint: #f6f6f6;
+  --soft: #a4a8b1;
+  width: min(1120px, 96vw);
+  max-width: 96vw;
+  height: min(900px, 96vh);
+  max-height: 96vh;
+  background: #0c0c0c;
+  color: #f1f3f5;
+  border: 1px solid #36383c;
+  border-radius: 17px;
+  padding: 0;
+  overflow: hidden;
+  font:
+    500 13px Inter,
+    sans-serif;
+}
+#tradeVideo::backdrop {
+  background: #05060ac2;
+  backdrop-filter: blur(8px);
+}
+#tradeVideo[open] {
+  display: flex;
+  flex-direction: column;
+}
+#tradeVideo [hidden] {
+  display: none !important;
+}
+#tradeVideo button {
+  height: 35px;
+  color: inherit;
+  font: inherit;
+  gap: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  background: transparent;
+}
+#tradeVideo button:hover {
+  background: #343639;
+}
+#tradeVideo .rv-top,
+.rv-heading,
+.rv-output,
+.rv-player,
+.rv-format,
+.rv-colors,
+.rv-sound {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#tradeVideo .rv-top {
+  padding: 11px 18px 11px 22px;
+  border-bottom: 1px solid var(--edge);
+  gap: 18px;
+}
+.rv-heading {
+  margin-right: auto;
+  gap: 12px;
+}
+.rv-heading > svg {
+  color: var(--mint);
+}
+.rv-heading strong {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+.rv-heading small {
+  border-left: 1px solid #414348;
+  padding-left: 13px;
+  font-size: 13px;
+  color: var(--soft);
+}
+#tradeVideo .rv-output button {
+  padding: 0 15px;
+  border-radius: 8px;
+  background: #282a2d;
+}
+#tradeVideo .rv-output [data-rv='export'] {
+  background: var(--mint);
+  color: #141414;
+  font-weight: 650;
+}
+#tradeVideo .rv-output button:hover {
+  filter: brightness(1.13);
+}
+#tradeVideo .rv-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 308px;
+  min-height: 0;
+  flex: 1;
+}
+.rv-preview {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto 18px;
+  gap: 12px;
+  padding: 10px 24px 8px;
+  background: radial-gradient(closest-side, #222, #0c0c0c);
+  min-height: 0;
+}
+.rv-format {
+  justify-self: center;
+  gap: 1px;
+  background: #1c1c1c;
+  border: 1px solid #303338;
+  border-radius: 10px;
+  padding: 3px;
+}
+#tradeVideo .rv-format button {
+  height: 29px;
+  font-size: 12px;
+  min-width: 77px;
+  color: #b8bbc4;
+}
+#tradeVideo .rv-format button[aria-pressed='true'] {
+  background: #e8ebee;
+  color: #111419;
+}
+.rv-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 0;
+  min-width: 0;
+}
+.rv-stage canvas {
+  display: block;
+  max-height: 100%;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  box-shadow: 0 16px 54px #0007;
+  border-radius: 6%;
+}
+.rv-player {
+  justify-self: center;
+  gap: 15px;
+  width: min(100%, 570px);
+}
+#tradeVideo .rv-player button {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #eef1f4;
+  color: #101215;
+}
+#tradeVideo .rv-player button svg {
+  fill: currentColor;
+}
+#tradeVideo input[type='range'] {
+  appearance: auto;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--mint);
+  cursor: pointer;
+  height: 16px;
+}
+.rv-player output,
+.rv-status {
+  font-size: 12px;
+  color: #a6aab2;
+  font-variant-numeric: tabular-nums;
+}
+.rv-status {
+  justify-self: center;
+  line-height: 16px;
+  white-space: pre-wrap;
+  text-align: center;
+}
+.rv-status.bad {
+  color: #ffa3a7;
+}
+.rv-settings {
+  border-left: 1px solid var(--edge);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #141414;
+  scrollbar-width: thin;
+  padding: 0 18px 15px;
+}
+.rv-trade {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0;
+}
+.rv-trade strong {
+  font-size: 14px;
+  font-weight: 640;
+}
+.rv-trade span {
+  font-size: 11px;
+  color: var(--soft);
+  text-align: right;
+  max-width: 136px;
+}
+#tradeVideo .rv-file {
+  width: 100%;
+  margin: 10px 0 0;
+  height: 32px;
+  border: 1px solid #414349;
+  border-radius: 7px;
+  background: #26272b;
+  font-size: 12px;
+}
+.rv-file span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#tradeVideo label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font:
+    500 12px Inter,
+    sans-serif;
+  gap: 10px;
+  color: #c5c7ce;
+  margin: 10px 0 0;
+  min-height: 22px;
+}
+#tradeVideo label input[type='range'] {
+  max-width: 62%;
+}
+#tradeVideo input[type='checkbox'] {
+  margin: 0;
+  appearance: auto;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--mint);
+}
+#tradeVideo select,
+#tradeVideo input[type='text'] {
+  min-width: 0;
+  width: 54%;
+  margin: 0;
+  font:
+    500 12px Inter,
+    sans-serif;
+  height: 32px;
+  color: #eeeff3;
+  padding: 0 8px;
+  background: #24262a;
+  border: 1px solid #3b3d42;
+  border-radius: 7px;
+}
+#tradeVideo select {
+  appearance: auto;
+  cursor: pointer;
+}
+.rv-settings p {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--soft);
+  margin: 2px 0;
+}
+.rv-progress {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 15px;
+  background: #090a0dce;
+  backdrop-filter: blur(6px);
+  z-index: 5;
+}
+.rv-progress progress {
+  width: 270px;
+  accent-color: var(--mint);
+}
+#tradeVideo .rv-progress button {
+  background: #33363b;
+  padding: 0 20px;
+}
+@media (max-width: 850px) {
+  .rv-heading small {
+    display: none;
+  }
+  #tradeVideo .rv-body {
+    grid-template-columns: minmax(0, 1fr) 265px;
+  }
+  .rv-preview {
+    padding: 12px;
+  }
+}
+.rv-panels {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 15px 3px;
+  border-top: 1px solid var(--edge);
+}
+.rv-shared {
+  border-top: 1px solid var(--edge);
+  padding-top: 2px;
+}
+#tradeVideo .rv-panels h3 {
+  margin: 0 0 14px;
+  font-weight: 650;
+  font-size: 16px;
+  letter-spacing: -0.03em;
+}
+#tradeVideo .rv-drop {
+  height: 142px;
+  width: 100%;
+  margin: 0;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  border: 1px dashed #626262;
+  border-radius: 12px;
+  background: #1f1f1f;
+  font-weight: 600;
+  gap: 12px;
+}
+#tradeVideo .rv-drop:hover {
+  background: #292929;
+}
+.rv-drop small {
+  font-weight: 450;
+  color: #aaa;
+  font-size: 12px;
+}
+.rv-drop span {
+  display: block;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rv-swatches {
+  display: flex;
+  gap: 10px;
+  padding: 20px 3px 7px;
+  justify-content: space-between;
+}
+#tradeVideo .rv-swatches button {
+  width: 37px;
+  height: 37px;
+  background: var(--swatch);
+  border: 1px solid #ffffff36;
+  border-radius: 50%;
+}
+#tradeVideo .rv-swatches button[aria-pressed='true'] {
+  outline: 1.5px solid white;
+  outline-offset: 3px;
+}
+#tradeVideo .rv-panels [data-rv='brand'],
+#tradeVideo .rv-panels [data-rv='song'] {
+  width: 100%;
+  height: 36px;
+}
+#tradeVideo [data-pane='music'] .rv-file {
+  margin: 0 0 10px;
+}
+#tradeVideo .rv-cars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 12px 0 2px;
+}
+#tradeVideo .rv-cars button {
+  position: relative;
+  display: block;
+  padding: 0;
+  height: 89px;
+  border-radius: 10px;
+  overflow: hidden;
+  isolation: isolate;
+  text-align: left;
+}
+.rv-cars img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.rv-cars button:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px #ffffff18;
+  background: linear-gradient(transparent 35%, #000b);
+  z-index: -1;
+}
+.rv-cars button[aria-pressed='true']:after {
+  box-shadow: inset 0 0 0 2px white;
+}
+.rv-cars button span {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  right: 6px;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+  font-size: 11px;
+  font-weight: 650;
+  text-shadow: 0 1px 3px black;
+}
+.rv-cars button:hover img {
+  filter: brightness(1.18);
+}
+#tradeVideo .rv-settings p {
+  font-size: 11px;
+  color: #a6a6a6;
+  line-height: 1.6;
+  margin: 13px 0 0;
+  overflow-wrap: anywhere;
+}
+.rv-settings output {
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
+.rv-songs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 12px;
+}
+#tradeVideo .rv-songs button {
+  padding: 9px 10px;
+  text-align: left;
+  height: 49px;
+  gap: 12px;
+  border-radius: 8px;
+}
+#tradeVideo .rv-songs button[aria-pressed='true'] {
+  background: #e8e8e8;
+  color: #121212;
+}
+.rv-songs span {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 650;
+}
+.rv-songs small {
+  display: block;
+  opacity: 0.73;
+  font-size: 11px;
+  font-weight: 450;
+  padding-top: 3px;
+}
+.rv-songs i {
+  font-size: 10px;
+  font-style: normal;
+  opacity: 0.84;
+}
+#tradeVideo .rv-dock {
+  display: flex;
+  position: absolute;
+  left: calc((100% - 308px) / 2);
+  bottom: 14px;
+  transform: translateX(-50%);
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid #ffffff17;
+  background: #191919;
+  box-shadow: 0 10px 23px #0006;
+  border-radius: 19px;
+}
+#tradeVideo .rv-dock button {
+  flex-direction: column;
+  gap: 5px;
+  font-weight: 550;
+  font-size: 11.5px;
+  line-height: 1;
+  min-width: 76px;
+  padding: 0 14px;
+  height: 54px;
+  border-radius: 14px;
+  color: #b9b9b9;
+  white-space: nowrap;
+}
+#tradeVideo .rv-dock button[aria-pressed='true'] {
+  background: #303030;
+  color: #fff;
+}
+.rv-preview {
+  padding-bottom: 91px;
+}
+@media (max-width: 850px) {
+  #tradeVideo .rv-dock {
+    left: calc((100% - 265px) / 2);
+  }
+  #tradeVideo .rv-dock button {
+    min-width: 57px;
+    font-size: 10px;
+    padding: 0 8px;
+  }
+  .rv-preview {
+    padding-bottom: 92px;
+  }
+}
+@media (max-height: 700px) {
+  .rv-preview {
+    gap: 7px;
+    padding-bottom: 74px;
+  }
+  #tradeVideo .rv-dock {
+    bottom: 6px;
+  }
+  #tradeVideo .rv-dock button {
+    height: 44px;
+  }
+  #tradeVideo .rv-drop {
+    height: 110px;
+  }
+  .rv-swatches {
+    padding-top: 12px;
+  }
+  .rv-trade {
+    padding: 10px 0;
+  }
+  #tradeVideo .rv-top {
+    padding: 6px 12px;
+  }
+  .rv-settings {
+    padding-bottom: 8px;
+  }
+}
+#tradeVideo [data-rv='creditText'] {
+  margin-top: 12px;
+  padding: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  resize: vertical;
+  user-select: text;
+  -webkit-user-select: text;
+  color: #eee;
+  background: #0c0c0c;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  font:
+    12px/1.5 Inter,
+    sans-serif;
+}
+#tradeVideo [data-rv='copyCredits']:disabled {
+  opacity: 0.5;
+}

@@ -1,0 +1,430 @@
+#orderPanel {
+  --order-line: #242528;
+  --order-muted: #9da1ab;
+  --order-width: min(clamp(360px, 26vw, 400px), 100vw - 16px);
+  display: flex;
+  flex-direction: column;
+  width: var(--order-width);
+  flex-shrink: 0;
+  overflow: hidden;
+  color: #edeef0;
+  background: #131416;
+  font:
+    500 13px Inter,
+    -apple-system,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#orderPanel:empty,
+#orderPanel[hidden],
+#orderPanel [hidden],
+#orderPanel #orderEffect:empty,
+#orderPanel #orderError:empty {
+  display: none;
+}
+#orderPanel .order-head {
+  display: flex;
+  align-items: center;
+  flex: 0 0 52px;
+  padding: 0 12px 0 20px;
+  border-bottom: 1px solid var(--order-line);
+}
+#orderPanel .order-head strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+#orderPanel .order-head span {
+  margin: 0 auto 0 8px;
+  color: var(--order-muted);
+  font-size: 12px;
+}
+#orderPanel .order-head button {
+  width: 30px;
+  padding: 0;
+  color: var(--order-muted);
+}
+#orderPanel .order-head button:hover {
+  color: white;
+}
+#orderPanel .order-scroll {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+#orderPanel .order-entry {
+  display: grid;
+  gap: 12px;
+  padding: 14px 20px;
+}
+#orderPanel .order-sides,
+#orderPanel .order-size,
+#orderPanel .order-level {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#orderPanel .order-sides button {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  height: 57px;
+  font-size: 12px;
+  color: #b7bac2;
+  background: #1b1c1f;
+  border: 1px solid #2c2d31;
+  border-radius: 8px;
+}
+#orderPanel .order-sides strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: #f2f3f5;
+}
+#orderPanel .order-sides button:hover {
+  border-color: #494a50;
+}
+#orderPanel #orderSell[aria-pressed='true'] {
+  border-color: #eb596c;
+  background: #301e24;
+  color: #ff7383;
+}
+#orderPanel #orderBuy[aria-pressed='true'] {
+  border-color: #13b689;
+  background: #142a25;
+  color: #22d3a2;
+}
+#orderPanel .order-sides [aria-pressed='true'] strong {
+  color: inherit;
+}
+#orderPanel .order-types {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background: #1d1e21;
+  border-radius: 8px;
+}
+#orderPanel .order-types button {
+  flex: 1;
+  height: 32px;
+  font-size: 12px;
+  color: var(--order-muted);
+}
+#orderPanel .order-types [aria-pressed='true'] {
+  color: #f4f4f6;
+  background: #333438;
+  box-shadow: 0 1px 3px #0002;
+}
+#orderPanel label,
+#orderPanel #orderRisk {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  line-height: 18px;
+  padding: 0;
+  margin: 0 0 8px;
+  color: #c1c4cb;
+  font-size: 12px;
+  background: none;
+}
+#orderPanel #orderRisk[aria-pressed='true'],
+#orderPanel #orderRisk:hover {
+  color: #68a4ff;
+}
+#orderPanel #orderRisk[aria-pressed='false'] svg:last-child,
+#orderPanel #orderRisk[aria-pressed='true'] svg:first-child {
+  display: none;
+}
+#orderPanel .order-field {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 12px;
+  gap: 7px;
+  background: #1a1b1e;
+  border: 1px solid #313236;
+  border-radius: 7px;
+  color: var(--order-muted);
+  font-size: 12px;
+}
+#orderPanel .order-field:focus-within {
+  border-color: #558dd9;
+}
+#orderPanel .order-field input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  font-size: 13px;
+  outline: 0;
+  background: transparent;
+  appearance: textfield;
+}
+#orderPanel input::-webkit-inner-spin-button,
+#orderPanel input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+#orderPanel .order-field input[readonly] {
+  color: var(--order-muted);
+  cursor: default;
+}
+#orderPanel .order-stepper {
+  padding: 0 4px;
+  gap: 0;
+}
+#orderPanel .order-stepper input {
+  text-align: center;
+}
+#orderPanel .order-stepper button {
+  padding: 0;
+  width: 30px;
+  color: #dcdee4;
+}
+#orderPanel .order-bracket,
+#orderPanel details {
+  border-top: 1px solid var(--order-line);
+  padding: 0 20px;
+}
+#orderPanel [role='switch'],
+#orderPanel summary,
+#orderPanel .order-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#orderPanel [role='switch'],
+#orderPanel summary {
+  height: 42px;
+  width: 100%;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+#orderPanel [role='switch'] span {
+  display: flex;
+  align-items: center;
+  width: 32px;
+  height: 18px;
+  border-radius: 12px;
+  padding: 2px;
+  background: #3a3b40;
+}
+#orderPanel [role='switch'] small {
+  margin-left: auto;
+  color: var(--order-muted);
+  font-size: 12px;
+}
+#orderPanel [role='switch'] span::after {
+  content: '';
+  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+  background: #f4f5f6;
+  transition: transform 120ms;
+}
+#orderPanel [role='switch'][aria-checked='true'] span {
+  background: #3384ff;
+}
+#orderPanel [role='switch'][aria-checked='true'] span::after {
+  transform: translateX(14px);
+}
+#orderPanel .order-level {
+  align-items: center;
+  padding-bottom: 11px;
+  row-gap: 5px;
+  font-size: 12px;
+  color: var(--order-muted);
+}
+#orderPanel .order-level span {
+  white-space: nowrap;
+}
+#orderPanel .order-between {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+#orderPanel .order-between span,
+#orderPanel output {
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+#orderPanel #orderSLValue,
+#orderPanel #orderError {
+  color: var(--red);
+}
+#orderPanel summary {
+  list-style: none;
+}
+#orderPanel summary::-webkit-details-marker {
+  display: none;
+}
+#orderPanel summary svg {
+  color: var(--order-muted);
+}
+#orderPanel details[open] summary svg {
+  transform: rotate(180deg);
+}
+#orderPanel details .order-between,
+#orderPanel #orderLevels,
+#orderPanel #orderFill {
+  font-size: 12px;
+  color: var(--order-muted);
+  line-height: 1.65;
+  margin: 4px 0;
+}
+#orderPanel details span {
+  color: #edeef0;
+}
+#orderPanel #orderFill {
+  margin-top: 12px;
+}
+#orderPanel .order-confirm {
+  position: sticky;
+  bottom: 0;
+  padding: 14px 20px 20px;
+  background: #131416;
+  border-top: 1px solid var(--order-line);
+}
+#orderPanel #orderError,
+#orderPanel #orderEffect {
+  margin-bottom: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+#orderPanel #orderEffect {
+  color: #c1c9d8;
+}
+#orderPanel #orderExtend {
+  width: 100%;
+  height: 38px;
+  background: #243541;
+  color: #b8e4ff;
+}
+#orderPanel .order-confirm:has(#orderExtend:not([hidden])) #orderError {
+  color: var(--dim);
+}
+#orderPanel #orderSubmit {
+  width: 100%;
+  min-height: 42px;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 7px;
+  font-weight: 600;
+  color: white;
+  background: #0c9d76;
+}
+#orderPanel #orderSubmit[data-side='sell'] {
+  background: #dc465b;
+}
+#orderPanel #orderSubmit:hover {
+  filter: brightness(1.09);
+}
+#orderPanel #position {
+  flex: none;
+  padding: 12px 20px;
+  background: #191b1f;
+  border-bottom: 1px solid var(--order-line);
+}
+#orderPanel .order-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+#orderPanel .order-actions button {
+  flex: 1;
+  padding: 0 6px;
+  min-height: 34px;
+  font-size: 12px;
+  background: #292c31;
+}
+#orderPanel .order-actions button:hover {
+  background: #323337;
+}
+#orderPanel #orderFlatten {
+  color: #ff98a4;
+  background: #381f27;
+  border: 1px solid #94404e;
+  font-weight: 600;
+}
+#orderPanel #orderFlatten:hover {
+  color: white;
+  background: #b53247;
+}
+#orderPanel.order-floating {
+  --order-height: min(644px, 100vh - 72px);
+  position: fixed;
+  inset: auto;
+  z-index: 11;
+  width: var(--order-width);
+  height: var(--order-height);
+  left: clamp(8px, var(--order-left), 100vw - var(--order-width) - 8px);
+  top: clamp(8px, var(--order-top), 100vh - var(--order-height) - 8px);
+  border: 1px solid #34353a;
+  border-radius: 12px;
+  box-shadow: 0 14px 48px #0008;
+}
+#orderPanel.order-floating .order-head {
+  cursor: grab;
+  touch-action: none;
+}
+#orderPanel.order-floating .order-head:active {
+  cursor: grabbing;
+}
+#orderPanel #orderAuto,
+#orderPanel #orderBasis {
+  padding: 0 8px;
+  min-height: 24px;
+  height: auto;
+  font-size: 11.5px;
+  font-weight: 550;
+  color: #a7cbff;
+  background: #222c3c;
+  border-radius: 6px;
+}
+#orderPanel #orderAuto {
+  margin-bottom: 6px;
+}
+#orderPanel #orderAuto[aria-pressed='true'] {
+  color: #71edc8;
+  background: #16352f;
+}
+#orderPanel #orderAuto:hover,
+#orderPanel #orderBasis:hover {
+  filter: brightness(1.23);
+}
+#orderPanel #orderPlan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px 12px;
+  color: var(--order-muted);
+  font-size: 12px;
+}
+#orderPanel .order-level small {
+  font-size: 11px;
+}
+#orderPanel .order-level .order-field {
+  gap: 4px;
+  padding: 0 8px;
+  height: 36px;
+}
+#orderPanel .order-field button[id$='Pick'] {
+  color: #a5b7cd;
+  padding: 0;
+  width: 28px;
+  height: 28px;
+  margin-right: -5px;
+}
+#orderPanel .order-field button[id$='Pick'][aria-pressed='true'] {
+  background: #2962ff;
+  color: white;
+}
+#orderPanel #orderSL[aria-checked='true'] span {
+  background: #e34454;
+}
+#orderPanel #orderTP[aria-checked='true'] span {
+  background: #089981;
+}

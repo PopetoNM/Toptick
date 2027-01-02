@@ -1,0 +1,455 @@
+.chart {
+  --paper: #ffffff;
+  --readout: #28313d;
+  --muted-axis: #626b78;
+  --study-bg: #ffffffe0;
+  --study-hover: #f7f8fad9;
+  --study-edge: #5361742b;
+  --chart-active: #5a85bb;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  background: var(--paper);
+  color: var(--readout);
+  font-variant-numeric: tabular-nums;
+}
+.chart.dark {
+  --paper: #0f1011;
+  --readout: #dedfe4;
+  --muted-axis: #9da6b6;
+  --study-bg: #0f1011df;
+  --study-hover: #272a2fe6;
+  --study-edge: #9baac237;
+  --chart-active: #476b95;
+}
+.chart.focus::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px var(--chart-active);
+  pointer-events: none;
+  z-index: 5;
+}
+.chart [hidden] {
+  display: none;
+}
+.chart .plot,
+.chart .drawing {
+  position: absolute;
+  inset: 0;
+}
+.chart .drawing {
+  z-index: 2;
+  overflow: hidden;
+  outline: none;
+  pointer-events: none;
+  touch-action: none;
+}
+.chart .drawing .shape {
+  cursor: grab;
+  pointer-events: visiblePainted;
+}
+/* The shaded area and midpoint are chart space. Only the border, caption
+   and resize handles intercept a gesture. */
+.chart:is(:not(.readonly), .editable-drawings) .drawing:not(.using) .gap-box > rect {
+  pointer-events: visibleStroke;
+  cursor: move;
+}
+.chart .drawing .gap-box > line {
+  pointer-events: none;
+}
+.chart .drawing .shape [data-handle] {
+  cursor: crosshair;
+}
+.chart .drawing .shape [data-handle$='x'] {
+  cursor: ew-resize;
+}
+.chart .drawing .shape [data-handle$='y'],
+.chart .drawing .shape [data-handle='horizontal'] {
+  cursor: ns-resize;
+}
+.chart .drawing.using {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+.chart .drawing [data-axis-preview] * {
+  pointer-events: none;
+}
+.chart .drawing.dragging {
+  cursor: grabbing;
+}
+.chart .price-guide {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 8;
+  pointer-events: none;
+  overflow: hidden;
+  font:
+    500 11px/20px Inter,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.price-guide::before,
+.price-guide::after {
+  position: absolute;
+  content: '';
+}
+.price-guide::before {
+  top: var(--guide-y);
+  width: 100%;
+  border-top: 1px dashed var(--guide-color);
+}
+.price-guide::after {
+  left: var(--guide-x);
+  height: 100%;
+  border-left: 1px dashed #9399a8;
+}
+.price-guide i,
+.price-guide b,
+.price-guide time {
+  position: absolute;
+  z-index: 1;
+  left: var(--guide-x);
+  top: var(--guide-y);
+  border-radius: 4px;
+}
+.price-guide i {
+  width: 11px;
+  height: 11px;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--guide-color);
+  background: var(--paper);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--guide-color) 20%, transparent);
+  border-radius: 50%;
+}
+.price-guide b,
+.price-guide time {
+  font-weight: 550;
+  color: white;
+  background: var(--guide-color);
+  padding: 0 6px;
+  white-space: pre;
+}
+.price-guide b {
+  transform: translate(12px, -30px);
+}
+.price-guide.left b {
+  transform: translate(calc(-100% - 12px), -30px);
+}
+.price-guide.below b {
+  margin-top: 40px;
+}
+.price-guide time {
+  top: auto;
+  bottom: 1px;
+  left: clamp(72px, var(--guide-x), 100% - 72px);
+  transform: translateX(-50%);
+  background: #343843;
+}
+.price-guide time:empty {
+  display: none;
+}
+.chart .price-guide.axis-only {
+  overflow: visible;
+  font-size: 12px;
+}
+.price-guide.axis-only::before,
+.price-guide.axis-only::after {
+  border-color: var(--cursor-color);
+  border-style: var(--cursor-style);
+  border-width: 0;
+}
+.price-guide.axis-only::before {
+  border-top-width: 1px;
+}
+.price-guide.axis-only::after {
+  border-left-width: 1px;
+}
+.price-guide.axis-only b,
+.price-guide.axis-only time {
+  font-weight: 500;
+  line-height: 20px;
+  border-radius: 2px;
+  background: #343843;
+  color: #fff;
+}
+.price-guide.axis-only b {
+  left: 100%;
+  top: clamp(10px, var(--guide-y), 100% - 10px);
+  width: var(--axis-width);
+  margin: 0;
+  padding: 0 3px;
+  text-align: center;
+  transform: translateY(-50%);
+}
+.price-guide.axis-only time {
+  left: clamp(min(50%, 90px), var(--guide-x), max(50%, 100% - 90px));
+  bottom: auto;
+  top: calc(100% + var(--axis-bottom) - 27px);
+  max-width: 100%;
+  overflow: hidden;
+}
+.chart .drawing.using .shape,
+.chart .drawing.using ~ .legend .studies button,
+.chart .drawing .research {
+  pointer-events: none;
+}
+.chart .drawing text {
+  font-family:
+    Inter,
+    -apple-system,
+    sans-serif;
+  font-weight: 550;
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
+}
+.chart .legend {
+  position: absolute;
+  top: 9px;
+  left: 12px;
+  right: 80px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  z-index: 4;
+  pointer-events: none;
+  color: var(--readout);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 19px;
+  text-shadow:
+    0 0 3px var(--paper),
+    0 0 4px var(--paper);
+}
+.chart .legend .instrument,
+.chart .legend .quote,
+.chart .legend .chart-trade > span {
+  background: var(--study-bg);
+  border-radius: 3px;
+}
+.chart .legend .instrument {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 5px;
+  white-space: nowrap;
+}
+.chart .instrument svg {
+  color: #1473dc;
+  flex: none;
+  margin-right: 1px;
+}
+.chart[data-symbol='MES'] .instrument svg {
+  color: #df3542;
+}
+.chart[data-symbol='BTCUSDT'] .instrument svg {
+  color: #e27e0e;
+}
+.chart[data-symbol='BTCUSDT'] .legend {
+  right: 90px;
+}
+.chart .instrument span {
+  color: var(--muted-axis);
+}
+.chart .legend .instrument b,
+.chart .legend .instrument strong {
+  color: var(--readout);
+  font-weight: 550;
+}
+.chart .legend .instrument b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chart .legend .quote {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  font-size: 11px;
+  color: var(--muted-axis);
+}
+.chart .legend .quote b {
+  color: var(--quote);
+  font-weight: 500;
+}
+.chart .legend .studies {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-top: 2px;
+}
+.chart .legend .studies[hidden],
+.chart .studies button[hidden] {
+  display: none;
+}
+.chart .studies button {
+  pointer-events: auto;
+  height: 20px;
+  gap: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--study-edge);
+  border-radius: 4px;
+  background: var(--study-bg);
+  color: var(--readout);
+  font-size: 10.5px;
+  font-weight: 500;
+  text-shadow: none;
+  line-height: 1;
+}
+.chart .studies button:hover,
+.chart .studies button:focus-visible {
+  background: var(--study-hover);
+  border-color: var(--muted-axis);
+}
+.chart .study svg {
+  color: var(--muted-axis);
+}
+.chart .study[aria-pressed='true'] .slash {
+  display: none;
+}
+.chart .study[aria-pressed='false'] {
+  color: var(--muted-axis);
+  background: transparent;
+}
+.chart .studies .fold {
+  order: 1;
+  padding: 0 5px;
+  gap: 3px;
+  height: 18px;
+  color: var(--muted-axis);
+}
+.chart .fold[aria-expanded='true'] span {
+  display: none;
+}
+.chart .fold[aria-expanded='false'] svg {
+  transform: rotate(180deg);
+}
+.chart .stamp {
+  position: absolute;
+  left: 12px;
+  bottom: 34px;
+  z-index: 3;
+  pointer-events: none;
+  font-size: 10px;
+  line-height: 14px;
+  color: var(--muted-axis);
+  background: var(--study-bg);
+  border-radius: 3px;
+  padding: 2px 5px;
+}
+.chart .price-badge {
+  position: absolute;
+  right: 0;
+  z-index: 3;
+  transform: translateY(-50%);
+  min-width: 72px;
+  padding: 3px 6px;
+  border-radius: 3px 0 0 3px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 13px;
+  text-align: center;
+  pointer-events: none;
+}
+.chart .price-badge small {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+}
+@container (max-width: 470px) {
+  .chart .legend {
+    top: 7px;
+    left: 8px;
+    font-size: 11px;
+  }
+  .chart .legend .instrument,
+  .chart .legend .quote {
+    gap: 4px;
+  }
+  .chart .legend .quote {
+    font-size: 10px;
+  }
+  .chart .studies button {
+    height: 18px;
+    font-size: 10px;
+  }
+}
+.chart .drawing text[fill='white'] {
+  stroke: none;
+}
+.chart .legend.compact .instrument b,
+.chart .legend.compact .instrument b + span {
+  display: none;
+}
+.chart .legend.compact .quote {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 1px 9px;
+  line-height: 15px;
+}
+@container (max-width: 240px) {
+  .chart .legend .instrument .exchange,
+  .chart .legend.compact .quote,
+  .chart .legend.compact .studies,
+  .chart .stamp {
+    display: none;
+  }
+}
+.chart .drawing .shape [data-handle='entry'] {
+  cursor: move;
+}
+.chart .drawing .shape :is([data-handle='target'], [data-handle='stop'], [data-edge]) {
+  cursor: ns-resize;
+}
+.chart-trade {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-basis: 100%;
+  margin: 3px 0 4px;
+  font-size: 11.5px;
+}
+.chart-trade span {
+  font-weight: 600;
+  color: var(--readout);
+}
+.chart-trade button {
+  pointer-events: auto;
+  font-size: 11px;
+  border-radius: 5px;
+  height: 23px;
+  color: var(--side);
+  border: 1px solid var(--side);
+  background: var(--study-bg);
+  padding: 0 10px;
+  font-weight: 600;
+  --side: #1664cc;
+}
+.chart-trade button:first-child {
+  --side: #bf3347;
+}
+.chart.dark .chart-trade button {
+  --side: #75abff;
+}
+.chart.dark .chart-trade button:first-child {
+  --side: #ff8493;
+}
+.chart-trade button:hover {
+  background: var(--side);
+  color: var(--paper);
+}
+.chart .drawing.using ~ .legend .chart-trade button {
+  pointer-events: none;
+}
+@container (max-width:245px) {
+  .chart-trade span {
+    display: none;
+  }
+}

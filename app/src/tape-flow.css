@@ -1,0 +1,435 @@
+.tape-flow {
+  --tf-buy: #5cd6d0;
+  --tf-sell: #ff84a9;
+  --tf-rule: #2c3037;
+  --tf-muted: #a7afbe;
+  --tf-cols: 27% 18% 18% 18% 19%;
+  container-type: inline-size;
+  font-size: 11px;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+  color: var(--tf-muted);
+  padding-block: 10px 14px;
+}
+.tape-flow [hidden] {
+  display: none !important;
+}
+.tape-flow :is(.tf-line, label, .tf-ratio) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tape-flow label {
+  margin: 0;
+  justify-content: space-between;
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  font-size: 11px;
+  font-weight: 500;
+  color: #b6becb;
+}
+.tape-flow :is(select, input[type='number']) {
+  appearance: auto;
+  color: var(--ink);
+  height: 28px;
+  text-align: left;
+  border: 1px solid #363a42;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  min-width: 0;
+  max-width: 68%;
+  width: auto;
+  margin: 0;
+  padding: 0 4px;
+  background: #1d2025;
+}
+.tape-flow input[type='number'] {
+  width: 82px;
+}
+.tape-flow button {
+  color: #c4cbd7;
+  height: 28px;
+  padding: 0 8px;
+  background: #23262d;
+  border-radius: 5px;
+  font-weight: 550;
+  font-size: 11px;
+}
+.tape-flow button:hover {
+  color: white;
+  background: #303642;
+}
+.tf-source,
+.tf-ladder,
+.tf-coverage,
+.tf-guide,
+.tf-empty,
+.tf-row-note,
+.tf-origin,
+.tf-balance,
+.tf-controls,
+.tf-settings,
+.tf-status,
+.tf-stats,
+.tape-flow .tf-study,
+.tf-tabs {
+  padding-inline: 12px;
+}
+.tape-flow .tf-source select {
+  max-width: 82%;
+  flex: 1;
+}
+.tape-flow .tf-source button,
+.tape-flow [data-tf='choose'] {
+  background: #203457;
+  color: #bad6ff;
+}
+.tape-flow .tf-source button:hover,
+.tape-flow [data-tf='choose']:hover {
+  background: #2c4574;
+}
+.tf-origin,
+.tf-row-note,
+.tf-balance,
+.tf-coverage,
+.tf-empty,
+.tf-guide,
+.tf-status,
+.tape-flow p {
+  margin: 0;
+  line-height: 1.5;
+  font-size: 10.5px;
+}
+.tf-origin {
+  padding-block: 6px;
+  color: #b8c2d0;
+}
+.tf-status,
+.tf-report {
+  color: #ffcb82;
+}
+.tf-status {
+  padding-block: 5px;
+}
+.tf-import {
+  margin-top: 8px;
+  padding: 12px;
+  background: #1c1e23;
+}
+.tf-import fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.tf-import fieldset,
+.tape-flow .tf-settings {
+  display: grid;
+  gap: 9px;
+}
+.tf-import .tf-line {
+  justify-content: space-between;
+}
+.tf-filename,
+.tf-report {
+  overflow-wrap: anywhere;
+}
+.tf-filename:empty,
+.tf-report:empty {
+  display: none;
+}
+.tf-report:not(:empty) {
+  margin-top: 8px;
+}
+.tape-flow .tf-controls {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 6px;
+}
+.tape-flow .tf-controls label {
+  display: grid;
+  grid-template-columns: 100%;
+  gap: 2px;
+}
+.tape-flow .tf-controls select {
+  max-width: 100%;
+  width: 100%;
+}
+.tf-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-block: 12px 8px;
+  font-size: 10.5px;
+}
+.tf-stats div:not(:first-child) {
+  text-align: right;
+}
+.tape-flow .tf-stats strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  letter-spacing: -0.3px;
+  color: var(--ink);
+  font-weight: 550;
+}
+.tape-flow .tf-stats strong.tf-up,
+.tape-flow .tf-up {
+  color: var(--tf-buy);
+}
+.tape-flow .tf-stats strong.tf-down,
+.tape-flow .tf-down {
+  color: var(--tf-sell);
+}
+.tf-ratio {
+  height: 3px;
+  border-radius: 2px;
+  margin-inline: 12px;
+  background: #424650;
+  justify-content: space-between;
+  overflow: hidden;
+}
+.tape-flow .tf-ratio {
+  gap: 0;
+}
+.tf-ratio i {
+  height: 100%;
+  background: var(--tf-sell);
+}
+.tf-ratio i + i {
+  background: var(--tf-buy);
+}
+.tf-balance {
+  padding-block: 5px;
+}
+.tf-tabs {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--tf-rule);
+}
+.tape-flow .tf-tabs button {
+  background: transparent;
+  color: var(--tf-muted);
+  border-radius: 0;
+  padding: 0 3px;
+  height: 33px;
+}
+.tape-flow .tf-tabs [aria-pressed='true'] {
+  box-shadow: inset 0 -2px #78a7ff;
+  color: white;
+}
+.tf-settings {
+  padding-block: 12px;
+}
+.tf-ladder {
+  padding-top: 8px;
+}
+.tape-flow .tf-ladder select {
+  flex: 1;
+  max-width: 74%;
+}
+.tf-row-note {
+  padding: 6px 0;
+  color: #c7cdd5;
+}
+.tf-grid.tf-prints {
+  --tf-cols: 36% 28% 17% 19%;
+}
+.tape-flow :is(.tf-columns, .tf-row) {
+  display: grid;
+  grid-template-columns: var(--tf-cols);
+  width: 100%;
+  align-items: stretch;
+  gap: 0;
+  padding: 0 5px;
+  height: 23px;
+  line-height: 23px;
+  font-weight: 500;
+  font-size: 10.5px;
+  letter-spacing: -0.1px;
+  text-align: right;
+  border-radius: 0;
+}
+.tf-columns {
+  background: #21242a;
+}
+.tape-flow .tf-row {
+  color: #d3dae4;
+  background: transparent;
+}
+.tape-flow .tf-row.tf-up {
+  color: var(--tf-buy);
+}
+.tape-flow .tf-row.tf-down {
+  color: var(--tf-sell);
+}
+.tape-flow .tf-row:nth-child(even) {
+  background: #ffffff04;
+}
+.tape-flow .tf-row:hover,
+.tape-flow .tf-selected {
+  background: #29364b;
+}
+.tf-scroll {
+  overflow: auto;
+  max-height: clamp(184px, calc(100vh - 574px), 650px);
+  scrollbar-width: thin;
+  overflow-anchor: none;
+}
+.tf-scroll > div {
+  position: relative;
+  overflow: clip;
+}
+.tf-scroll > div > div {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.tape-flow :is(.tf-row, .tf-columns) span {
+  padding: 0 3px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.tf-grid .tf-gap {
+  border-top: 1px dotted #687282;
+}
+.tf-grid .tf-gap span {
+  line-height: 22px;
+}
+.tf-sell {
+  color: #ffb2c9;
+  background: linear-gradient(to left, #ae436a52 var(--v), transparent var(--v));
+}
+.tf-buy {
+  color: #91e2e0;
+  background: linear-gradient(to right, #239e995c var(--v), transparent var(--v));
+}
+.tf-sell.tf-hit {
+  background: #8d365b;
+}
+.tf-buy.tf-hit {
+  background: #136c69;
+}
+.tf-hit {
+  font-weight: 700;
+  color: #fff;
+}
+.tf-sell.tf-stack {
+  box-shadow: inset 3px 0 var(--tf-sell);
+}
+.tf-buy.tf-stack {
+  box-shadow: inset -3px 0 var(--tf-buy);
+}
+.tf-volume {
+  background: linear-gradient(to left, #5484e849 var(--v), transparent var(--v));
+}
+.tf-poc .tf-volume {
+  box-shadow: inset 0 0 0 1px #7facff;
+}
+.tf-last span:first-child {
+  color: #111317;
+  background: #e3e7ed;
+  font-weight: 650;
+}
+.tf-empty {
+  text-align: center;
+  padding-block: 16px;
+}
+.tf-guide,
+.tf-coverage {
+  padding-block: 8px;
+  color: #99a2b1;
+}
+.flow-desk .tf-study {
+  margin-bottom: 9px;
+}
+.flow-desk .tf-study label {
+  font-weight: 550;
+  margin: 0;
+  color: var(--ink);
+}
+.flow-desk .tf-study select {
+  appearance: auto;
+  flex: 1;
+  min-width: 0;
+  max-width: 68%;
+  background: #19273e;
+  border-color: #375789;
+  color: #bad6ff;
+}
+.flow-desk .tf-study select:focus-visible {
+  outline: 2px solid #82b0ff;
+  outline-offset: 1px;
+}
+@container (max-width: 295px) {
+  .tape-flow :is(.tf-columns, .tf-row) {
+    font-size: 10px;
+    padding-inline: 3px;
+  }
+  .tape-flow :is(.tf-columns, .tf-row) span {
+    padding-inline: 2px;
+  }
+  .tape-flow .tf-stats strong {
+    font-size: 12px;
+  }
+  .tape-flow .tf-tabs {
+    gap: 2px;
+  }
+  .tape-flow .tf-tabs button {
+    font-size: 10.5px;
+  }
+  .tape-flow .tf-origin,
+  .tape-flow .tf-balance {
+    font-size: 10px;
+  }
+}
+
+.tf-grid.tf-clusters {
+  --tf-cols: 25% repeat(3, minmax(0, 1fr));
+}
+.tape-flow .tf-clusters .tf-columns span:not(:first-child) {
+  text-align: center;
+}
+.tape-flow .tf-clusters .cluster-cell {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  height: 22px;
+  gap: 1px;
+  background: #16181d;
+  color: #edf0f7;
+  margin: 0 1px;
+  padding: 0;
+  border-radius: 1px;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.cluster-cell b {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-weight: 510;
+}
+.cluster-cell .tf-sell {
+  background: rgb(201 71 103 / var(--heat));
+}
+.cluster-cell .tf-buy {
+  background: rgb(17 155 139 / var(--heat));
+}
+.cluster-cell.peak {
+  outline: 1px solid #e6b95d;
+  outline-offset: -1px;
+}
+.cluster-cell .imbalance {
+  background: #ae395c;
+  color: #fff;
+  font-weight: 760;
+}
+.cluster-cell .tf-buy.imbalance {
+  background: #007962;
+}
+.cluster-cell .stack {
+  box-shadow: inset 2px 0 #ffe399;
+}
+.cluster-cell:hover {
+  outline: 1px solid #c1d9ff;
+  outline-offset: -1px;
+}

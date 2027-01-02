@@ -1,0 +1,356 @@
+/* Keep the 52px chart header and its flexible docking slot at every width. */
+#top,
+#tools,
+#dock {
+  background: #070708;
+  border-color: #222224;
+}
+#top {
+  --key: 34px;
+  gap: 2px;
+  padding: 0 10px;
+  color: #c5c5c8;
+}
+#top button,
+#top select {
+  height: 34px;
+  font-size: 13.5px;
+  font-weight: 425;
+  border-radius: 6px;
+}
+#top .market {
+  gap: 3px;
+  flex: none;
+}
+#top #symbol {
+  width: 48px;
+  color: #ededf0;
+  font-weight: 580;
+}
+#top .period {
+  min-width: 28px;
+  padding: 0 5px;
+}
+#top #frames {
+  min-width: 24px;
+  width: 24px;
+  padding-bottom: 5px;
+}
+#top .sep {
+  height: 21px;
+  margin: 0 6px;
+  background: #303033;
+}
+#top .utilities {
+  gap: 2px;
+}
+#top .icon,
+#top .utilities button,
+#top :is(#indicators, #flowButton) {
+  min-width: var(--key);
+  width: var(--key);
+  padding: 0;
+  background: transparent;
+}
+#top :is(#indicators, #flowButton) {
+  width: auto;
+  gap: 7px;
+  padding: 0 4px;
+}
+#top :is(#indicators, #flowButton) span {
+  display: inline;
+  padding-right: 4px;
+}
+#top button svg,
+#top .utilities svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.4;
+  color: inherit;
+}
+#top :is(#indicators, #flowButton, [data-do='style']) svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.2;
+  color: inherit;
+}
+#top .period.active,
+#tools button[data-do^='draw-'].active {
+  color: #f0f0f2;
+  background: #303032;
+}
+#top button:hover,
+#top :is(#indicators, #flowButton):hover,
+#top select:hover,
+#top .utilities button:hover,
+#tools button:hover,
+#dock button:hover {
+  background: #242426;
+  color: #f6f6f8;
+}
+#top #flowButton:is(.active, [aria-pressed='true']),
+#top .utilities button.active,
+#tools button.active:not([data-do^='draw-']),
+#dock [data-do='flow'].active {
+  color: #8ebcff;
+  background: #20304a;
+}
+
+/* The disclosure and the drawing button have disjoint hit areas. */
+#tools {
+  --inset: 4px;
+  --disclosure: 12px;
+  --row: 34px;
+  gap: 4px;
+}
+#tools button,
+#dock button {
+  color: #cbcbce;
+}
+#tools > button,
+#tools .rail-group button:first-child {
+  align-self: flex-start;
+  margin-left: var(--inset);
+  width: calc(100% - var(--inset) - var(--disclosure));
+  height: var(--row);
+}
+#tools button svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.12;
+}
+#dock button svg {
+  stroke-width: 1.35;
+}
+#tools .sep {
+  background: #303033;
+  flex: none;
+}
+#tools .rail-group .more {
+  position: static;
+  width: var(--disclosure);
+  height: var(--row);
+  border-radius: 4px;
+  color: #73737b;
+}
+#tools .rail-group .more svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 1.8;
+}
+#tools .rail-group:hover .more,
+#tools .rail-group:focus-within .more {
+  color: #dddde0;
+  background: #242426;
+}
+#tools .rail-group .more:hover {
+  background: #414145;
+  color: white;
+}
+#toolMenu {
+  width: 284px;
+  background: #19191b;
+  border-color: #343437;
+  border-radius: 9px;
+}
+#toolMenu .tool-choice {
+  height: 36px;
+  font-size: 13px;
+  font-weight: 425;
+}
+#toolMenu .tool-choice > svg:first-child {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  stroke-width: 1.25;
+}
+#toolMenu .pin {
+  width: 34px;
+  height: 34px;
+  color: #94949d;
+}
+
+/* Match the slot's 42px height while floating, pinned or being dragged. */
+#favorites:not(.moved):not(.in-header) {
+  left: var(--float-center, 50%);
+  top: 58px;
+}
+#favorites,
+#drawingBar {
+  --cell: 34px;
+  height: 42px;
+  padding: 3px 4px;
+  gap: 1px;
+  color: #d3d3d6;
+  background: #161618;
+  border: 1px solid #2b2b2e;
+  border-radius: 8px;
+  box-shadow:
+    0 3px 9px #0003,
+    0 1px 2px #0002;
+}
+#favorites button,
+#drawingBar button {
+  width: auto;
+  min-width: var(--cell);
+  height: 34px;
+  padding: 0 5px;
+  font-weight: 425;
+  border-radius: 5px;
+}
+#favorites button svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.12;
+}
+#drawingBar button svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.4;
+}
+#favorites .sep {
+  margin: 0 3px;
+  background: #363639;
+}
+#favorites .grip,
+#drawingBar .grip {
+  color: #74747d;
+}
+#favorites .grip:hover,
+#drawingBar .grip:hover {
+  color: #ececf0;
+}
+#favorites button:hover,
+#drawingBar button:hover {
+  color: white;
+  background: #313134;
+}
+#favorites button.active,
+#drawingBar button.active {
+  background: #f1f1f2;
+  color: #101012;
+}
+
+@media (max-width: 1260px) {
+  #tools {
+    --inset: 1px;
+    --disclosure: 11px;
+  }
+}
+/* A width saved on a larger display can exceed the drag limit after resizing.
+   Keep the inspector in the row so the chart queries see the usable width. */
+#workspace ~ #panel {
+  max-width: 36vw;
+}
+@media (max-width: 980px) {
+  #workspace ~ #panel {
+    position: static;
+    box-shadow: none;
+  }
+}
+@media (max-height: 650px) {
+  #tools {
+    --row: 30px;
+    gap: 2px;
+    padding-block: 4px;
+  }
+}
+
+/* Respond to the chart width after side panels take their space. */
+@container (max-width: 1680px) {
+  #top {
+    --key: 30px;
+    gap: 1px;
+    padding: 0 6px;
+  }
+  #top .period {
+    padding: 0 3px;
+    font-size: 13px;
+  }
+  #top .utilities {
+    gap: 1px;
+  }
+  #top .sep {
+    margin: 0 2px;
+  }
+  #favorites,
+  #drawingBar {
+    --cell: 32px;
+  }
+  #favorites button {
+    padding: 0 4px;
+  }
+}
+/* Leave a continuous gap for the default favorites before floating it. */
+@container (min-width: 1220px) and (max-width: 1520px) {
+  #top:has(~ #favorites:not([hidden])) #indicators span {
+    display: none;
+  }
+}
+@container (min-width: 1220px) and (max-width: 1360px) {
+  #top:has(~ #favorites:not([hidden])) #flowButton span {
+    display: none;
+  }
+}
+@container (max-width: 990px) {
+  #top #indicators span {
+    display: none;
+  }
+}
+@container (max-width: 885px) {
+  #top #flowButton span {
+    display: none;
+  }
+}
+@container (max-width: 860px) {
+  #top .utilities button:not(:last-child):not(:first-child) {
+    display: inline-flex;
+  }
+  #top .sep {
+    margin: 0;
+  }
+}
+@container (max-width: 635px) {
+  #top {
+    --key: 28px;
+    gap: 0;
+    padding: 0 3px;
+  }
+  #top .utilities {
+    gap: 0;
+  }
+  #top :is(#indicators, #flowButton) {
+    padding: 0;
+  }
+  #favorites,
+  #drawingBar {
+    --cell: 28px;
+    gap: 0;
+    padding-inline: 3px;
+  }
+  #favorites button,
+  #drawingBar button {
+    padding: 0 3px;
+  }
+  #favorites button svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 1.25;
+  }
+}
+
+#top #symbol.wide-market {
+  max-width: none;
+  width: 84px;
+}
+#marketInfo {
+  line-height: 1.5;
+}
+#create #prop:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+#create #source {
+  min-width: 0;
+  width: 100%;
+}

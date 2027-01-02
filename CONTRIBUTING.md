@@ -1,6 +1,6 @@
 # Contributing to Toptick
 
-This repository hosts official downloads, update feeds and user guides. Plamen ([@PopetoNM](https://github.com/PopetoNM)) maintains it. Pull requests are closed. Only the owner can change branches or tags.
+This repository hosts the application source, official downloads, update feeds and user guides. Plamen ([@PopetoNM](https://github.com/PopetoNM)) maintains it. Only the owner can open pull requests here or change branches and tags. Anyone may fork and modify the code under the [license](LICENSE).
 
 ## Report a problem
 
@@ -12,4 +12,4 @@ Everything in an issue is public. Crop personal information from screenshots. Ke
 
 [Share a suggestion](https://github.com/PopetoNM/Toptick/issues/new?template=idea.yml) describing what you want to do, what happens today and how you would like it to work. A short example helps.
 
-If you want to contribute a change yourself, describe it in an issue and wait for Plamen’s explicit approval before starting work. Discussing an idea does not grant write access. Plamen reviews and publishes accepted changes.
+Use issues to propose changes to the official version. Do not attach private trading records or market archives.
