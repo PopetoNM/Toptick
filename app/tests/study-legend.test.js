@@ -199,3 +199,27 @@ test('profile and Pine visibility follow the bar interval without mutating saved
   assert.equal(pineCount(s, 'MNQ'), 0)
   assert.deepEqual(profile, { vp: true, tpo: true, width: 23 })
 })
+
+test('removing a Data Wick disables automatic fallback and keeps calendar pins and peer studies', () => {
+  const s = {
+    ...state(),
+    dataWicks: true,
+    newsMarkers: true,
+    indicators: { MNQ: [{ type: 'newsWick' }, { type: 'volume' }], MES: [{ type: 'newsWick' }] },
+  }
+  find(s, 'indicator-0').toggle()
+  assert.equal(s.indicators.MNQ[0].hidden, true)
+  find(s, 'indicator-0').remove()
+  const restored = JSON.parse(JSON.stringify(s))
+  assert.equal(restored.dataWicks, false)
+  assert.equal(restored.newsMarkers, true)
+  assert.deepEqual(restored.indicators, { MNQ: [{ type: 'volume' }], MES: [{ type: 'newsWick' }] })
+})
+
+test('automatic Data Wick can be removed directly in the legend without disabling pins', () => {
+  const s = { ...state(), dataWicks: true, newsMarkers: true }
+  find(s, 'automatic-wick').remove()
+  assert.equal(s.dataWicks, false)
+  assert.equal(s.newsMarkers, true)
+  assert.equal(find(s, 'automatic-wick'), undefined)
+})

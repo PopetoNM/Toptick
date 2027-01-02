@@ -13,7 +13,7 @@ export const accents = {
 const themes = { graphite: 'Graphite', midnight: 'Midnight', plum: 'Aubergine' }
 const sizes = { small: 'Small', regular: 'Default', large: 'Large' }
 const layouts = { row: 'Rows', gallery: 'Gallery', list: 'List' }
-const previews = { dark: 'Dark', light: 'Light', chart: 'Follow chart' }
+const previews = { chart: 'Follow chart', dark: 'Dark', light: 'Light' }
 const allowed = (options, value, defaultValue = Object.keys(options)[0]) =>
   typeof value === 'string' && Object.hasOwn(options, value) ? value : defaultValue
 export function appearance(p = {}) {

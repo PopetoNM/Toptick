@@ -1,3 +1,5 @@
+import { readableColor } from './contrast.js'
+
 // Templates are transferable appearance only. Never copy a drawing's caption,
 // price, time, order levels, lock or visibility into another session.
 export const styleKeys = [
@@ -127,6 +129,35 @@ export function appearance(d, p) {
     profitColor: d.profitColor || (position ? '#089981' : p.gain),
     riskColor: d.riskColor || (position ? '#f23645' : p.loss),
   }
+}
+
+// The toolbar and template editor use appearance() directly. Keep contrast
+// corrections on this fresh render style so switching back restores the swatches.
+export function drawingPaint(d, palette) {
+  const paint = appearance(d, palette)
+  const { bg } = palette
+  paint.color = readableColor(paint.color, bg, 3)
+  if (typeof paint.fill !== 'string') paint.fill = paint.color
+  if (d.type === 'long' || d.type === 'short') {
+    // Each price badge checks its text against its own solid background.
+    paint.profitColor = readableColor(paint.profitColor, bg, 3)
+    paint.riskColor = readableColor(paint.riskColor, bg, 3)
+    return paint
+  }
+  let behindText = bg
+  if (filledShape(d.type)) {
+    // Keep shading subtle. Match the SVG's actual eight-bit fill opacity
+    // before checking labels and the dashed midpoint inside a gap.
+    paint.fill = readableColor(paint.fill, bg, 1.3)
+    const alpha = Math.round((paint.opacity * 255) / 100)
+      .toString(16)
+      .padStart(2, '0')
+    const inside = readableColor(paint.fill + alpha, bg, 1)
+    if (paint.valign === 'inside') behindText = inside
+    if (d.type === 'rect') paint.midColor = readableColor(paint.midColor, inside, 3)
+  }
+  paint.textColor = readableColor(paint.textColor, behindText)
+  return paint
 }
 
 // Both the canvas label and inline editor share a screen-space anchor.

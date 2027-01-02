@@ -1,0 +1,291 @@
+/* Each quote has its own entry selector and risk distribution. */
+#dashboard .an-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--gap);
+  margin-top: var(--gap);
+  font-size: calc(12px + var(--tt-step, 0px));
+}
+#dashboard .an-cards .ses-box {
+  container-type: inline-size;
+}
+#dashboard .an-head {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+#dashboard .an-head strong {
+  font-size: 23px;
+  font-weight: 610;
+  letter-spacing: -0.035em;
+}
+#dashboard .an-switch {
+  display: flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 8px;
+  background: var(--base);
+}
+#dashboard .an-switch label {
+  position: relative;
+  margin: 0;
+  color: var(--quiet);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+#dashboard .an-switch span {
+  display: block;
+  padding: 4px 10px;
+  border-radius: 5px;
+}
+#dashboard .an-switch input {
+  position: absolute;
+  margin: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  clip-path: inset(50%);
+}
+#dashboard .an-switch label:hover span {
+  color: var(--fg);
+}
+#dashboard .an-switch input:checked + span {
+  background: var(--tint);
+  color: var(--accent);
+}
+#dashboard .an-switch input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+#dashboard .an-panel {
+  display: none;
+  overflow: auto;
+  margin-top: 10px;
+  scrollbar-width: thin;
+}
+#dashboard .an-panel[tabindex] {
+  max-height: 27em;
+}
+#dashboard .an-breakdown:has([value='Session']:checked) [data-by='Session'],
+#dashboard .an-breakdown:has([value='Weekday']:checked) [data-by='Weekday'],
+#dashboard .an-breakdown:has([value='Hour']:checked) [data-by='Hour'] {
+  display: block;
+}
+#dashboard .an-panel table {
+  font-size: inherit;
+  border-collapse: separate;
+}
+#dashboard .an-panel:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+#dashboard .an-panel :is(th, td) {
+  padding: 0 7px;
+  height: 2.65em;
+  max-width: none;
+  background: transparent;
+  text-align: right;
+  font-weight: 510;
+}
+#dashboard .an-panel th {
+  color: inherit;
+}
+#dashboard .an-key {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+#dashboard .an-key small {
+  color: var(--quiet);
+  font-size: 0.9em;
+}
+#dashboard .an-panel th:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+#dashboard .an-panel tr > :last-child {
+  padding-right: 0;
+  font-weight: 600;
+}
+#dashboard .an-panel tr > :nth-child(4) {
+  width: 100%;
+}
+#dashboard .an-panel thead,
+#dashboard .an-panel tfoot {
+  position: sticky;
+  z-index: 1;
+  background: var(--surface);
+}
+#dashboard .an-panel thead {
+  top: 0;
+  color: var(--quiet);
+}
+#dashboard .an-panel thead span {
+  color: var(--accent);
+}
+#dashboard .an-panel tfoot {
+  bottom: 0;
+}
+#dashboard .an-panel tbody tr:last-child th,
+#dashboard .an-panel tfoot tr:last-child > * {
+  border: 0;
+}
+#dashboard .an-panel tfoot tr:first-child > * {
+  border-top: 2px solid var(--edge);
+}
+#dashboard .an-unused {
+  color: var(--quiet);
+}
+#dashboard .an-track {
+  position: relative;
+  height: 7px;
+  border-radius: 3px;
+  background: var(--field);
+}
+#dashboard .an-track::after {
+  content: '';
+  position: absolute;
+  inset: -3px auto -3px 50%;
+  border-left: 1px solid var(--quiet);
+}
+#dashboard .an-track i {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  background: currentColor;
+  border-radius: 2px;
+}
+#dashboard .an-track .is-loss {
+  transform: translateX(-100%);
+}
+
+#dashboard .an-risk {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+#dashboard .an-risk .an-empty {
+  margin: auto 0;
+  padding: 18px;
+  background: var(--field);
+  border-radius: 8px;
+  color: var(--quiet);
+  text-align: center;
+  text-wrap: balance;
+}
+#dashboard .an-risk:has(.an-empty) .ses-caption {
+  padding-bottom: 16px;
+}
+#dashboard .an-risk .an-empty + .an-records {
+  margin-top: 16px;
+}
+#dashboard .an-risk .an-bins {
+  display: flex;
+  margin: auto 0;
+  padding-block: 14px;
+  background: linear-gradient(var(--edge), var(--edge)) center / 100% 1px no-repeat;
+}
+#dashboard .an-bins > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  text-align: center;
+}
+#dashboard .an-bins dt {
+  padding-top: 7px;
+  border-top: 1px solid var(--edge);
+  color: var(--quiet);
+}
+#dashboard .an-bins dd {
+  height: 102px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  gap: 4px;
+  font-weight: 620;
+}
+#dashboard .an-bins dd::after {
+  content: '';
+  height: calc(var(--height) * 0.72);
+  width: min(65%, 68px);
+  background: currentColor;
+  border-radius: 4px 4px 0 0;
+}
+#dashboard .an-bins :nth-child(3) dd::after {
+  background: var(--quiet);
+}
+#dashboard .an-records {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  border-top: 1px solid var(--edge);
+  padding-top: 13px;
+}
+#dashboard .an-records > :first-child:nth-last-child(3) {
+  grid-column: 1 / -1;
+}
+#dashboard .an-records dt {
+  color: var(--quiet);
+}
+#dashboard .an-records dd {
+  font-size: 1.2em;
+  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+#dashboard .an-records b {
+  font-weight: inherit;
+}
+#dashboard .an-records button {
+  padding: 0;
+  height: auto;
+  font-size: 11.5px;
+  color: var(--accent);
+}
+#dashboard .an-records button:hover {
+  text-decoration: underline;
+}
+
+@container (max-width: 860px) {
+  #dashboard .an-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* The old two-column equity row otherwise leaves a zero-width plot on phones. */
+@container (max-width: 795px) {
+  #dashboard .ses-performance:has(+ .an-cards) {
+    padding: 0;
+  }
+}
+@container (max-width: 660px) {
+  #dashboard .ses-performance:has(+ .an-cards) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 470px) {
+  #dashboard .an-panel th small {
+    display: none;
+  }
+}
+@container (max-width: 395px) {
+  #dashboard .an-panel :is(th, td) {
+    padding-inline: 4px;
+    white-space: normal;
+  }
+  #dashboard .an-panel tr > :last-child {
+    overflow-wrap: anywhere;
+  }
+  #dashboard .an-panel tr > :nth-child(4) {
+    display: none;
+  }
+  #dashboard .an-bins dt {
+    font-size: 11px;
+  }
+}

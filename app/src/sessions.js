@@ -52,6 +52,7 @@ import { planLabels, syncPlans } from './journal-position.js'
 import { setupRows } from './journal-setup.js'
 import { tradeSession } from './journal-context.js'
 import { setupThumbnail, watchPreviews } from './journal-charts.js'
+import { analyticsCards, completeExit } from './analytics.js'
 import {
   byQuote,
   duration,
@@ -532,6 +533,13 @@ function analytics(trades) {
       'No closed trades yet',
       'Your results will appear here after you close a position.',
     )
+  if (!trades.every(completeExit)) {
+    const exits = trades.filter(completeExit)
+    const excluded = count(trades.length - exits.length, 'incomplete trade')
+    const message = `Excluded ${excluded} without a valid instrument, exit time or net result.`
+    if (!exits.length) return empty(pages.Analytics, 'No complete trades', message)
+    return `<p class="ses-caption">${message}</p>${analytics(exits)}`
+  }
   // Adding raw JPY, GBP, USD and USDT would manufacture portfolio returns.
   const groupsByQuote = byQuote(trades)
   if (groupsByQuote.size > 1)
@@ -541,9 +549,14 @@ function analytics(trades) {
   const stats = performanceStats(trades)
   const { symbol, net, days, paid, wins, losses, flat, factor, drawdown, averageWin, averageLoss } =
     stats
-  const money = (value) => (value == null ? '—' : cashLabel(symbol, value))
+  const money = (value) => (Number.isFinite(value) ? cashLabel(symbol, value) : '—')
+  const hasFees = (rows) => rows.every((t) => Number.isFinite(t.gross))
   const cards = [
-    ['Net P&L', netLabel(net, symbol), money(paid) + ' in fees'],
+    [
+      'Net P&L',
+      netLabel(net, symbol),
+      hasFees(trades) ? money(paid) + ' in fees' : 'Fees unavailable',
+    ],
     ['Closed trades', trades.length, count(days, 'trading day')],
     ['Win rate', rate(trades), `${wins} won · ${losses} lost · ${flat} flat`],
     ['Profit factor', factor, 'Net wins ÷ net losses'],
@@ -566,7 +579,7 @@ function analytics(trades) {
       rows.length,
       rate(rows),
       money(net / rows.length),
-      money(paid),
+      hasFees(rows) ? money(paid) : '—',
       netLabel(net, symbol),
     ]
     return `<tr>${cells.map((v, i) => `<td data-label="${esc(columns[i])}">${v}</td>`).join('')}</tr>`
@@ -587,6 +600,7 @@ function analytics(trades) {
         <dl>${metrics.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
       </div>
     </div>
+    ${analyticsCards(trades, stamp)}
     <div class="ses-table ses-instruments"><table>
       <thead><tr>${columns.map((name) => `<th>${esc(name)}</th>`).join('')}</tr></thead>
       <tbody>${instruments.join('')}</tbody>
@@ -801,7 +815,9 @@ export function showSessions({
         button('new', icon(Plus) + 'New session', 'ses-primary'),
       )
     const item = items[selected]
-    const trades = orderedTrades(items, selected)
+    const incomplete = []
+    const trades = orderedTrades(items, selected, incomplete)
+    if (page === 'Analytics') trades.push(...incomplete)
     if (page === 'Journal') {
       syncPlans(item)
       return journal(item, trades, db.dashboard?.autoJournal === true, journalMode, look, query)

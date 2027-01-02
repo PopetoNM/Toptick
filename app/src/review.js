@@ -25,7 +25,13 @@ import { mountReviewForm } from './journal-form.js'
 import { fadedReader, showFadedOutcome } from './faded-outcome.js'
 import { savedPlan, recordPlan, classifyPlan, planLabels } from './journal-position.js'
 import { setupView, setupChart, setupDrawing } from './journal-setup.js'
-import { previewReader, setupSvg, reviewFrame, reviewBounds } from './journal-charts.js'
+import {
+  journalChart,
+  previewReader,
+  setupSvg,
+  reviewFrame,
+  reviewBounds,
+} from './journal-charts.js'
 import { quantity, fees } from './session-insights.js'
 import { journalFeed, windowAt } from './history.js'
 import { escapeHtml as esc } from './markup.js'
@@ -196,6 +202,7 @@ export function reflectPosition(
           }
         },
         !done || !!returnToReplay,
+        look,
       )
     }
     dialog.querySelector('[data-jump]').onclick = jump
@@ -470,6 +477,7 @@ export async function jumpToEntry(
   editing,
   onBack,
   canReturn = true,
+  look,
 ) {
   if (document.querySelector('#entryChart')) return
   const { symbol, journal, entryView } = t
@@ -527,7 +535,7 @@ export async function jumpToEntry(
       source,
     )
     if (!bounds) throw Error('Entry candles are unavailable in local history.')
-    const state = reviewState(item, symbol, source, base, tf, journal?.chart ?? entryView?.chart, {
+    const state = reviewState(item, symbol, source, base, tf, look, {
       ...t,
       symbol,
       start: bounds.entryBar,
@@ -550,17 +558,17 @@ export async function jumpToEntry(
     if (t.setupOnly && t.candles?.length) {
       // Weekly downloads can be removed or replaced. Keep the saved snapshot
       // accessible without inventing sub-bars or a later replay.
-      root.innerHTML = `<div class="jr-saved-view">${setupSvg(t, item)}<p>Saved setup · Local replay history unavailable</p></div>`
+      root.innerHTML = `<div class="jr-saved-view">${setupSvg(t, item, look)}<p>Saved setup · Local replay history unavailable</p></div>`
       dialog.querySelector('.review-head select').hidden = true
       dialog.querySelector('[data-fit]').hidden = true
     } else root.textContent = error.message
   }
 }
 
-function reviewState(item, symbol, source, base, tf, chart, trade) {
+export function reviewState(item, symbol, source, base, tf, look, trade) {
   return {
     ...item,
-    ...chart,
+    ...journalChart(item, look?.previewTheme),
     base,
     source,
     active: symbol,
@@ -586,7 +594,7 @@ export async function reflectTrade(
   item,
   index,
   catalog,
-  { save, gallery, done, returnToReplay, editing },
+  { save, gallery, done, returnToReplay, editing, look },
 ) {
   if (document.querySelector('#reflection')) return
   const t = item.account.trades[index]
@@ -699,6 +707,8 @@ export async function reflectTrade(
       () => dialog.close('replay'),
       editing,
       () => chart?.refresh(),
+      true,
+      look,
     )
   }
   if (hasVideo)
@@ -716,7 +726,7 @@ export async function reflectTrade(
     chart?.destroy()
     dialog.remove()
     if (next != null)
-      reflectTrade(item, next, catalog, { save, gallery, done, returnToReplay, editing })
+      reflectTrade(item, next, catalog, { save, gallery, done, returnToReplay, editing, look })
     else if (dialog.returnValue === 'gallery') gallery()
     else if (dialog.returnValue === 'replay' && returnToReplay) returnToReplay()
     else done?.(index)
@@ -745,7 +755,7 @@ export async function reflectTrade(
         'This trade is outside local candle coverage. Its prices and notes are still saved.',
       )
     const { entryBar, exitBar } = bounds
-    const state = reviewState(item, symbol, source, base, start, journal?.chart, {
+    const state = reviewState(item, symbol, source, base, start, look, {
       ...t,
       start: entryBar,
       end: exitBar,

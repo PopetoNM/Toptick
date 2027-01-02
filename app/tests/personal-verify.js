@@ -107,6 +107,79 @@
     )
     await wait(() => $('#saved')?.innerText === 'Saved')
     check($('#saved').innerText === 'Saved', 'native save accepted')
+    if (demo && !window.localSessions) {
+      $('#top [data-do="settings"]').click()
+      await wait(() => $('#chartSettings .template'))
+      check(!$('#chartSettings [name=dataWicks]').checked, 'automatic wick off by default')
+      $('#chartSettings .template').click()
+      await wait(() => document.querySelectorAll('[data-preset]').length === 20)
+      const preset = $('[data-preset]')
+      preset.click()
+      const paper = $('#chartSettings [name=bg]').value
+      $('#chartSettings').requestSubmit()
+      await wait(() => !$('#modal').open)
+      check(
+        [...document.querySelectorAll('#charts [style]')].some(
+          (node) => node.style.getPropertyValue('--paper').trim().toLowerCase() === paper,
+        ),
+        'template applied to live chart',
+      )
+      $('#trade').click()
+      await wait(() => $('#orderQty'))
+      const qty = $('#orderQty')
+      qty.value = '3'
+      qty.dispatchEvent(new Event('input', { bubbles: true }))
+      check(
+        !$('#orderSubmit').disabled,
+        'three-unit simulated order ready ' + $('#orderError').textContent,
+      )
+      $('#orderSubmit').click()
+      await wait(() => !$('#position').hidden)
+      $('#orderPartials').click()
+      await wait(() => $('.partial-exits [data-add]'))
+      const apply = () => $('.partial-exits [data-apply]')
+      $('.partial-exits [data-add]').click()
+      check(
+        document.querySelectorAll('.partial-exits [data-qty]').length === 2,
+        'second partial target',
+      )
+      const first = $('.partial-exits [data-qty]')
+      const set = (n) => {
+        first.value = n
+        first.dispatchEvent(new Event('input', { bubbles: true }))
+      }
+      set(3)
+      check(apply().disabled && $('.px-error').textContent, 'oversize exit blocked')
+      set(1)
+      check(!apply().disabled, 'two valid partial limits')
+      apply().click()
+      await wait(() => document.querySelectorAll('[data-level=partial]').length >= 2)
+      $('[data-trade=remove-partial]').click()
+      await wait(() => $('#orderPartials').textContent.includes('1'))
+      $('#orderPartials').click()
+      $('.partial-exits [data-mode=market]').click()
+      check(
+        !apply().disabled && apply().textContent.includes('1 MNQ'),
+        'review a reduce-only market exit',
+      )
+      apply().click()
+      await wait(() => $('#orderPosition').textContent.includes('2 MNQ'))
+      check(
+        $('#orderPartials').textContent.includes('1'),
+        'remaining quantity and one target retained',
+      )
+      $('#orderClose').click()
+    } else if (demo) {
+      const session = window.localSessions.items.find(
+        (item) => item.id === window.localSessions.last,
+      )
+      check(
+        session.account.open?.qty === 2 &&
+          session.account.open.exitTargets?.length === 1 &&
+          session.account.trades.length === 1,
+        'restart preserves partial, remaining order and journal',
+      )
+    }
     const about = document.querySelector('[data-do="about"]')
     check(!!about, 'data and controls available')
     about.click()

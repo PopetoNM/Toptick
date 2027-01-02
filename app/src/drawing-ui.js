@@ -1,5 +1,6 @@
 import { appearance, filledShape, labelable, styled, styleOf, visibleAt } from './drawing-style.js'
 import { button, choices, popover, templates, closePopover } from './inspector.js'
+import { readableColor } from './contrast.js'
 import { paletteFor } from './preferences.js'
 import { isProfile, sessionTool } from './orderflow.js'
 import { isPosition } from './geometry.js'
@@ -220,7 +221,7 @@ export function editLabel({ drawing: d, index, s, api, chart, pause, seed }) {
   field.style.fontWeight = d.bold ? '700' : '400'
   field.style.fontStyle = d.italic ? 'italic' : 'normal'
   field.style.textAlign = a.align
-  field.style.color = a.textColor
+  field.style.color = readableColor(a.textColor, paletteFor(s).bg)
   panel.style.background = paletteFor(s).bg
   const host = chart.el.closest('dialog') || document.body
   host.append(panel)

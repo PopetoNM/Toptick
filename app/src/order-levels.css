@@ -13,6 +13,7 @@
   --color: #2962ff;
   position: absolute;
   right: 16px;
+  max-width: calc(100% - 16px);
   display: flex;
   align-items: stretch;
   height: 23px;
@@ -30,6 +31,15 @@
 }
 .trade-row.target {
   --color: #089981;
+}
+.trade-row.partial {
+  --color: #087c6c;
+}
+.dark .trade-row.partial {
+  --color: #38c8ae;
+}
+.dark .trade-row.partial b {
+  color: #062c26;
 }
 .trade-row.stop[data-be='true'] {
   --color: #7c3aed;
@@ -73,10 +83,31 @@
 .trade-row button + button {
   border-left: 1px solid color-mix(in srgb, var(--color) 55%, transparent);
 }
-.trade-row button[data-trade='edit'] {
+.trade-row button[data-trade='edit'],
+.trade-row.partial button:first-child {
   padding: 0;
   border-radius: 3px 0 0 3px;
   overflow: hidden;
+}
+.trade-row.partial button:disabled {
+  opacity: 1;
+  pointer-events: none;
+}
+.trade-row button:first-child {
+  flex-shrink: 1;
+  min-width: 0;
+  justify-content: flex-start;
+}
+.trade-row[data-level='entry'] [data-trade='partials'] {
+  gap: 3px;
+  color: var(--readout);
+}
+.trade-row[data-level='entry'] [data-trade='partials']:is(:hover, :focus-visible) {
+  color: var(--color);
+}
+.trade-row[data-level='entry'] .partial-label {
+  padding: 0 1px 0 0;
+  font-size: 10px;
 }
 .trade-levels button[data-trade='close'],
 .trade-levels button[data-trade^='remove'] {
@@ -87,7 +118,12 @@
 .trade-row button:focus-visible {
   background: color-mix(in srgb, var(--color) 10%, transparent);
 }
-.trade-row button:last-of-type:hover {
+.trade-row button:focus-visible {
+  outline: 2px solid var(--readout);
+  outline-offset: -2px;
+  z-index: 1;
+}
+.trade-row button:is([data-trade='close'], [data-trade^='remove']):hover {
   color: white;
   background: #e1394c;
 }
@@ -130,7 +166,10 @@
 .dark .trade-row .negative {
   color: #ff8494;
 }
-.trade-levels.tight .trade-row span + em,
+.trade-levels.tight .trade-row:not(.partial, .target) span + em,
+.trade-levels.tight .trade-row:is(.partial, .target) span:has(+ em),
+.trade-levels.tight .trade-row .partial-label,
+.trade-levels.mini .trade-row span + em,
 .trade-levels.micro .trade-row span:not([data-pnl='projected']),
 .trade-levels.micro [data-level='entry'] button[data-move='target'],
 .trade-levels.micro [data-level='entry'] button[data-move='stop'],
@@ -139,6 +178,10 @@
 }
 .trade-levels.micro em {
   padding-right: 7px;
+}
+.trade-levels.micro .trade-row b {
+  padding: 0 4px;
+  font-size: 10px;
 }
 /* Keep the hypothetical qualifier, order kind and price together on narrow panes. */
 .trade-levels.tight button[data-move='entry'] {
@@ -159,8 +202,11 @@
   right: 3px;
   max-width: calc(100% - 3px);
 }
-.trade-levels.mini button[data-trade='edit'] {
-  min-width: 0;
+.trade-levels.mini .trade-row:not(:has([data-move='entry'])) b {
+  white-space: normal;
+  text-wrap: balance;
+  font-size: 9px;
+  padding: 0 2px;
 }
 .drawing.using ~ .trade-levels button {
   pointer-events: none;

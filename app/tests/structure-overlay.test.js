@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readableColor } from '../src/contrast.js'
 import { structureMarkup } from '../src/structure-overlay.js'
 
 const signal = { start: 5, end: 10, price: 90, tip: 100, dir: 1, leader: 'MNQ' }
@@ -36,7 +37,7 @@ test('SMT keeps its contract label next to a long wick even when Sweep was added
   ]) {
     const { labels } = draw(layers, tall)
     assert.equal(labels[0].name, 'SMT MNQ')
-    assert.equal(labels[0].color, '#009980')
+    assert.equal(labels[0].color, readableColor('#009980', '#ffffff'))
   }
   const both = draw([layer('sweep'), layer('smt', [{ ...signal, price: 100 }])])
   assert.equal(both.labels[0].name, 'SMT MNQ')
@@ -50,8 +51,8 @@ test('SMT at either price boundary flips to fit, with the bearish and bullish co
   assert.deepEqual(
     labels.map(({ name, color }) => [name, color]),
     [
-      ['SMT MES', '#ee0044'],
-      ['SMT MNQ', '#009980'],
+      ['SMT MES', readableColor('#ee0044', '#ffffff')],
+      ['SMT MNQ', readableColor('#009980', '#ffffff')],
     ],
   )
   for (const { y } of labels) assert.ok(y >= 14 && y <= 194)

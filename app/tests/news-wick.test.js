@@ -366,7 +366,9 @@ test('the automatic overlay uses the same endpoints for only the latest release,
   const at = replay(feed)
   const one = at(60)
   const study = render(sample, one, wick)
-  const auto = render(sample, one)
+  assert.deepEqual(paths(render(sample, one)), [])
+  const enabled = { ...sample, dataWicks: true }
+  const auto = render(enabled, one)
   assert.deepEqual(paths(study), ['M20 310H32M20 330H900'])
   assert.deepEqual(paths(auto), paths(study))
   assert.match(auto, /stroke="#f68222"/)
@@ -386,14 +388,14 @@ test('the automatic overlay uses the same endpoints for only the latest release,
     { indicators: { MNQ: [{ type: 'newsWick', hidden: true }] } },
     { indicators: { MNQ: [{ type: 'newsWick', visibility: { minutes: false } }] } },
   ]) {
-    const pins = render({ ...sample, ...settings }, one)
+    const pins = render({ ...enabled, ...settings }, one)
     assert.match(pins, /news-pin/)
     assert.deepEqual(paths(pins), [])
   }
   const both = at(900)
-  assert.deepEqual(paths(render(sample, both)), ['M44 313H900M44 327H900'])
+  assert.deepEqual(paths(render(enabled, both)), ['M44 313H900M44 327H900'])
   assert.equal(paths(render(sample, both, wick)).length, 2)
-  assert.deepEqual(paths(render({ ...sample, newsImpacts: ['medium'] }, both)), paths(auto))
+  assert.deepEqual(paths(render({ ...enabled, newsImpacts: ['medium'] }, both)), paths(auto))
   assert.equal(render({ ...sample, newsImpacts: [] }, both), '')
   const large = replay(feed, 14400)(900)
   assert.equal(render(sample, large), '')

@@ -459,6 +459,208 @@
 .inspector-foot .template {
   gap: 7px;
 }
+#chartSettings .setting-hint {
+  margin: -4px 0 7px 26px;
+  line-height: 1.5;
+  font-size: 12px;
+  color: #bdbdc6;
+}
+#chartSettings .template {
+  padding-left: 5px;
+  gap: 9px;
+}
+#chartSettings .template[aria-expanded] {
+  background: #ffffff19;
+}
+#chartSettings .template[aria-expanded] > svg {
+  transform: rotate(180deg);
+}
+.template-name {
+  min-width: 0;
+  color: #bcbec7;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.template-swatch {
+  display: block;
+  flex: none;
+  border-radius: 5px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #ffffff30;
+}
+.template-swatch svg {
+  display: block;
+}
+.inspector-foot .template-swatch svg {
+  width: 43px;
+  height: 24px;
+}
+.style-pop.chart-picker {
+  width: min(474px, 100vw - 16px);
+  max-width: none;
+  height: min(547px, 100vh - 92px);
+  max-height: none;
+  padding: 0;
+  gap: 0;
+  background: #1d1e22;
+  border-radius: 13px;
+  box-shadow:
+    0 14px 44px #0005,
+    0 2px 6px #0003;
+  overflow: hidden;
+}
+.template-search,
+.template-actions,
+.template-row {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.template-search {
+  position: relative;
+  padding: 10px 11px 4px;
+}
+.template-search svg {
+  position: absolute;
+  left: 21px;
+  color: #b3b6c0;
+  pointer-events: none;
+}
+.template-search input[type='search'] {
+  margin: 0;
+  padding-left: 33px;
+  color: #fff;
+  border-color: #ffffff1a;
+  background-color: #131418;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 400;
+}
+.template-search input::placeholder {
+  color: #abadb6;
+}
+.template-catalog {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  column-gap: 8px;
+  flex: 1;
+  padding: 0 8px 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.template-catalog [aria-label='Saved'],
+.template-catalog p {
+  grid-column: 1 / -1;
+}
+.template-catalog p {
+  text-align: center;
+  margin-top: 24px;
+  color: #bcbec7;
+}
+.template-catalog h3 {
+  color: #afb3be;
+  font-weight: 550;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 10px 8px 6px;
+}
+.template-row {
+  gap: 4px;
+}
+.template-row button {
+  height: 41px;
+  padding: 0 8px;
+  gap: 10px;
+}
+.template-row button:first-child {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+.template-row button span:last-of-type {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.template-row button[aria-current] {
+  background: #1f4140;
+  color: #adffe8;
+}
+.template-row button[aria-current]:hover {
+  background: #29504d;
+}
+.template-row button > svg {
+  flex: none;
+}
+.template-row [data-template='remove'] {
+  color: #b5b5bb;
+}
+.template-row [data-template='remove']:hover {
+  color: #ff8991;
+}
+.template-actions {
+  padding: 7px;
+  justify-content: space-between;
+  border-top: 1px solid #ffffff1a;
+}
+.template-actions button {
+  gap: 8px;
+}
+.template-actions button:first-child {
+  color: #93ebd3;
+}
+.style-pop.name-template[role='dialog'] {
+  width: min(350px, 94vw);
+  max-width: none;
+  flex-direction: row;
+  padding: 9px;
+  gap: 9px;
+}
+.style-pop.name-template[role='dialog'] input {
+  min-width: 0;
+  background-color: #141518;
+  border-color: #ffffff21;
+}
+.style-pop.name-template[role='dialog'] button {
+  color: #adffe8;
+  background: #1f4140;
+}
+@media (max-width: 540px) {
+  #chartSettings .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #chartSettings [role='tablist'] {
+    flex-direction: row;
+    padding-block: 0 5px;
+  }
+  #chartSettings .inspector-foot {
+    padding: 10px;
+    gap: 5px;
+  }
+  #chartSettings .template-name {
+    display: none;
+  }
+}
+@media (max-width: 470px) {
+  .template-catalog {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 350px) {
+  #chartSettings .template {
+    gap: 5px;
+    padding-inline: 3px;
+  }
+  #chartSettings .template-swatch {
+    display: none;
+  }
+}
 #editShape [role='tablist'] {
   margin: 0 15px 7px;
   border-bottom: 1px solid #ffffff18;

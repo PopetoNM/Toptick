@@ -222,7 +222,7 @@ test('market entries keep the original pane, colors and timeframe across scale-i
     60,
     [0, 20000, 20000, 20000, 20000, 20, 120, 20100, 20200, 20100, 20200, 20],
   )
-  assert.match(previewSvg(a.trades[0], preview, s, { previewTheme: 'chart' }), /fill="#141318"/)
+  assert.match(previewSvg(a.trades[0], preview, s, { previewTheme: 'chart' }), /fill="#111111"/)
   assert.match(previewSvg(a.trades[0], preview, s, { previewTheme: 'chart' }), /fill="#33ffff"/)
 })
 const mark = (v, text, type = 'hray') => ({ symbol: 'MNQ', a: { t: 0, v }, type, text })

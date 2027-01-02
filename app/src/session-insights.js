@@ -4,11 +4,16 @@ import { isExtra, market } from './markets.js'
 
 // Keep the source indices even when views merge sessions, sort or filter rows.
 // Equal timestamps are common for partial closes on a paused replay.
-export function orderedTrades(items, selected) {
+export function orderedTrades(items, selected, incomplete) {
   const rows = []
   items.forEach((item, index) => {
     if (selected !== -1 && index !== selected) return
     item.account.trades.forEach((trade, tradeIndex) => {
+      // Preserve source indices and never ask the exchange clock to format a missing timestamp.
+      if (!Number.isSafeInteger(trade?.end) || trade.end < 0 || trade.end >= 8.64e12 - 86400) {
+        incomplete?.push({ ...trade, hidePL: !!item.hidePL, index, tradeIndex })
+        return
+      }
       rows.push({
         ...trade,
         session: item.name,

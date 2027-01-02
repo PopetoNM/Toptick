@@ -24,8 +24,11 @@ func TestLiveArchive(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Logf("reused %d bytes, network %d", reused, r.Size-reused)
-	if reused == 0 {
-		t.Fatal("no local reuse")
+	if len(r.Spans) != 2 || r.Spans[0].Name == r.Spans[1].Name {
+		t.Fatal("expected both catalogues")
+	}
+	if want := r.Spans[0].Size + r.Spans[1].Size; reused != want {
+		t.Fatalf("catalogue reuse %d, want %d", reused, want)
 	}
 	f, err := os.Open(zip)
 	if err != nil {
