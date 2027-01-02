@@ -12,6 +12,6 @@ Requires macOS 14 or newer. This app is ad hoc signed and has no Apple notarizat
 
 App update checks start off. This edition has a [separate signed feed](../personal/Toptick-Mac.xml). The earlier feed stays retired. [Market data](../docs/Replay.md#market-data-and-order-flow) has separate settings.
 
-Quit the app before backing up `~/Library/Application Support/Toptick Personal/`. This profile is separate from previous versions. Keep the original application, history and saves together for previous replays.
+Quit the app before backing up `~/Library/Application Support/Toptick Personal/`. Toptick Personal 3.2.43 and 3.2.44 share this profile. Legacy editions use separate profiles. Keep their applications, history and saves together to revisit older replays.
 
 [All downloads](../README.md#download) · [Help](../docs/Help.md) · [Review a trade](../README.md#review-a-trade)
