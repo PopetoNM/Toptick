@@ -6,7 +6,10 @@
 
 [Application source](app/) · [Build guide](app/README.md) · [Release checks](.github/desktop-check/) · [Windows playback source](components/opus/) · [AGPL v3](LICENSE) · [Notices](app/NOTICE.md)
 
-## Toptick 3.2.46
+## Toptick 3.2.47
+
+- Windows Setup and Update now retry the folder swap when Windows briefly locks the installation directory after Toptick closes.
+- Mac and Windows Portable include the same 3.2.47 application source.
 
 - [Reopen older saved sessions](docs/Replay.md#restore-an-older-replay) with the original market history in an optional, read-only `ReplayArchive` folder. Keep the matching saves and price files together in your backups.
 - If a local CSV index is damaged, Toptick keeps that symbol unavailable to avoid mixing prices with the archive.
@@ -22,14 +25,14 @@
 
 ## Download
 
-| Toptick 3.2.46 | Install | Verify |
+| Toptick 3.2.47 | Install | Verify |
 | --- | --- | --- |
-| [Mac](Mac/README.md) · Apple silicon, macOS 14+ | [Download DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.46/Toptick-3.2.46.dmg) | [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/v3.2.46/SHA256SUMS-Mac.txt) |
-| [Windows](Windows/README.md) · x64 preview 1 | [Download Setup](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.46-preview.1/Toptick-3.2.46-preview.1-Setup-x64.exe) · [Portable ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.46-preview.1/Toptick-Portable-Windows-x64.zip) | [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.46-preview.1/SHA256SUMS-Windows.txt) |
+| [Mac](Mac/README.md) · Apple silicon, macOS 14+ | [Download DMG](https://github.com/PopetoNM/Toptick/releases/download/v3.2.47/Toptick-3.2.47.dmg) | [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/v3.2.47/SHA256SUMS-Mac.txt) |
+| [Windows](Windows/README.md) · x64 preview 1 | [Download Setup](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.47-preview.1/Toptick-3.2.47-preview.1-Setup-x64.exe) · [Portable ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.47-preview.1/Toptick-Portable-Windows-x64.zip) | [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.47-preview.1/SHA256SUMS-Windows.txt) |
 
-[Application source](https://github.com/PopetoNM/Toptick/releases/download/v3.2.46/Toptick-3.2.46-source.zip) · [Windows Opus source](https://github.com/PopetoNM/Toptick/releases/download/v3.2.46/Toptick-3.2.46-Windows-Opus-source.zip) · [Release history](https://github.com/PopetoNM/Toptick/releases)
+[Application source](https://github.com/PopetoNM/Toptick/releases/download/v3.2.47/Toptick-3.2.47-source.zip) · [Windows Opus source](https://github.com/PopetoNM/Toptick/releases/download/v3.2.47/Toptick-3.2.47-Windows-Opus-source.zip) · [Release history](https://github.com/PopetoNM/Toptick/releases)
 
-**Already have Toptick?** Keep your old installation and backups. This edition uses a separate **Toptick Personal** profile. Your previous replays depend on their original data. Versions 3.2.43 and 3.2.44 use the same Personal profile. Legacy releases through 3.2.24 and their update channels remain retired.
+**Already have Toptick?** Keep your old installation and backups. This edition uses a separate **Toptick Personal** profile. Your previous replays depend on their original data. Versions 3.2.43, 3.2.44 and 3.2.46 use the same Personal profile. Legacy releases through 3.2.24 and their update channels remain retired.
 
 The Mac app is ad hoc signed and has no Apple notarization. Windows packages have no Authenticode signature. Check the linked hashes before opening a file. You can also [build from source](app/README.md#build-from-a-fresh-extraction).
 

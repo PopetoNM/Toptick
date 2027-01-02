@@ -4,11 +4,11 @@
 
 ## Download problems
 
-Get [3.2.46 for Mac or Windows](../README.md#download) and compare the checksum before running it. The 3.2.44 profile carries over. Legacy downloads through 3.2.24 have been withdrawn. Old links may return 404. Keep your earlier installation and back up your saved sessions before making changes.
+Get [3.2.47 for Mac or Windows](../README.md#download) and compare the checksum before running it. The 3.2.46 profile carries over. Legacy downloads through 3.2.24 have been withdrawn. Old links may return 404. Keep your earlier installation and back up your saved sessions before making changes.
 
 ## Update error codes
 
-This version keeps a separate profile. Legacy update channels remain retired. The 3.2.44 personal channels still apply. An update error does not imply lost replays. Keep your current installation and note any TT code. See [Windows recovery](../Windows/README.md#if-toptick-disappears-after-closing) and [Mac guidance](../Mac/README.md#automatic-updates-and-recovery).
+This version keeps a separate profile. Legacy update channels remain retired. The 3.2.46 personal channels still apply. An update error does not imply lost replays. Keep your current installation and note any TT code. See [Windows recovery](../Windows/README.md#if-toptick-disappears-after-closing) and [Mac guidance](../Mac/README.md#automatic-updates-and-recovery).
 
 ## A chart or session looks different
 

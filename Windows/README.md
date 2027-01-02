@@ -1,10 +1,12 @@
-# Toptick 3.2.46 for Windows
+# Toptick 3.2.47 for Windows
 
-[Setup for x64](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.46-preview.1/Toptick-3.2.46-preview.1-Setup-x64.exe) · [Portable ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.46-preview.1/Toptick-Portable-Windows-x64.zip) · [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.46-preview.1/SHA256SUMS-Windows.txt) · [Application source](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.46-preview.1/Toptick-3.2.46-source.zip) · [Windows Opus source](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.46-preview.1/Toptick-3.2.46-Windows-Opus-source.zip)
+[Setup for x64](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.47-preview.1/Toptick-3.2.47-preview.1-Setup-x64.exe) · [Portable ZIP](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.47-preview.1/Toptick-Portable-Windows-x64.zip) · [SHA-256](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.47-preview.1/SHA256SUMS-Windows.txt) · [Application source](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.47-preview.1/Toptick-3.2.47-source.zip) · [Windows Opus source](https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.47-preview.1/Toptick-3.2.47-Windows-Opus-source.zip)
 
 Windows 10 or 11 x64, preview 1. These packages have no Authenticode signature. Windows may show a publisher warning. Compare the output of `Get-FileHash -Algorithm SHA256 <path-to-download>` with the matching entry in the checksum list. Keep Windows security protections enabled.
 
 ## Choose a package
+
+Windows Setup and Update now retry the folder swap when Windows briefly locks the installation directory after Toptick closes.
 
 - **Setup** installs for your account. Open **Toptick Personal** from Start. App update checks start off. The separate Update executable is for the installed updater.
 - **Portable** is a complete standalone ZIP. Extract **all** files to a permanent writable folder, then open **Toptick.exe** there. To update manually, close the app and extract the next ZIP into a new folder. Keep the old copy until the new one opens.

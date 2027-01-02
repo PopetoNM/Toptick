@@ -1,4 +1,4 @@
-# Toptick 3.2.46
+# Toptick 3.2.47
 
 An independent desktop simulator by Plamen for replay, drawings, indicators, simulated trading, prop challenges, journaling, linked charts, images and video. Unaffiliated with TopTick.io and TopTick.com. No brokerage connection, real orders, login or paid plan is needed to practice offline. Licensed under [GNU AGPL v3 only](LICENSE), with [separate terms for media and dependencies](NOTICE.md). No warranty. No price archive, order book, news snapshot or shared access key is included.
 

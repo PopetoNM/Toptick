@@ -66,7 +66,7 @@ The two horizontal lines follow the release high and low. When the window closes
 
 ## Restore an older replay
 
-If you already use Toptick Personal 3.2.43 or 3.2.44, 3.2.46 opens the same profile. Back it up before upgrading. If your older replays are missing, first check whether they came from the legacy app.
+If you already use Toptick Personal 3.2.43, 3.2.44 or 3.2.46, 3.2.47 opens the same profile. Back it up before upgrading. If your older replays are missing, first check whether they came from the legacy app.
 
 1. Quit both apps. Keep your older installation and back up both profiles.
 2. Follow the [profile and migration instructions](../app/README.md#previous-sessions-and-lse-status) for your system. Copy older session files only into an empty profile. Keep any existing saves separate.
