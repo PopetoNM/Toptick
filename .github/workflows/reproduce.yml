@@ -1,0 +1,73 @@
+name: Reproduce Windows packages
+on:
+  push:
+    branches: ['release/toptick-3.2.43']
+    paths: ['.github/workflows/reproduce.yml', '.github/desktop-check/rebuild.py']
+permissions: {}
+jobs:
+  reproduce:
+    if: github.repository_id == '1507141442' && github.actor_id == '135855990' && github.ref == 'refs/heads/release/toptick-3.2.43'
+    runs-on: macos-26
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      TZ: Asia/Nicosia
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+    steps:
+      - name: Fetch the exact source without retaining credentials
+        run: |
+          git init -q
+          git fetch --depth 1 "https://github.com/PopetoNM/Toptick.git" "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD:app)" = 6e711dfecaec633b3b0ce1cf614381f5b44d7f51
+          node -v
+          python3 -c 'import sys,zlib; print(sys.version,zlib.ZLIB_RUNTIME_VERSION)'
+      - name: Verify the source kit and build the application
+        working-directory: app
+        run: |
+          python3 scripts/source.py
+          shasum -a 256 build/personal/Toptick-source.zip
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm --prefix windows ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          dest=build/personal/Toptick.app/Contents/Resources
+          mkdir -p "$dest"
+          cp build/personal/Toptick-source.zip "$dest/"
+          ditto dist "$dest/Studio"
+          mkdir "$dest/Studio/History" "$dest/Studio/Markets"
+          printf '%s\n' '{"personalHistory":true}' > "$dest/Studio/History/index.json"
+          printf '%s\n' '{}' > "$dest/Studio/Markets/index.json"
+      - name: Rebuild the LGPL encoder from the matching source
+        working-directory: app
+        run: |
+          bash scripts/build-encoder.sh > "$RUNNER_TEMP/encoder.log" 2>&1 || { tail -60 "$RUNNER_TEMP/encoder.log"; exit 1; }
+          tail -10 "$RUNNER_TEMP/encoder.log"
+      - name: Match every Windows file against the local build
+        working-directory: app
+        run: |
+          npm --prefix windows run stage
+          npm --prefix windows run verify
+          python3 ../.github/desktop-check/rebuild.py
+      - name: Reproduce Portable and both installers
+        working-directory: app
+        run: |
+          python3 windows/personal-portable.py
+          brew install makensis
+          makensis -VERSION
+          npm --prefix windows run setup
+          shasum -a 256 build/personal/*.exe build/personal/*.zip
+      - name: Add only byte-identical Windows packages to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd app/build/personal
+          test "$(gh api repos/PopetoNM/Toptick/releases/507643444 --jq '[.tag_name,.draft]|@tsv')" = $'windows-v3.2.43-preview.1\ttrue'
+          for f in Toptick-3.2.43-preview.1-Setup-x64.exe Toptick-3.2.43-preview.1-Update-x64.exe Toptick-Portable-Windows-x64.zip; do
+            expected=$(jq -r --arg name "${f/Toptick-Portable/Toptick-3.2.43-preview.1-Portable}" '.artifacts[$name]' ../../../.github/desktop-check/expected.json)
+            echo "$expected  $f" | shasum -a 256 -c -
+            if ! gh api repos/PopetoNM/Toptick/releases/507643444 --jq '.assets[].name' | grep -Fxq "$f"; then
+              gh release upload windows-v3.2.43-preview.1 "$f" --repo PopetoNM/Toptick
+            fi
+          done

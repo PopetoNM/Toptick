@@ -1,0 +1,202 @@
+// Run the release candidate in a fresh Windows QA account. No provider key required.
+// --inspect checks payloads. --preflight also checks the media test imports offline.
+const fs = require('node:fs')
+const { createHash } = require('node:crypto')
+const { dirname, isAbsolute, join, resolve } = require('node:path')
+const { spawnSync } = require('node:child_process')
+const os = require('node:os')
+const assert = require('node:assert/strict')
+const root = resolve(process.argv[2])
+assert([undefined, '--inspect', '--preflight'].includes(process.argv[3]), 'Unknown test mode')
+const inspect = Boolean(process.argv[3])
+const windows = process.platform === 'win32'
+const prefix = 'Toptick-3.2.43-preview.1-'
+const expected = require('./expected.json')
+function hash(path) {
+  const fd = fs.openSync(path, 'r')
+  const h = createHash('sha256')
+  const chunk = Buffer.alloc(1048576)
+  try {
+    let len
+    while ((len = fs.readSync(fd, chunk, 0, chunk.length, null))) h.update(chunk.subarray(0, len))
+    return h.digest('hex')
+  } finally {
+    fs.closeSync(fd)
+  }
+}
+function exec(program, args = [], options = {}) {
+  const res = spawnSync(program, args, {
+    encoding: 'utf8',
+    timeout: 120000,
+    windowsHide: true,
+    ...options,
+  })
+  if (res.error) throw res.error
+  if (res.status !== 0)
+    throw new Error(program + ' failed ' + res.status + ' ' + res.stdout + ' ' + res.stderr)
+  return res.stdout
+}
+const tar = windows ? join(process.env.SystemRoot, 'System32', 'tar.exe') : '/usr/bin/tar'
+function prepareMediaTests(dir, tmp) {
+  const source = join(tmp, 'source')
+  fs.mkdirSync(source)
+  exec(tar, ['-xf', join(dir, 'resources', 'app', 'Toptick-source.zip'), '-C', source])
+  const tree = join(source, 'Toptick-3.2.43')
+  // The stereo fixtures import trade-reel.js, which also loads chart dependencies.
+  const npm = windows
+    ? [join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js')]
+    : []
+  exec(
+    windows ? process.execPath : 'npm',
+    [
+      ...npm,
+      'ci',
+      '--ignore-scripts',
+      '--no-audit',
+      '--no-fund',
+      '--omit=dev',
+      ...(inspect ? ['--offline'] : []),
+    ],
+    { cwd: tree },
+  )
+  exec(
+    process.execPath,
+    [
+      '--input-type=module',
+      '-e',
+      "import { musicWav } from './src/trade-reel.js'; if (typeof musicWav !== 'function') process.exit(1)",
+    ],
+    { cwd: tree },
+  )
+  console.log('PASS locked package install and stereo fixture imports from embedded source')
+  return tree
+}
+function verifyStage(dir, installed = false) {
+  const actual = fs
+    .readdirSync(dir, { recursive: true })
+    .map((s) => s.replaceAll('\\', '/'))
+    .filter((s) => !fs.lstatSync(join(dir, s)).isDirectory())
+  const files = Object.keys(expected.files)
+  assert.deepEqual(actual.sort(), [...files, ...(installed ? ['Uninstall.exe'] : [])].sort())
+  for (const name of files) {
+    const file = join(dir, name)
+    assert(fs.lstatSync(file).isFile())
+    assert.equal(hash(file), expected.files[name], name)
+  }
+  console.log('PASS', files.length, 'files, including embedded source, licenses and media')
+}
+function executable(base) {
+  return join(base, 'Toptick.exe')
+}
+function launch(appDir) {
+  // The host creates this file only after the trusted page completes startup.
+  const path = executable(appDir)
+  const command = `
+    $ErrorActionPreference = 'Stop'
+    $env:TOPTICK_PORTABLE_START='1'
+    $p=Start-Process -FilePath $env:TT_QA_PATH -PassThru
+    $flag=Join-Path (Split-Path $env:TT_QA_PATH) ("ready-"+$p.Id)
+    try {
+      $until=[datetime]::UtcNow.AddSeconds(50)
+      while(!(Test-Path -LiteralPath $flag) -or !$p.MainWindowHandle) {
+        $p.Refresh()
+        if ($p.HasExited -or [datetime]::UtcNow -gt $until) {throw 'App did not signal startup'}
+        Start-Sleep -Milliseconds 250
+      }
+      $p.Refresh()
+      $null = $p.Handle
+      if(!$p.CloseMainWindow() -or !$p.WaitForExit(25000)) {throw 'Normal exit failed'}
+      if($p.ExitCode -ne 0) {throw "App exit code $($p.ExitCode)"}
+    } finally {
+      if(!$p.HasExited) { $p.Kill() }
+      if(Test-Path -LiteralPath $flag){Remove-Item -LiteralPath $flag}
+    }`
+  exec('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', command], {
+    env: { ...process.env, TT_QA_PATH: path },
+  })
+  console.log('PASS startup, renderer confirmation and clean exit')
+}
+const names = ['Setup-x64.exe', 'Update-x64.exe', 'Portable-Windows-x64.zip'].map((n) => prefix + n)
+for (const name of names) assert.equal(hash(join(root, name)), expected.artifacts[name])
+const tmp = fs.mkdtempSync(join(os.tmpdir(), 'tt-check-'))
+try {
+  const portable = join(tmp, 'Portable')
+  fs.mkdirSync(portable)
+  exec(tar, ['-xf', join(root, names[2]), '-C', portable])
+  verifyStage(portable)
+  if (process.argv[3] === '--preflight') prepareMediaTests(portable, tmp)
+  if (!inspect) {
+    assert(
+      windows && process.arch === 'x64' && process.env.TOPTICK_DISPOSABLE_QA === '1',
+      'Fresh disposable Windows x64 account required',
+    )
+    const local = process.env.LOCALAPPDATA
+    const dir = join(local, 'Programs', 'Toptick Personal')
+    const appdata = join(process.env.APPDATA, 'Toptick Personal')
+    for (const p of [dir, appdata, join(local, 'Toptick Personal')])
+      assert(!fs.existsSync(p), 'Existing installation or profile, aborting')
+    for (const key of ['TOPTICK_TEST_FFMPEG', 'TOPTICK_FFPROBE']) {
+      const path = process.env[key]
+      assert(path && isAbsolute(path) && fs.statSync(path).isFile(), key + ' required')
+    }
+    const tree = prepareMediaTests(portable, tmp)
+    const helper = join(portable, 'resources', 'tools', 'ffmpeg.exe')
+    const encoders = exec(helper, ['-hide_banner', '-encoders'])
+    assert.match(encoders, /\bh264_mf\b/)
+    assert.match(encoders, /\baac_mf\b/)
+    assert.doesNotMatch(encoders, /libx264/)
+    const installed = join(dir, 'Current')
+    launch(portable)
+    launch(portable)
+    const marker = join(appdata, 'Replays', 'preserve-test.txt')
+    fs.mkdirSync(dirname(marker), { recursive: true })
+    fs.writeFileSync(marker, 'keep', { flag: 'wx' })
+    for (const name of names.slice(0, 2)) {
+      exec(join(root, name), ['/S'])
+      verifyStage(installed, true)
+      const shortcut = join(
+        process.env.APPDATA,
+        'Microsoft',
+        'Windows',
+        'Start Menu',
+        'Programs',
+        'Toptick Personal.lnk',
+      )
+      const destination = exec(
+        'powershell.exe',
+        [
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          '(New-Object -ComObject WScript.Shell).CreateShortcut($env:TT_QA_LINK).TargetPath',
+        ],
+        { env: { ...process.env, TT_QA_LINK: shortcut } },
+      ).trim()
+      assert.equal(destination.toLowerCase(), executable(installed).toLowerCase())
+      launch(installed)
+      launch(installed)
+      assert.equal(fs.readFileSync(marker, 'utf8'), 'keep')
+    }
+    console.log('PASS repeated launches and update. Testing Media Foundation')
+    const report = exec(
+      process.execPath,
+      ['--test', '--test-concurrency=1', 'windows/test/movie-ffmpeg.test.cjs'],
+      {
+        cwd: tree,
+        timeout: 480000,
+        env: { ...process.env, TOPTICK_MOVIE_MATRIX: '1', TOPTICK_FFMPEG: helper },
+      },
+    )
+    assert.match(report, /(?:#|ℹ) pass 22/)
+    assert.match(report, /(?:#|ℹ) skipped 0/)
+    console.log('PASS Windows Media Foundation matrix')
+    const copied = join(tmp, 'uninstall.exe')
+    fs.copyFileSync(join(installed, 'Uninstall.exe'), copied)
+    exec(copied, ['/S', '_?=' + installed])
+    assert(!fs.existsSync(executable(installed)))
+    assert.equal(fs.readFileSync(marker, 'utf8'), 'keep')
+    console.log('PASS Setup, Update, Portable and uninstall preserved the profile marker')
+  } else console.log('PASS inspection only. No Windows execution.')
+} finally {
+  fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 3 })
+}
