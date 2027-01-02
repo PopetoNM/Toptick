@@ -1,16 +1,11 @@
 name: Reproduce Windows packages
-on:
-  push:
-    branches: ['release/toptick-3.2.44']
-    paths: ['.github/workflows/reproduce.yml', '.github/desktop-check/rebuild.py']
+on: workflow_dispatch
 permissions: {}
 jobs:
   reproduce:
-    if: github.repository_id == '1507141442' && github.actor_id == '135855990' && github.ref == 'refs/heads/release/toptick-3.2.44'
+    if: github.repository_id == '1507141442' && github.actor_id == '135855990'
     runs-on: macos-26
     timeout-minutes: 30
-    permissions:
-      contents: write
     env:
       TZ: Asia/Nicosia
       HOMEBREW_NO_AUTO_UPDATE: '1'
@@ -58,34 +53,10 @@ jobs:
           makensis -VERSION
           npm --prefix windows run setup
           shasum -a 256 build/personal/*.exe build/personal/*.zip
-      - name: Add only byte-identical Windows packages to the draft
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Check the published Windows package hashes
+        working-directory: app/build/personal
         run: |
-          cd app/build/personal
-          test "$(gh api repos/PopetoNM/Toptick/releases/507715760 --jq '[.tag_name,.draft]|@tsv')" = $'windows-v3.2.44-preview.1\ttrue'
           for f in Toptick-3.2.44-preview.1-Setup-x64.exe Toptick-3.2.44-preview.1-Update-x64.exe Toptick-Portable-Windows-x64.zip; do
             expected=$(jq -r --arg name "${f/Toptick-Portable/Toptick-3.2.44-preview.1-Portable}" '.artifacts[$name]' ../../../.github/desktop-check/expected.json)
             echo "$expected  $f" | shasum -a 256 -c -
-            if ! gh api repos/PopetoNM/Toptick/releases/507715760 --jq '.assets[].name' | grep -Fxq "$f"; then
-              gh release upload windows-v3.2.44-preview.1 "$f" --repo PopetoNM/Toptick
-            fi
-          done
-
-      - name: Attach the independently reproduced source archive to both drafts
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cd app/build/personal
-          src=Toptick-3.2.44-source.zip
-          cp Toptick-source.zip "$src"
-          echo 'eaadb79ad34c943095eb996a45bf2c00a8b647ec10d16107efb4c5cab21df4d9  Toptick-3.2.44-source.zip' | shasum -a 256 -c -
-          for id in 507715760 507715776; do
-            tag=v3.2.44
-            if [[ "$id" == 507715760 ]]; then tag=windows-v3.2.44-preview.1; fi
-            info=$(gh api repos/PopetoNM/Toptick/releases/$id)
-            jq -e --arg tag "$tag" '.draft and .tag_name == $tag' <<< "$info"
-            if ! jq -e --arg file "$src" '.assets | any(.name == $file)' <<< "$info"; then
-              gh release upload "$tag" "$src" --repo PopetoNM/Toptick
-            fi
           done

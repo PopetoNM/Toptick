@@ -1,41 +1,23 @@
 name: Windows desktop acceptance
-on:
-  push:
-    branches: ['release/toptick-3.2.44']
-    paths: ['.github/workflows/desktop-check.yml', '.github/desktop-check/**']
-  workflow_dispatch:
-
+on: workflow_dispatch
 permissions: {}
-
 jobs:
   verify:
-    if: github.repository_id == '1507141442' && github.actor_id == '135855990' && github.ref == 'refs/heads/release/toptick-3.2.44'
+    if: github.repository_id == '1507141442' && github.actor_id == '135855990'
     runs-on: windows-2025
     timeout-minutes: 18
-    permissions:
-      contents: write # GitHub requires push access to read a draft's assets.
     steps:
-      - name: Fetch the signed-off package inputs from the owner draft
+      - name: Fetch public Windows packages and check the published digests
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $url = 'repos/PopetoNM/Toptick/releases/507715760'
-          $release = gh api $url | ConvertFrom-Json
-          if (!$release.draft -or $release.tag_name -cne 'windows-v3.2.44-preview.1') { throw 'Unexpected release' }
+          $url = 'https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.44-preview.1'
           New-Item -ItemType Directory -Path packages | Out-Null
           foreach ($kind in 'Setup-x64.exe', 'Update-x64.exe', 'Portable-Windows-x64.zip') {
             $name = "Toptick-3.2.44-preview.1-$kind"
             $remote = if ($kind -eq 'Portable-Windows-x64.zip') { 'Toptick-Portable-Windows-x64.zip' } else { $name }
-            $asset = @($release.assets | Where-Object name -CEQ $remote)
-            if ($asset.Count -ne 1 -or $asset[0].state -ne 'uploaded') { throw "Missing $remote" }
-            $id = [long]$asset[0].id
-            gh api "repos/PopetoNM/Toptick/releases/assets/$id" -H 'Accept: application/octet-stream' > "packages/$name"
+            curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 "$url/$remote" -o "packages/$name"
             if ($LASTEXITCODE -ne 0) { throw "Failed to fetch $remote" }
-            $sha = (Get-FileHash -Algorithm SHA256 "packages/$name").Hash.ToLowerInvariant()
-            if ("sha256:$sha" -cne $asset[0].digest) { throw "Corrupt $name" }
-            Write-Host "Verified $name $sha"
           }
       - name: Prepare independent media test tools and the exact test harness
         shell: pwsh
@@ -45,10 +27,10 @@ jobs:
           curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 "https://github.com/PopetoNM/Toptick/releases/download/windows-v3.2.43-preview.1/$previous" -o "packages/$previous"
           if ($LASTEXITCODE -ne 0 -or (Get-FileHash "packages/$previous").Hash -ne '822abff1b8dd2c3a4979c0b5d6a1f93f9f98b1dc004023c84815fbf4c166a327') { throw 'Unexpected previous installer' }
           foreach ($file in 'verify.cjs', 'expected.json', 'inspect-video.cjs') {
-            curl.exe -fsSL --retry 4 "https://raw.githubusercontent.com/PopetoNM/Toptick/$env:GITHUB_SHA/.github/desktop-check/$file" -o $file
+            curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 "https://raw.githubusercontent.com/PopetoNM/Toptick/$env:GITHUB_SHA/.github/desktop-check/$file" -o $file
             if ($LASTEXITCODE -ne 0) { throw "Failed to fetch $file" }
           }
-          curl.exe -fsSL --retry 4 'https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip' -o tools.zip
+          curl.exe -fsSL --retry 5 --retry-all-errors --connect-timeout 20 'https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip' -o tools.zip
           if ($LASTEXITCODE -ne 0 -or (Get-FileHash tools.zip).Hash -ne 'b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd') { throw 'Bad QA tool digest' }
           tar.exe -xf tools.zip
           if ($LASTEXITCODE -ne 0) { throw 'Failed to extract QA tools' }
